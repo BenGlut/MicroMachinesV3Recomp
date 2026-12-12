@@ -11,7 +11,7 @@ your own disc. The game runs as native code, not under an emulator, at high reso
 16:9 widescreen.
 
 <p align="center">
-  <img src="docs/screenshots/race-billiards.jpg" alt="Racing along the edge of a billiard table in 16:9 at 1080p" width="860">
+  <img src="docs/screenshots/race.gif" alt="A demo race along the edge of a billiard table, recompiled, in 16:9" width="860">
 </p>
 
 | | |
