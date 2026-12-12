@@ -38,17 +38,11 @@ your own disc. The game runs as native code, not under an emulator, at high reso
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/screenshots/race-desk.jpg" alt="A race across an office desk" width="420">
-  <img src="docs/screenshots/race-dinner.jpg" alt="A race between peas and carrots on a dinner table" width="420">
-</p>
-<p align="center">
-  <img src="docs/screenshots/race-pond.jpg" alt="Boats racing on a garden pond" width="420">
-  <img src="docs/screenshots/race-felt.jpg" alt="A race on green felt" width="420">
-</p>
-<p align="center">
-  <img src="docs/screenshots/front-end.jpg" alt="The main menu, kept at 4:3 between the widescreen side bars" width="420">
-</p>
+| | |
+|:---:|:---:|
+| <img src="docs/screenshots/race-desk.jpg" alt="A race across an office desk"> | <img src="docs/screenshots/race-dinner.jpg" alt="A race between peas and carrots on a dinner table"> |
+| <img src="docs/screenshots/race-pond.jpg" alt="Boats racing on a garden pond"> | <img src="docs/screenshots/race-felt.jpg" alt="A race on green felt"> |
+| <img src="docs/screenshots/front-end.jpg" alt="The main menu, kept at 4:3 between the widescreen side bars"> | <img src="docs/screenshots/race-billiards.jpg" alt="Racing along the edge of a billiard table"> |
 
 <p align="center"><sub>Captured from the recompiled game: 1080p internal resolution, widescreen mod on, attract-mode demo races. Menus stay 4:3.</sub></p>
 
