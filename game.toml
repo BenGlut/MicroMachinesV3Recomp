@@ -1,0 +1,92 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Micro Machines V3"
+id = "SLES-00016"
+players = 2
+exe = "disc/SLES_000.16"
+disc = "disc/game.cue"  # placeholder; the setup wizard stores the player's own disc in user settings
+load_address = "0x80018000"
+entry_pc = "0x80018028"
+text_size = "0x00001000"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).bin"
+cue_name = "Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).cue"
+boot_exe = "SLES_000.16"
+known_sizes = [674461872]
+known_md5 = [
+  "e7d75f2477ab7f976f665fce7dea3f66",
+]
+known_sha1 = [
+  "198ecff2910c4e16678b0d50d08db90b8b67ce0c",
+]
+known_crc32 = [
+  "67c01d70",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+# mmv3.widescreen instruction hook: right after the race overlay's root
+# screen-window builder returns (FRA ENG GER ITA SPA; words differ per language
+# and are checked at registration and at run time).
+mod_instruction_sites = ["0x8004B908", "0x8004B858", "0x8004B8B0", "0x8004BA5C", "0x8004BA4C"]
+
+[runtime]
+window_title = "Micro Machines V3 Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+# Frame waits: the race engine (MMV3/MICRO/MICRO.<lang>) waits for the next
+# frame with `do { n = VSync(-1); } while (n == last);` (two loops per
+# language, anchors = the loop head `jal VSync`). Audit: the loop leaves only
+# when the PsyQ VBlank counter (RAM, written by the VSync callback in the
+# interrupt handler) differs from `last` (gp-relative RAM, not written in the
+# loop). VSync(-1) spills ra/s1/s0 and restores them, reads GPUSTAT and the
+# Timer1 counter, and returns the VBlank counter; no exit depends on either
+# read (the mode < 0 path ignores them). See docs/config_schema.md.
+idle_skip = true
+idle_skip_poll_sites = [
+  "0x8004ED00", "0x8004ED28",  # MICRO.ENG
+  "0x8004EDB0", "0x8004EDD8",  # MICRO.FRA
+  "0x8004ED58", "0x8004ED80",  # MICRO.GER
+  "0x8004EF04", "0x8004EF2C",  # MICRO.ITA
+  "0x8004EEF4", "0x8004EF1C",  # MICRO.SPA
+]
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+# Only read while the mmv3.widescreen mod selects a wider aspect; 4:3 is stock.
+# gte_game_mode stays off: the pre-race screen projects a 3D stopwatch, and the
+# GTE heuristic would widen it and show the cards parked off the 4:3 edges.
+# The mmv3.widescreen plugin marks race frames as world scenes instead.
+[widescreen]
+gte_game_mode = false
+
+# Race overlay ground-patch bounding-box pre-test (FRA 0x80031104): reject when
+# the patch's min screen X >= 321 (slti) or its max screen X < 0 (bltz).
+# One address per language, FRA ENG GER ITA SPA; identical words, and no
+# language's site holds slti/bltz in another (checked across all five).
+# The floor window itself is widened by the mmv3.widescreen plugin.
+[widescreen.cull]
+slti_sites = ["0x800312B8", "0x80031208", "0x80031260", "0x8003140C", "0x800313FC"]
+bltz_sites = ["0x800312CC", "0x8003121C", "0x80031274", "0x80031420", "0x80031410"]
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+# The host's mod plan (widescreen, ...) applies to every peer.
+content_negotiation = true
+require_cue = true
+required_tracks = 1
+required_disc_fp = "bf9af843ba579f84c48983c498e7dd2a4f7bfa7613d380a7f75b7843eee7e5f0"

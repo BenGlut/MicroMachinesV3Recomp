@@ -1,0 +1,48 @@
+{
+  "format_version": 1,
+  "game": {
+    "name": "Micro Machines V3",
+    "id": "SLES-00016",
+    "boot_exe": "SLES_000.16"
+  },
+  "marketing": {
+    "description": "Codemasters' 1997 micro-scale racer, recompiled natively.",
+    "publisher": "Codemasters",
+    "year": "1997",
+    "region": "Europe",
+    "players": 2
+  },
+  "rom_identity": {
+    "cue_name": "Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).cue",
+    "bin_name": "Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).bin",
+    "track_counts": [
+      1
+    ],
+    "require_cue": true,
+    "data_track": {
+      "size": 674461872,
+      "md5": "e7d75f2477ab7f976f665fce7dea3f66",
+      "sha1": "198ecff2910c4e16678b0d50d08db90b8b67ce0c",
+      "crc32": "67c01d70"
+    },
+    "disc_fp": "bf9af843ba579f84c48983c498e7dd2a4f7bfa7613d380a7f75b7843eee7e5f0"
+  },
+  "exe": {
+    "load_address": "0x80018000",
+    "entry_pc": "0x80018028",
+    "text_size": "0x00001000",
+    "stack_base": "0x801FFFF0"
+  },
+  "seeds": {
+    "count": 8,
+    "source": "boot_exe_jal"
+  },
+  "warnings": [
+    "cue has only 1 TRACK \u2014 Track-01-only dumps fail multi-track netplay/catalog gates; prefer a full Redump cue."
+  ],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "seeds are first-pass boot-EXE JAL targets (+ entry); expect to grow as overlays / runtime paths are discovered.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

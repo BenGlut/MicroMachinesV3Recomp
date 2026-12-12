@@ -1,0 +1,38 @@
+format_version = 11
+id = "mmv3.widescreen"
+version = "1.0.0"
+name = "Micro Machines V3 Widescreen"
+author = "MicroMachinesV3_Recomp"
+description = "Wider picture for Micro Machines V3 (PAL, SLES-00016). The game itself runs unchanged; it only shows more of the track at the sides. In multiplayer the picture decides what each player can see, so in netplay the host's choice applies to every player."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+
+[[target]]
+game_id = "SLES-00016"
+
+[[feature]]
+id = "widescreen"
+name = "Widescreen"
+description = "Shows more of the track at the sides. Experimental."
+group = "Visual"
+channel = "experimental"
+default_enabled = false
+
+[[option]]
+feature = "widescreen"
+id = "aspect"
+label = "Aspect ratio"
+type = "choice"
+default = "16:9"
+
+[[option.choice]]
+value = "16:9"
+label = "16:9"
+
+[[option.choice]]
+value = "fit"
+label = "Fit to window"
+
+[[plugin]]
+feature = "widescreen"
+id = "mmv3.widescreen"
