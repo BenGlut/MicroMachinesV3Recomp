@@ -72,3 +72,18 @@ MMV3_RELEASE_VERSION="$(cat VERSION)" psxrecomp/tools/package_setup_host.sh \
   --exclude-dev-mods \
   --disc-hint "your legally owned Micro Machines V3 (Europe) disc, SLES-00016, CUE/BIN" \
   "${args[@]}"
+# The framework base tracks a stale staged overlay toolchain under
+# psxrecomp/overlay_toolchain/, with an MSYS2-built psxrecomp-game.exe and
+# psxrecomp-bios.exe whose libstdc++/libgcc DLLs are not shipped. Nothing in
+# the kit uses them: rebuild stages the overlay toolchain beside the product
+# from psxrecomp/recompiler/build. Drop them from every kit.
+ZIP="dist/MicroMachinesV3Recomp-$(cat VERSION)-${ARTIFACT}.zip"
+STRAY=(psxrecomp/overlay_toolchain/psxrecomp-game.exe psxrecomp/overlay_toolchain/psxrecomp-bios.exe)
+present=()
+for f in "${STRAY[@]}"; do
+  if unzip -Z1 "${ZIP}" "${f}" >/dev/null 2>&1; then present+=("${f}"); fi
+done
+if (( ${#present[@]} )); then
+  zip -q -d "${ZIP}" "${present[@]}"
+  echo "removed from the kit: ${present[*]}"
+fi
