@@ -3,7 +3,8 @@
 [![Framework: psxrecomp](https://img.shields.io/badge/framework-psxrecomp-2f6fd6)](https://github.com/RetroPortingToolKit/psxrecomp)
 [![Disc: SLES-00016 (PAL)](https://img.shields.io/badge/disc-SLES--00016%20PAL-555)](#what-you-need)
 [![Tested on macOS (Apple Silicon)](https://img.shields.io/badge/tested-macOS%20Apple%20Silicon-555)](#macos)
-[![Status: in development](https://img.shields.io/badge/status-in%20development-e0a020)](#status)
+[![GitHub release](https://img.shields.io/github/v/release/BenGlut/MicroMachinesV3Recomp)](https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest)
+[![GitHub downloads](https://img.shields.io/github/downloads/BenGlut/MicroMachinesV3Recomp/total)](https://github.com/BenGlut/MicroMachinesV3Recomp/releases)
 
 A native port of **Micro Machines V3** (PlayStation, 1997), built by static recompilation of
 your own disc. The game runs as native code, not under an emulator, at high resolution and in
@@ -18,7 +19,7 @@ your own disc. The game runs as native code, not under an emulator, at high reso
 | Game | Micro Machines V3, Codemasters, 1997 |
 | Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC)` |
 | Languages | English, French, German, Italian, Spanish |
-| Platforms | macOS (Apple Silicon), tested; the framework also builds on Windows and Linux |
+| Release kits | Windows x64, Linux x64, macOS (Apple Silicon); macOS tested |
 | Framework | [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) and [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui), pinned to [BenGlut/psxrecomp `micro-machines-v3`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3) until its open pull requests are merged ([details](#framework)) |
 
 > You must own the original game. This repository contains no game code or data: the game is
@@ -69,27 +70,39 @@ your own disc. The game runs as native code, not under an emulator, at high reso
   ends start on the interpreter, then switch to native code as the runtime compiles them in the
   background (about two minutes on first launch). psxrecomp cannot compile them ahead of time
   yet: see [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
-- No release kits yet: build from source for now.
+- Release kits: [latest release](https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest). The macOS kit is tested; the Windows and Linux kits are built and checked by CI but not tested with this game yet.
 
 ## Playing
 
 ### What you need
 
 - Your own **Micro Machines V3 PAL disc** (SLES-00016) as a CUE/BIN image, one data track.
-- A Mac with Apple Silicon. Windows and Linux are supported by the framework but not tested
-  with this game yet.
+- **macOS** (Apple Silicon, macOS 13 or later), **Windows x64** or **Linux x64**.
+- The usual native build tools: CMake, Ninja, Python 3 and a C/C++ compiler (see below).
 
 ### First start
 
-Build the game once ([Building from source](#building-from-source)), then start it:
+1. Download the kit for your system from the
+   [latest release](https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest) and unzip it.
+2. Start `Micro_Machines_V3` and point it at your disc.
+3. The kit generates the game C from your disc and builds the game under `build-release/`
+   (under two minutes on an Apple Silicon Mac).
 
-```bash
-./build-release/Micro_Machines_V3 --game build-release/game.toml \
-  --disc "/path/to/Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).cue"
-```
+Later starts go straight to the game. The launcher opens first: choose your controller and
+display options, turn on Widescreen on the Mods page if you want it, then start the game.
 
-The launcher opens first: choose your controller and display options, turn on Widescreen on
-the Mods page if you want it, then start the game.
+The kit holds **no game code**: only the runtime setup host, the framework sources and tools,
+and OpenBIOS. The first time the front end and each race run, their code is compiled in the
+background and cached, so the very first minutes of a new install can run a little slower.
+
+### Build tools used by the kit
+
+- **macOS**: Apple's command line tools (`xcode-select --install`), then
+  `brew install cmake ninja`. The kit is not signed: if macOS refuses to open it,
+  Control-click it and choose Open.
+- **Linux**: CMake, Ninja, Python 3 and gcc/g++ or clang/clang++ from your package manager.
+- **Windows**: CMake, Ninja, Python 3 and a C/C++ compiler on `PATH`, or the portable
+  toolchain: `python3 psxrecomp/psxrecomp_cli.py ensure-toolchain`.
 
 ## Building from source
 
@@ -140,6 +153,13 @@ upstream `master` plus these pull requests, still open upstream at the time of w
 | [#1071](https://github.com/RetroPortingToolKit/psxrecomp/pull/1071) | CD-ROM seek time before a read |
 
 The submodule moves back to upstream once these are merged.
+
+**Release kits** are built from the `release` branch, whose submodule points to
+[BenGlut/psxrecomp, branch `micro-machines-v3-kit`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-kit).
+Upstream psxrecomp retired self-compile kits on 2026-12-05 (players now get a compiled game,
+which would ship game code), so that branch starts from the last framework that still builds
+them (the one [Micro Maniacs Recompiled](https://github.com/BenGlut/MicroManRecomp) uses) and
+carries the same fixes, except the CD-ROM seek time (#1071).
 
 ## Repository layout
 
