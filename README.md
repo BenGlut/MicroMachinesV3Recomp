@@ -100,6 +100,8 @@ brew install cmake ninja
 
 - **Start the game**: open `Micro_Machines_V3` again; it goes straight to the launcher.
 - **Widescreen 16:9**: launcher → **Mods** → turn on *Widescreen*.
+- **More cars in Challenge**: launcher → **Mods** → turn on *More cars in Challenge* and pick 6, 7
+  or 8 cars (the original game races 5).
 - **Resolution, filtering, controllers**: launcher → **Settings**. Tick *Skip launcher on
   boot* to go straight into the game next time.
 - **Your saves** live in the `saves` folder next to the game (`card1.mcd`, `card2.mcd`).
@@ -158,6 +160,9 @@ the step where it stops, and the last lines shown by the setup.
   the sides: the floor and the ground patches are widened, not stretched. Menus, the pre-race
   screen and the Prize Car stay 4:3, and animated side shutters close and open over the picture
   when a race starts and ends.
+- **More cars in Challenge** (mod `mmv3.challenge`, off by default). Single-player Challenge
+  races start with up to 8 cars instead of 5: the four original opponents plus the characters
+  not already racing, all different. Results, lives and game over work as usual.
 - **High resolution.** Internal resolution up to 4K and beyond, with the framework's other
   display options (supersampling, anti-aliasing, texture filtering, PGXP).
 - **No busy waiting.** The race engine's VSync wait loops are skipped instead of spun
@@ -246,8 +251,8 @@ carries the same fixes, except the CD-ROM seek time (#1071).
 |---|---|
 | `game.toml`, `game_options.toml` | Title configuration: disc, recompiler, runtime, widescreen, controller, netplay |
 | `seeds/`, `aot/overlays.json` | Function seeds and the ahead-of-time overlay profile |
-| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_netplay.c` |
-| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`) |
+| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_challenge.c`, `mmv3_netplay.c` |
+| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`, `mmv3.challenge`) |
 | `symbols.toml`, `psx_symbols.h` | Progressive symbol map |
 | `packaging/` | Release recipe and Linux desktop entry |
 | `scripts/`, `tools/` | Helper scripts |

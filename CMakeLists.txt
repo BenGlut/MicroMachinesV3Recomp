@@ -67,9 +67,11 @@ psxrecomp_add_game_runtime(psx-runtime
 # Title-owned trusted plugins (statically linked; activated only through the
 # packages in mods/preloaded). Own-view widescreen: mmv3.widescreen.
 # Netplay host simulation catalog: mmv3_netplay.c (always linked).
+# Up to 8 cars in single-player Challenge: mmv3.challenge (mmv3_challenge.c).
 target_sources(psx-runtime PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_widescreen.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_netplay.c")
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_netplay.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_challenge.c")
 
 foreach(_PSX_RUNTIME_CONFIG game.toml game_options.toml)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")
