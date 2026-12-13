@@ -1,0 +1,42 @@
+format_version = 11
+id = "mmv3.zoom"
+version = "1.0.0"
+name = "Micro Machines V3 Race Zoom"
+author = "MicroMachinesV3_Recomp"
+description = "Three camera distances in races: Close, Normal (the original) and Far. Press Select during a race to switch. Offline play only: netplay matches use the original camera. Experimental."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+
+[[target]]
+game_id = "SLES-00016"
+
+[[feature]]
+id = "zoom"
+name = "Race zoom"
+description = "Close, Normal or Far camera in races. Select switches it during a race."
+group = "Visual"
+channel = "experimental"
+default_enabled = false
+
+[[option]]
+feature = "zoom"
+id = "start"
+label = "Zoom at the start of a race"
+type = "choice"
+default = "far"
+
+[[option.choice]]
+value = "far"
+label = "Far"
+
+[[option.choice]]
+value = "normal"
+label = "Normal (original)"
+
+[[option.choice]]
+value = "close"
+label = "Close"
+
+[[plugin]]
+feature = "zoom"
+id = "mmv3.zoom"
