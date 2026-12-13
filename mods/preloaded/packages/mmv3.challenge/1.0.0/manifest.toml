@@ -1,0 +1,46 @@
+format_version = 11
+id = "mmv3.challenge"
+version = "1.0.0"
+name = "Micro Machines V3 Bigger Challenge"
+author = "MicroMachinesV3_Recomp"
+description = "Up to 8 cars in single-player Challenge races instead of 5: the player and up to 7 computer opponents. Experimental."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+
+[[target]]
+game_id = "SLES-00016"
+
+[[feature]]
+id = "cars"
+name = "More cars in Challenge"
+description = "Single-player Challenge races start with more cars. The original game races 5."
+group = "Gameplay"
+channel = "experimental"
+default_enabled = false
+
+[[option]]
+feature = "cars"
+id = "cars"
+label = "Cars in a Challenge race"
+type = "choice"
+default = "8"
+
+[[option.choice]]
+value = "5"
+label = "5 (original)"
+
+[[option.choice]]
+value = "6"
+label = "6"
+
+[[option.choice]]
+value = "7"
+label = "7"
+
+[[option.choice]]
+value = "8"
+label = "8"
+
+[[plugin]]
+feature = "cars"
+id = "mmv3.challenge"
