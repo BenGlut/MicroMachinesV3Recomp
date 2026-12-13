@@ -1,41 +1,144 @@
-# Micro Machines V3 Recompiled
+<h1 align="center">Micro Machines V3 Recompiled</h1>
 
-[![Framework: psxrecomp](https://img.shields.io/badge/framework-psxrecomp-2f6fd6)](https://github.com/RetroPortingToolKit/psxrecomp)
-[![Disc: SLES-00016 (PAL)](https://img.shields.io/badge/disc-SLES--00016%20PAL-555)](#what-you-need)
-[![Tested on macOS (Apple Silicon)](https://img.shields.io/badge/tested-macOS%20Apple%20Silicon-555)](#macos)
-[![GitHub release](https://img.shields.io/github/v/release/BenGlut/MicroMachinesV3Recomp)](https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest)
-[![GitHub downloads](https://img.shields.io/github/downloads/BenGlut/MicroMachinesV3Recomp/total)](https://github.com/BenGlut/MicroMachinesV3Recomp/releases)
+<p align="center">
+  <b>The 1997 PlayStation classic, running as a native game on your computer.</b><br>
+  High resolution, 16:9 widescreen, a steady 50 Hz. Built from <i>your own</i> disc.
+</p>
 
-A native port of **Micro Machines V3** (PlayStation, 1997), built by static recompilation of
-your own disc. The game runs as native code, not under an emulator, at high resolution and in
-16:9 widescreen.
+<p align="center">
+  <a href="https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/MicroMachinesV3Recomp?label=download&style=for-the-badge&color=2f6fd6" alt="Download the latest release"></a>
+  <a href="https://github.com/BenGlut/MicroMachinesV3Recomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/MicroMachinesV3Recomp/total?style=for-the-badge&color=555" alt="Downloads"></a>
+</p>
 
 <p align="center">
   <img src="docs/screenshots/race.gif" alt="A demo race along the edge of a billiard table, recompiled, in 16:9" width="860">
 </p>
 
-| | |
-|---|---|
-| Game | Micro Machines V3, Codemasters, 1997 |
-| Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC)` |
-| Languages | English, French, German, Italian, Spanish |
-| Release kits | Windows x64, Linux x64, macOS (Apple Silicon); macOS tested |
-| Framework | [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) and [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui), pinned to [BenGlut/psxrecomp `micro-machines-v3`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3) until its open pull requests are merged ([details](#framework)) |
-
-> You must own the original game. This repository contains no game code or data: the game is
-> generated from your own disc, on your own machine. See [Legal](#legal).
+> [!IMPORTANT]
+> **You need your own copy of the game.** This project contains no game code or data. On the
+> first start, the game is built on your computer from your disc image.
 
 ## Contents
 
+- [Play in four steps](#play-in-four-steps)
+- [Once it is installed](#once-it-is-installed)
+- [Troubleshooting](#troubleshooting)
 - [Screenshots](#screenshots)
-- [Features](#features)
-- [Status](#status)
-- [Playing](#playing)
-- [Building from source](#building-from-source)
-- [Framework](#framework)
-- [Repository layout](#repository-layout)
-- [Credits](#credits)
-- [Legal](#legal)
+- [Features](#features) and [status](#status)
+- For developers: [building from source](#building-from-source), [framework](#framework),
+  [repository layout](#repository-layout)
+- [Credits](#credits) and [legal](#legal)
+
+## Play in four steps
+
+### 1. Download the game for your system
+
+| <img src="https://img.shields.io/badge/-macOS-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS"> | <img src="https://img.shields.io/badge/-Windows-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows"> | <img src="https://img.shields.io/badge/-Linux-FCC624?style=flat-square&logo=linux&logoColor=black" alt="Linux"> |
+|:---:|:---:|:---:|
+| Apple Silicon (M1 or newer), macOS 13+ | Windows 10 / 11, 64-bit | x64 |
+| `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
+| **Tested** | Built and checked automatically, not yet played | Built and checked automatically, not yet played |
+
+All three are on the **[latest release page](https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest)**
+(about 55 MB). Unzip it into a folder of its own, for example `Documents/Micro Machines V3`.
+
+### 2. Have your disc image ready
+
+You need the **European (PAL) disc, SLES-00016**, as a **CUE + BIN** image (a `.chd` works too):
+
+```
+Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).cue
+Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).bin
+```
+
+To make one from your own disc, use [redumper](https://github.com/superg/redumper) with a CD
+drive. Keep the `.cue` and the `.bin` side by side.
+
+### 3. Install the build tools (once)
+
+The game is compiled on your computer, so it needs a C compiler and a few tools. You do this
+only once.
+
+| System | What to do |
+|---|---|
+| **macOS** | Open **Terminal** and run the two lines below. The first one opens an Apple installer: click *Install*. The second needs [Homebrew](https://brew.sh). |
+| **Windows** | Nothing: on the first start, the setup offers to download a portable toolchain (CMake, Clang, Python) for you. |
+| **Linux** | Install `cmake`, `ninja`, `python3` and `gcc`/`g++` (or `clang`) from your package manager. |
+
+```bash
+xcode-select --install
+```
+
+```bash
+brew install cmake ninja
+```
+
+### 4. Start the game and let it build itself
+
+1. In the folder you unzipped, open **`Micro_Machines_V3`** (`Micro_Machines_V3.exe` on Windows).
+2. The **First-run setup** opens:
+   - **PlayStation BIOS**: leave it as it is. The free OpenBIOS is included; no BIOS file needed.
+   - **Disc image**: click **Browse Disc** and choose your `.cue` file.
+   - Click **Generate & rebuild…**
+3. Wait while the game is built: about **2 minutes** on an Apple Silicon Mac. The launcher then
+   restarts by itself.
+4. Click **▶ PLAY**. Enjoy!
+
+<p align="center">
+  <img src="docs/screenshots/first-run-setup.png" alt="The First-run setup: BIOS (optional), disc image, Generate & rebuild" width="620">
+</p>
+
+> [!TIP]
+> **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by
+> Apple. In Terminal, run this once on the folder you unzipped (adjust the path), then open
+> the game again:
+> ```bash
+> xattr -dr com.apple.quarantine ~/Documents/"Micro Machines V3"
+> ```
+
+## Once it is installed
+
+- **Start the game**: open `Micro_Machines_V3` again; it goes straight to the launcher.
+- **Widescreen 16:9**: launcher → **Mods** → turn on *Widescreen*.
+- **Resolution, filtering, controllers**: launcher → **Settings**. Tick *Skip launcher on
+  boot* to go straight into the game next time.
+- **Your saves** live in the `saves` folder next to the game (`card1.mcd`, `card2.mcd`).
+- **The first minutes are a little slower**: menus and each new circuit are compiled in the
+  background the first time you see them, then cached.
+- **A new version**: unzip it into a new folder, copy your `saves` folder over, and run the
+  setup again with your disc.
+
+## Troubleshooting
+
+<details>
+<summary><b>"Native build tools are missing"</b></summary>
+
+Step 3 is not done yet, or a tool is not found. On macOS run both commands of step 3, then
+check the tools again from the setup. On Linux check that `cmake`, `ninja`, `python3` and a
+C/C++ compiler work in a terminal.
+</details>
+
+<details>
+<summary><b>The setup does not accept my disc</b></summary>
+
+The game is checked against the European disc SLES-00016. Choose the `.cue` file (not the
+`.bin`), keep it next to its `.bin`, and use an unmodified image (Redump format). Other
+regions (US, Japan) are not supported.
+</details>
+
+<details>
+<summary><b>"No portable toolchain found" (Windows)</b></summary>
+
+Turn on the automatic download in the setup: it fetches the portable toolchain (CMake, Clang
+and Python) once and keeps it for later starts.
+</details>
+
+<details>
+<summary><b>Still stuck?</b></summary>
+
+[Open an issue](https://github.com/BenGlut/MicroMachinesV3Recomp/issues) with your system,
+the step where it stops, and the last lines shown by the setup.
+</details>
 
 ## Screenshots
 
@@ -65,44 +168,20 @@ your own disc. The game runs as native code, not under an emulator, at high reso
 
 ## Status
 
+| | |
+|---|---|
+| Game | Micro Machines V3, Codemasters, 1997 |
+| Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC)` |
+| Languages | English, French, German, Italian, Spanish |
+| Framework | [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) and [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui) ([details](#framework)) |
+
 - The game boots and plays, from the intro and front end to races, in all five languages.
 - The German front end is compiled ahead of time. The English, French, Italian and Spanish front
   ends start on the interpreter, then switch to native code as the runtime compiles them in the
   background (about two minutes on first launch). psxrecomp cannot compile them ahead of time
   yet: see [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
-- Release kits: [latest release](https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest). The macOS kit is tested; the Windows and Linux kits are built and checked by CI but not tested with this game yet.
-
-## Playing
-
-### What you need
-
-- Your own **Micro Machines V3 PAL disc** (SLES-00016) as a CUE/BIN image, one data track.
-- **macOS** (Apple Silicon, macOS 13 or later), **Windows x64** or **Linux x64**.
-- The usual native build tools: CMake, Ninja, Python 3 and a C/C++ compiler (see below).
-
-### First start
-
-1. Download the kit for your system from the
-   [latest release](https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest) and unzip it.
-2. Start `Micro_Machines_V3` and point it at your disc.
-3. The kit generates the game C from your disc and builds the game under `build-release/`
-   (under two minutes on an Apple Silicon Mac).
-
-Later starts go straight to the game. The launcher opens first: choose your controller and
-display options, turn on Widescreen on the Mods page if you want it, then start the game.
-
-The kit holds **no game code**: only the runtime setup host, the framework sources and tools,
-and OpenBIOS. The first time the front end and each race run, their code is compiled in the
-background and cached, so the very first minutes of a new install can run a little slower.
-
-### Build tools used by the kit
-
-- **macOS**: Apple's command line tools (`xcode-select --install`), then
-  `brew install cmake ninja`. The kit is not signed: if macOS refuses to open it,
-  Control-click it and choose Open.
-- **Linux**: CMake, Ninja, Python 3 and gcc/g++ or clang/clang++ from your package manager.
-- **Windows**: CMake, Ninja, Python 3 and a C/C++ compiler on `PATH`, or the portable
-  toolchain: `python3 psxrecomp/psxrecomp_cli.py ensure-toolchain`.
+- The macOS kit is tested; the Windows and Linux kits are built and checked by CI but not
+  tested with this game yet.
 
 ## Building from source
 
