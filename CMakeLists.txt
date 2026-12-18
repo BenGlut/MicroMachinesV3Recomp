@@ -69,11 +69,13 @@ psxrecomp_add_game_runtime(psx-runtime
 # Netplay host simulation catalog: mmv3_netplay.c (always linked).
 # Up to 8 cars in single-player Challenge: mmv3.challenge (mmv3_challenge.c).
 # Race camera zoom (Close / Normal / Far, Select in a race): mmv3.zoom (mmv3_zoom.c).
+# Hidden stages (SECRET 1-3 Challenge groups after ROCK HARD): mmv3.stages (mmv3_stages.c).
 target_sources(psx-runtime PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_widescreen.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_netplay.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_challenge.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_zoom.c")
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_zoom.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_stages.c")
 
 foreach(_PSX_RUNTIME_CONFIG game.toml game_options.toml)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")

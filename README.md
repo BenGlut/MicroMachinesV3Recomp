@@ -104,6 +104,9 @@ brew install cmake ninja
   or 8 cars (the original game races 5).
 - **Race zoom**: launcher → **Mods** → turn on *Race zoom* and pick the zoom a race starts with.
   During a race, **Select** switches between Close, Normal and Far.
+- **Hidden stages**: launcher → **Mods** → turn on *Hidden stages*. Once ROCK HARD is won, the
+  Challenge group list shows SECRET 1, SECRET 2 and SECRET 3; **Select** on that list switches
+  back to the first three groups.
 - **Resolution, filtering, controllers**: launcher → **Settings**. Tick *Skip launcher on
   boot* to go straight into the game next time.
 - **Your saves** live in the `saves` folder next to the game (`card1.mcd`, `card2.mcd`).
@@ -169,6 +172,13 @@ the step where it stops, and the last lines shown by the setup.
   Normal (the original) and Far. Select switches between them during a race. With the far
   camera the game's culling window grows with the picture, so the scenery at the edges is
   still drawn, widescreen included. Netplay matches keep the original camera.
+- **Hidden stages** (mod `mmv3.stages`, off by default). The single-player Challenge never visits
+  14 of the game's 43 tracks; they only appear in the multiplayer tournaments. Once ROCK HARD is
+  won, three secret groups bring 13 of them to the Challenge (SECRET 1: 4 races, SECRET 2: 5,
+  SECRET 3: 4), with ROCK HARD opponent speeds. They take the place of BEGINNERS, TRICKY and
+  DIFFICULT in the group list (the list has room for 6 groups); Select switches between the two
+  pages. Progress is kept in the existing save, in bits the game never uses, so saves stay
+  compatible. TOAD RAGE is left out: its computer cars never finish a race.
 - **High resolution.** Internal resolution up to 4K and beyond, with the framework's other
   display options (supersampling, anti-aliasing, texture filtering, PGXP).
 - **No busy waiting.** The race engine's VSync wait loops are skipped instead of spun
@@ -257,8 +267,8 @@ carries the same fixes, except the CD-ROM seek time (#1071).
 |---|---|
 | `game.toml`, `game_options.toml` | Title configuration: disc, recompiler, runtime, widescreen, controller, netplay |
 | `seeds/`, `aot/overlays.json` | Function seeds and the ahead-of-time overlay profile |
-| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_challenge.c`, `mmv3_zoom.c`, `mmv3_netplay.c` |
-| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`, `mmv3.challenge`, `mmv3.zoom`) |
+| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_challenge.c`, `mmv3_zoom.c`, `mmv3_stages.c`, `mmv3_netplay.c` |
+| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`, `mmv3.challenge`, `mmv3.zoom`, `mmv3.stages`) |
 | `symbols.toml`, `psx_symbols.h` | Progressive symbol map |
 | `packaging/` | Release recipe and Linux desktop entry |
 | `scripts/`, `tools/` | Helper scripts |

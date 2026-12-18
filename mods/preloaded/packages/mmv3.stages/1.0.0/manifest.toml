@@ -1,0 +1,23 @@
+format_version = 11
+id = "mmv3.stages"
+version = "1.0.0"
+name = "Micro Machines V3 Hidden Stages"
+author = "MicroMachinesV3_Recomp"
+description = "Three secret Challenge groups with 13 tracks the single-player Challenge never visits, unlocked once ROCK HARD is won. Select on the group list switches between the secret and the original groups. Offline play only. Experimental."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+
+[[target]]
+game_id = "SLES-00016"
+
+[[feature]]
+id = "stages"
+name = "Hidden stages"
+description = "SECRET 1, 2 and 3 in the Challenge once ROCK HARD is won. Select on the group list switches between them and the first three groups."
+group = "Gameplay"
+channel = "experimental"
+default_enabled = false
+
+[[plugin]]
+feature = "stages"
+id = "mmv3.stages"
