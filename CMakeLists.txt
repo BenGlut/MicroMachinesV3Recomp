@@ -41,6 +41,10 @@ endif()
 # Micro Machines V3 takes 2 pads directly and up to 8 on two multitaps.
 set(MMV3_MAX_PLAYERS 8 CACHE STRING
     "Players the runtime can host (2 = two pads, 5 = one multitap, 8 = two)")
+if(MMV3_MAX_PLAYERS LESS 8)
+    message(STATUS "MMV3_MAX_PLAYERS limits this build to ${MMV3_MAX_PLAYERS} players. "
+                   "Reconfigure with -DMMV3_MAX_PLAYERS=8 for two multitaps.")
+endif()
 psxrecomp_add_game_runtime(psx-runtime
     PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
     ENABLE_NETPLAY_IF_PRESENT
