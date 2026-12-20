@@ -281,6 +281,13 @@ carries the same fixes, except the CD-ROM seek time (#1071).
 `symbols.toml` → `python3 tools/sync_symbols.py` → `psx_symbols.h` (`PSX_FN_*`).
 See `psxrecomp/docs/SYMBOLS.md`.
 
+## Asset tools
+
+[`tools/assets/`](tools/assets/README.md) holds standard-library Python tools that read your own disc and
+export the game's assets: textures (PNG), cars, track props and whole track scenes (textured OBJ),
+front-end screens and models, FMV (MP4, with ffmpeg), music, speech and sound effects (WAV, MIDI).
+They contain no game data, and their output stays on your machine.
+
 ## Credits
 
 - The original game: Codemasters, 1997.
