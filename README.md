@@ -27,7 +27,7 @@
 - [Features](#features) and [status](#status)
 - For developers: [building from source](#building-from-source), [framework](#framework),
   [repository layout](#repository-layout)
-- [Credits](#credits) and [legal](#legal)
+- [Credits](#credits), [license](#license) and [legal](#legal)
 
 ## Play in four steps
 
@@ -289,6 +289,15 @@ See `psxrecomp/docs/SYMBOLS.md`.
   RetroPortingToolKit.
 - The bundled BIOS: OpenBIOS (MIT), from the [PCSX-Redux](https://github.com/grumpycoders/pcsx-redux) project.
 - Sister project: [Micro Maniacs Recompiled](https://github.com/BenGlut/MicroManRecomp).
+
+## License
+
+The code in this repository is licensed under the
+[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
+(see [LICENSE](LICENSE)), the same license as the [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp)
+framework it builds on. You may use, modify and share it for any noncommercial purpose; selling it
+or using it commercially is not allowed. The license covers only the code written for this project:
+it grants no rights to the original game, its assets or its trademarks.
 
 ## Legal
 
