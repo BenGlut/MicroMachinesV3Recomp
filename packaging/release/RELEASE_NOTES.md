@@ -7,11 +7,16 @@ Micro Machines V3 Recompiled: a self-compile kit for Linux x64, Windows x64 and 
 - More cars in Challenge is in the launcher's Mods page too (off by default): single-player Challenge races with 6, 7 or 8 cars instead of 5, each opponent a different character.
 - Race zoom is in the Mods page too (off by default): Close, Normal or Far camera in races, and Select switches between them during a race.
 - Hidden stages is in the Mods page too (off by default): three SECRET groups in the Challenge once ROCK HARD is won, with the 13 tracks the single-player Challenge never visits.
-- Golden Grommet cup is in the Mods page too (off by default): every Challenge group raced as a points cup, with the standings after each race.
+- Golden Grommet cup is in the Mods page too (off by default): every Challenge group raced as a points cup, with the standings after each race, in the original or a random track order.
 - Up to 8 players: two multitaps can be enabled in Settings → General → Input → Multitap (off by default).
 - Overlays (front end and races) are compiled in the background the first time they run, then cached: the very first menus and race of a new install may run a little slower.
 
 See the README for what you need and the build tools the kit uses.
+
+**Changes in 0.6.0:**
+
+- **Golden Grommet cup: random track order.** New option *Race order in a group* on the cup (Mods page): *Random* draws a new order of the group's tracks for every cup; *Original* stays the default. The computer cars keep each track's own difficulty. Hidden stages and the cup now share one small internal package (`mmv3.ladder`, switched on automatically by the mods that need it), so both can be used together. Tested in game (macOS): a whole BEGINNERS cup in English played in a random order, then a new order for the next group; the draw in French; the hidden stages unchanged (SECRET 1 still starts on its first track). Known issue, unchanged: when a cup is won without winning its last race, the standings and group-completed screens can show another character's portrait above the player's name.
+- Development: the repository's `main` branch now follows the current psxrecomp framework (the kits stay on the kit framework, see the README).
 
 **Changes in 0.5.0:**
 

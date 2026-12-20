@@ -186,7 +186,8 @@ the step where it stops, and the last lines shown by the setup.
   no life is lost after a race. The game's own CURRENT STANDINGS screen, filled with the cup points,
   follows each RACE RESULTS screen. After the last race, first on points wins the group (a tie goes to
   the better place in that race); otherwise the Challenge is over and the game offers to race it
-  again. Offline only.
+  again. Option *Race order in a group*: *Random* draws a new track order for every cup (the AI
+  keeps each track's own difficulty). Offline only.
 - **High resolution.** Internal resolution up to 4K and beyond, with the framework's other
   display options (supersampling, anti-aliasing, texture filtering, PGXP).
 - **No busy waiting.** The race engine's VSync wait loops are skipped instead of spun
@@ -246,21 +247,21 @@ Rendering is OpenGL on Metal.
 ## Framework
 
 The `psxrecomp` submodule points to
-[BenGlut/psxrecomp, branch `micro-machines-v3`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3):
-upstream `master` plus these pull requests, still open upstream at the time of writing.
+[BenGlut/psxrecomp, branch `micro-machines-v3-next`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-next):
+upstream `master` (2026-12-20) plus these pull requests, still open upstream at the time of writing.
+Every pull request the previous framework branch carried has since been merged upstream.
 
 | Pull request | What it does for this game |
 |---|---|
-| [#1126](https://github.com/RetroPortingToolKit/psxrecomp/pull/1126) | Sizes PS-X EXE images by `t_size`, so the overlays can be compiled ahead of time |
-| [#1115](https://github.com/RetroPortingToolKit/psxrecomp/pull/1115) | Keeps a branch and its delay slot together at the text-floor split (German race engine) |
-| [#1123](https://github.com/RetroPortingToolKit/psxrecomp/pull/1123) | Animated widescreen side shutters and a fixed 4:3 frame for menus |
-| [#1074](https://github.com/RetroPortingToolKit/psxrecomp/pull/1074) | Widescreen culling through `sxy_read_sites` |
-| [#1122](https://github.com/RetroPortingToolKit/psxrecomp/pull/1122) | Skips audited VSync(-1) poll waits |
-| [#1117](https://github.com/RetroPortingToolKit/psxrecomp/pull/1117) | Re-pins OpenBIOS with the save-file fix, so the game's saves show up |
-| [#1070](https://github.com/RetroPortingToolKit/psxrecomp/pull/1070) | CD-ROM command latency |
-| [#1071](https://github.com/RetroPortingToolKit/psxrecomp/pull/1071) | CD-ROM seek time before a read |
+| [#1146](https://github.com/RetroPortingToolKit/psxrecomp/pull/1146) | Keeps controller settings for all eight player slots (by Gregware-p) |
+| [#1147](https://github.com/RetroPortingToolKit/psxrecomp/pull/1147) | Windows: Raw Input for more than four controllers (by Gregware-p) |
+| [#1148](https://github.com/RetroPortingToolKit/psxrecomp/pull/1148) | Keeps consecutive multitap polls in full mode (by Gregware-p) |
+| Portable toolchain fallback | Linux/macOS: uses the portable toolchain when native build tools are missing (by Taktloss; not yet proposed upstream) |
 
-The submodule moves back to upstream once these are merged.
+`recomp-ui` follows upstream `master`. This framework needs its shared save-state browser
+(and gains the base display-aspect setting), so both submodules move together.
+Upstream now also pulls shared cores as nested submodules: clone with `--recursive`, or run
+`git submodule update --init --recursive`.
 
 **Release kits** are built from the `release` branch, whose submodule points to
 [BenGlut/psxrecomp, branch `micro-machines-v3-kit`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-kit).
@@ -275,8 +276,8 @@ carries the same fixes, except the CD-ROM seek time (#1071).
 |---|---|
 | `game.toml`, `game_options.toml` | Title configuration: disc, recompiler, runtime, widescreen, controller, netplay |
 | `seeds/`, `aot/overlays.json` | Function seeds and the ahead-of-time overlay profile |
-| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_challenge.c`, `mmv3_zoom.c`, `mmv3_stages.c`, `mmv3_cup.c`, `mmv3_netplay.c` |
-| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`, `mmv3.challenge`, `mmv3.zoom`, `mmv3.stages`, `mmv3.cup`) |
+| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_challenge.c`, `mmv3_zoom.c`, `mmv3_stages.c`, `mmv3_cup.c`, `mmv3_ladder.c` (track and AI speed lookups shared by stages and cup), `mmv3_netplay.c` |
+| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`, `mmv3.challenge`, `mmv3.zoom`, `mmv3.stages`, `mmv3.cup`, and the hidden `mmv3.ladder` they require) |
 | `symbols.toml`, `psx_symbols.h` | Progressive symbol map |
 | `packaging/` | Release recipe and Linux desktop entry |
 | `scripts/`, `tools/` | Helper scripts |
