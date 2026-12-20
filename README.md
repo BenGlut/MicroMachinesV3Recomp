@@ -246,21 +246,21 @@ Rendering is OpenGL on Metal.
 ## Framework
 
 The `psxrecomp` submodule points to
-[BenGlut/psxrecomp, branch `micro-machines-v3`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3):
-upstream `master` plus these pull requests, still open upstream at the time of writing.
+[BenGlut/psxrecomp, branch `micro-machines-v3-next`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-next):
+upstream `master` (2026-12-20) plus these pull requests, still open upstream at the time of writing.
+Every pull request the previous framework branch carried has since been merged upstream.
 
 | Pull request | What it does for this game |
 |---|---|
-| [#1126](https://github.com/RetroPortingToolKit/psxrecomp/pull/1126) | Sizes PS-X EXE images by `t_size`, so the overlays can be compiled ahead of time |
-| [#1115](https://github.com/RetroPortingToolKit/psxrecomp/pull/1115) | Keeps a branch and its delay slot together at the text-floor split (German race engine) |
-| [#1123](https://github.com/RetroPortingToolKit/psxrecomp/pull/1123) | Animated widescreen side shutters and a fixed 4:3 frame for menus |
-| [#1074](https://github.com/RetroPortingToolKit/psxrecomp/pull/1074) | Widescreen culling through `sxy_read_sites` |
-| [#1122](https://github.com/RetroPortingToolKit/psxrecomp/pull/1122) | Skips audited VSync(-1) poll waits |
-| [#1117](https://github.com/RetroPortingToolKit/psxrecomp/pull/1117) | Re-pins OpenBIOS with the save-file fix, so the game's saves show up |
-| [#1070](https://github.com/RetroPortingToolKit/psxrecomp/pull/1070) | CD-ROM command latency |
-| [#1071](https://github.com/RetroPortingToolKit/psxrecomp/pull/1071) | CD-ROM seek time before a read |
+| [#1146](https://github.com/RetroPortingToolKit/psxrecomp/pull/1146) | Keeps controller settings for all eight player slots (by Gregware-p) |
+| [#1147](https://github.com/RetroPortingToolKit/psxrecomp/pull/1147) | Windows: Raw Input for more than four controllers (by Gregware-p) |
+| [#1148](https://github.com/RetroPortingToolKit/psxrecomp/pull/1148) | Keeps consecutive multitap polls in full mode (by Gregware-p) |
+| Portable toolchain fallback | Linux/macOS: uses the portable toolchain when native build tools are missing (by Taktloss; not yet proposed upstream) |
 
-The submodule moves back to upstream once these are merged.
+`recomp-ui` follows upstream `master`. This framework needs its shared save-state browser
+(and gains the base display-aspect setting), so both submodules move together.
+Upstream now also pulls shared cores as nested submodules: clone with `--recursive`, or run
+`git submodule update --init --recursive`.
 
 **Release kits** are built from the `release` branch, whose submodule points to
 [BenGlut/psxrecomp, branch `micro-machines-v3-kit`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-kit).
