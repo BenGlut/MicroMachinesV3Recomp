@@ -18,6 +18,26 @@ group = "Gameplay"
 channel = "experimental"
 default_enabled = false
 
+[[option]]
+feature = "cup"
+id = "order"
+label = "Race order in a group"
+type = "choice"
+default = "original"
+
+[[option.choice]]
+value = "original"
+label = "Original"
+
+[[option.choice]]
+value = "random"
+label = "Random (new order for every cup)"
+
+[[requirement]]
+feature = "cup"
+package = "mmv3.ladder"
+requires_feature = "core"
+
 [[plugin]]
 feature = "cup"
 id = "mmv3.cup"
