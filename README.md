@@ -107,6 +107,8 @@ brew install cmake ninja
 - **Hidden stages**: launcher → **Mods** → turn on *Hidden stages*. Once ROCK HARD is won, the
   Challenge group list shows SECRET 1, SECRET 2 and SECRET 3; **Select** on that list switches
   back to the first three groups.
+- **Golden Grommet cup**: launcher → **Mods** → turn on *Golden Grommet cup*. Every Challenge
+  group is then raced as a points cup, with the standings after each race.
 - **Resolution, filtering, controllers**: launcher → **Settings**. Tick *Skip launcher on
   boot* to go straight into the game next time.
 - **Your saves** live in the `saves` folder next to the game (`card1.mcd`, `card2.mcd`).
@@ -179,6 +181,12 @@ the step where it stops, and the last lines shown by the setup.
   DIFFICULT in the group list (the list has room for 6 groups); Select switches between the two
   pages. Progress is kept in the existing save, in bits the game never uses, so saves stay
   compatible. TOAD RAGE is left out: its computer cars never finish a race.
+- **Golden Grommet cup** (mod `mmv3.cup`, off by default, experimental). Every single-player
+  Challenge group is raced as a points cup: 10, 8, 6, 5, 4, 3, 2 and 1 points by finishing place, and
+  no life is lost after a race. The game's own CURRENT STANDINGS screen, filled with the cup points,
+  follows each RACE RESULTS screen. After the last race, first on points wins the group (a tie goes to
+  the better place in that race); otherwise the Challenge is over and the game offers to race it
+  again. Offline only.
 - **High resolution.** Internal resolution up to 4K and beyond, with the framework's other
   display options (supersampling, anti-aliasing, texture filtering, PGXP).
 - **No busy waiting.** The race engine's VSync wait loops are skipped instead of spun
@@ -267,8 +275,8 @@ carries the same fixes, except the CD-ROM seek time (#1071).
 |---|---|
 | `game.toml`, `game_options.toml` | Title configuration: disc, recompiler, runtime, widescreen, controller, netplay |
 | `seeds/`, `aot/overlays.json` | Function seeds and the ahead-of-time overlay profile |
-| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_challenge.c`, `mmv3_zoom.c`, `mmv3_stages.c`, `mmv3_netplay.c` |
-| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`, `mmv3.challenge`, `mmv3.zoom`, `mmv3.stages`) |
+| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_challenge.c`, `mmv3_zoom.c`, `mmv3_stages.c`, `mmv3_cup.c`, `mmv3_netplay.c` |
+| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`, `mmv3.challenge`, `mmv3.zoom`, `mmv3.stages`, `mmv3.cup`) |
 | `symbols.toml`, `psx_symbols.h` | Progressive symbol map |
 | `packaging/` | Release recipe and Linux desktop entry |
 | `scripts/`, `tools/` | Helper scripts |
