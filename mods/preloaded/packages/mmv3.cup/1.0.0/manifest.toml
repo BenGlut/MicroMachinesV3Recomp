@@ -33,6 +33,21 @@ label = "Original"
 value = "random"
 label = "Random (new order for every cup)"
 
+[[option]]
+feature = "cup"
+id = "tracks"
+label = "Tracks in a cup"
+type = "choice"
+default = "group"
+
+[[option.choice]]
+value = "group"
+label = "The group's tracks"
+
+[[option.choice]]
+value = "all"
+label = "Any Challenge track (random)"
+
 [[requirement]]
 feature = "cup"
 package = "mmv3.ladder"

@@ -17,6 +17,14 @@
  *   0x8000D0C3 u8 locked    1 = race 0 of this cup is being set up / played (draw done)
  *   0x8000D0C4 u8 perm[8]   perm[race] = race slot actually played (identity for race >= n)
  *   0x8000D0CC u32 seed     last seed (diagnostics)
+ *   0x8000D0D0 u8 tracks[8] tracks drawn for the cup (option "tracks" = "all")
+ *   0x8000D0D8 u8 all       1 = tracks[] is valid for this permutation
+ *
+ * Any Challenge track (option "tracks" = "all" of mmv3.cup/cup): the race-0 draw also picks the
+ * cup's n tracks, all different, among the 29 tracks of the Challenge ladder (k_pool, track indices
+ * read from the ladder table of MICRO, the same in every language); the track lookup returns them
+ * (before any track filter, so a secret group draws from the same pool). The AI speed stays the
+ * group's (the original lookup for the race slot played), so a group keeps its difficulty.
  *
  * Draw rule, by the caller's return address: the race setup reads the track many times per race
  * start; its first read for race 0 draws a new permutation and sets locked, a setup read for a later
@@ -91,13 +99,22 @@ static const Site k_sites[] = {
 #define P_LOCKED    0x03u
 #define P_PERM      0x04u
 #define P_SEED      0x0Cu
+#define P_TRACKS    0x10u
+#define P_ALL       0x18u
 #define MAX_N       5
+
+/* The 29 tracks of the Challenge ladder, BEGINNERS to ROCK HARD (MICRO.ENG ladder codes 0x8009CD04
+ * mapped through the track code table 0x8009CD80). */
+static const uint8_t k_pool[] = {2, 37, 0, 5, 36, 24, 19, 18, 21, 12, 8, 16, 17, 25, 22,
+                                 34, 26, 38, 7, 27, 9, 29, 28, 10, 23, 31, 1, 4, 20};
+#define N_POOL (uint32_t)(sizeof k_pool)
 
 static MMV3LadderTrackFilter s_track_filter;
 static MMV3LadderSpeedFilter s_speed_filter;
 static MMV3LadderForeign s_foreign;
 
 static int s_random;                /* option "order" == "random" and the cup feature is active */
+static int s_all;                   /* option "tracks" == "all" and the cup feature is active */
 static uint32_t s_frames;           /* host vblank counter, only feeds the draw */
 static uint32_t s_seed_state = 0x9E3779B9u;
 static uint64_t s_calls[N_SITES][N_FN];
@@ -125,10 +142,10 @@ static int resident(const Fn* f)
     return psx_mod_read_word(f->addr + f->check_off) == f->check_word;
 }
 
-/* Challenge mode, offline, random order selected. */
+/* Challenge mode, offline, random order or any-track pool selected. */
 static int order_on(uint32_t g)
 {
-    return s_random && g_ok(g) && !psx_netplay_active() && psx_mod_read_byte(g + G_MODE) == 0u;
+    return (s_random || s_all) && g_ok(g) && !psx_netplay_active() && psx_mod_read_byte(g + G_MODE) == 0u;
 }
 
 static uint32_t xorshift(void)
@@ -168,6 +185,17 @@ static void draw(int site, struct CPUState* cpu, uint32_t row)
         p[j] = t;
     }
     for (uint32_t i = 0; i < 8; ++i) pset(P_PERM + i, p[i]);
+    /* Any-track pool: n distinct tracks (partial Fisher-Yates over the pool). */
+    uint8_t pool[N_POOL];
+    memcpy(pool, k_pool, sizeof pool);
+    for (uint32_t i = 0; i < n; ++i) {
+        uint32_t j = i + xorshift() % (N_POOL - i);
+        uint8_t t = pool[i];
+        pool[i] = pool[j];
+        pool[j] = t;
+        pset(P_TRACKS + i, pool[i]);
+    }
+    pset(P_ALL, s_all && n ? 1u : 0u);
     pset(P_ROW, (uint8_t)row);
     pset(P_SIZE, (uint8_t)n);
     pset(P_LOCKED, 0);
@@ -214,9 +242,14 @@ static int track_body(int site, struct CPUState* cpu)
         } else {
             s_ra_other++;
         }
-        race2 = perm_lookup(row, race);
+        if (s_random) race2 = perm_lookup(row, race);
     }
     uint32_t track;
+    if (s_all && order_on(g) && pget(P_VALID) && pget(P_ALL) && pget(P_ROW) == row && race >= 0 &&
+        race < pget(P_SIZE)) {
+        cpu->gpr[2] = pget(P_TRACKS + (uint32_t)race);
+        return 1;
+    }
     if (s_track_filter && s_track_filter(g, (int)row, race2, &track)) {
         cpu->gpr[2] = track;
         return 1;
@@ -236,7 +269,7 @@ static int speed_body(int site, struct CPUState* cpu)
     if (!g_ok(g)) return 0;
     uint32_t row = psx_mod_read_byte(g + G_ROW), race = psx_mod_read_byte(g + G_RACE);
     uint32_t row_o = row, race_o = race;
-    if (order_on(g)) race_o = (uint32_t)perm_lookup(row, (int)race);
+    if (order_on(g) && s_random) race_o = (uint32_t)perm_lookup(row, (int)race);
     if (s_speed_filter) s_speed_filter(g, (int)row, (int)race_o, &row_o, &race_o);
     if (row_o == row && race_o == race) return 0;
     psx_mod_write_byte(g + G_ROW, (uint8_t)row_o);
@@ -278,14 +311,16 @@ T10()
 static const PSXModFunctionOverrideFn k_tramp[] = {R10()};
 _Static_assert(sizeof k_tramp / sizeof k_tramp[0] >= MAX_ADDR, "one trampoline per address");
 
-/* Re-read the option: the cup package's "order" choice, only while the cup feature runs. */
+/* Re-read the options: the cup package's "order" and "tracks" choices, only while the cup runs. */
 static void refresh_order(void)
 {
-    char v[16] = "";
-    int on = psx_mod_feature_active("mmv3.cup", "cup") &&
-             psx_mod_option_value("mmv3.cup", "cup", "order", v, sizeof v) && strcmp(v, "random") == 0;
-    if (s_random && !on) pset(P_VALID, 0);      /* back to the original order at once */
+    char v[16] = "", t[16] = "";
+    int cup = psx_mod_feature_active("mmv3.cup", "cup");
+    int on = cup && psx_mod_option_value("mmv3.cup", "cup", "order", v, sizeof v) && strcmp(v, "random") == 0;
+    int all = cup && psx_mod_option_value("mmv3.cup", "cup", "tracks", t, sizeof t) && strcmp(t, "all") == 0;
+    if ((s_random && !on) || (s_all != all)) pset(P_VALID, 0);   /* the new choice applies at once */
     s_random = on;
+    s_all = all;
 }
 
 static void ladder_vblank(void)
@@ -299,6 +334,7 @@ static void ladder_activate(void)
     memset(s_calls, 0, sizeof s_calls);
     s_ra_preview = s_ra_setup = s_ra_other = s_draws = s_perm_hits = 0;
     s_random = 0;
+    s_all = 0;
     refresh_order();
 }
 
@@ -306,9 +342,10 @@ static int ladder_stats(const char* args, char* reply, int cap)
 {
     (void)args;
     int len = snprintf(reply, (size_t)cap,
-                       "random=%d valid=%u row=%u size=%u locked=%u perm=%u%u%u%u%u%u%u%u seed=%08X draws=%llu hits=%llu "
+                       "random=%d all=%d tracks=%u,%u,%u,%u,%u valid=%u row=%u size=%u locked=%u perm=%u%u%u%u%u%u%u%u seed=%08X draws=%llu hits=%llu "
                        "ra_preview=%llu ra_setup=%llu ra_other=%llu",
-                       s_random, pget(P_VALID), pget(P_ROW), pget(P_SIZE), pget(P_LOCKED), pget(P_PERM),
+                       s_random, s_all, pget(P_TRACKS), pget(P_TRACKS + 1), pget(P_TRACKS + 2),
+                       pget(P_TRACKS + 3), pget(P_TRACKS + 4), pget(P_VALID), pget(P_ROW), pget(P_SIZE), pget(P_LOCKED), pget(P_PERM),
                        pget(P_PERM + 1), pget(P_PERM + 2), pget(P_PERM + 3), pget(P_PERM + 4), pget(P_PERM + 5),
                        pget(P_PERM + 6), pget(P_PERM + 7), psx_mod_read_word(PERM_BASE + P_SEED),
                        (unsigned long long)s_draws, (unsigned long long)s_perm_hits,
