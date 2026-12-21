@@ -48,39 +48,40 @@ typedef struct {
     uint32_t race_end;      /* ProcessRaceEnd: QualifyTest calls from here gate the result write */
     uint32_t group_size;    /* ladder group size (the hidden-stages plugin may wrap it) */
     uint32_t n_cars;        /* vehicle count word */
+    uint16_t r_gp;          /* gp offset of the pointer to the front-end block R (portrait clip state) */
     Fn fn[N_FN];
 } Site;
 
 static const Site k_sites[] = {
-    {"ENG", 0x800BA404u, 0x8005ADD4u, 0x80018848u, 0x800BAA10u, {
+    {"ENG", 0x800BA404u, 0x8005ADD4u, 0x80018848u, 0x800BAA10u, 0x790u, {
         [F_QUAL] = {0x8005A9F4u, {0x27BDFFD8u, 0xAFB1001Cu, 0x00808821u, 0x3C02800Cu, 0x8C42AA10u, 0x00002021u, 0xAFBF0020u, 0x1840000Du}},
         [F_TRANS] = {0x8005CC74u, {0x8F830790u, 0x27BDFFD0u, 0xAFBF0028u, 0xAFB10024u, 0xAFB00020u, 0x906223B9u, 0x00000000u, 0xA06223B8u}},
         [F_CONT] = {0x8005D018u, {0x3C02800Cu, 0x8C42A404u, 0x27BDFFE8u, 0xAFBF0014u, 0xAFB00010u, 0x90442958u, 0x90502959u, 0x0C006212u}},
         [F_SCREEN] = {0x80061C18u, {0x27BDFFD8u, 0xAFB00018u, 0x00808021u, 0xAFB1001Cu, 0x00A08821u, 0xAFB20020u, 0x00C09021u, 0x34020003u}},
         [F_ROW] = {0x800614F4u, {0x8F820790u, 0x27BDFFC0u, 0xAFB40028u, 0x0080A021u, 0xAFB20020u, 0x00A09021u, 0xAFB5002Cu, 0x00C0A821u}},
     }},
-    {"FRA", 0x800BA4C8u, 0x8005AE84u, 0x80018908u, 0x800BAADCu, {
+    {"FRA", 0x800BA4C8u, 0x8005AE84u, 0x80018908u, 0x800BAADCu, 0x788u, {
         [F_QUAL] = {0x8005AAA4u, {0x27BDFFD8u, 0xAFB1001Cu, 0x00808821u, 0x3C02800Cu, 0x8C42AADCu, 0x00002021u, 0xAFBF0020u, 0x1840000Du}},
         [F_TRANS] = {0x8005CD24u, {0x8F830788u, 0x27BDFFD0u, 0xAFBF0028u, 0xAFB10024u, 0xAFB00020u, 0x906223B9u, 0x00000000u, 0xA06223B8u}},
         [F_CONT] = {0x8005D0C8u, {0x3C02800Cu, 0x8C42A4C8u, 0x27BDFFE8u, 0xAFBF0014u, 0xAFB00010u, 0x90442958u, 0x90502959u, 0x0C006242u}},
         [F_SCREEN] = {0x80061CB0u, {0x27BDFFD8u, 0xAFB00018u, 0x00808021u, 0xAFB1001Cu, 0x00A08821u, 0xAFB20020u, 0x00C09021u, 0x34020003u}},
         [F_ROW] = {0x8006158Cu, {0x8F820788u, 0x27BDFFC0u, 0xAFB40028u, 0x0080A021u, 0xAFB20020u, 0x00A09021u, 0xAFB5002Cu, 0x00C0A821u}},
     }},
-    {"GER", 0x800BA458u, 0x8005AE2Cu, 0x800188B4u, 0x800BAA60u, {
+    {"GER", 0x800BA458u, 0x8005AE2Cu, 0x800188B4u, 0x800BAA60u, 0x780u, {
         [F_QUAL] = {0x8005AA4Cu, {0x27BDFFD8u, 0xAFB1001Cu, 0x00808821u, 0x3C02800Cu, 0x8C42AA60u, 0x00002021u, 0xAFBF0020u, 0x1840000Du}},
         [F_TRANS] = {0x8005CCCCu, {0x8F830780u, 0x27BDFFD0u, 0xAFBF0028u, 0xAFB10024u, 0xAFB00020u, 0x906223B9u, 0x00000000u, 0xA06223B8u}},
         [F_CONT] = {0x8005D070u, {0x3C02800Cu, 0x8C42A458u, 0x27BDFFE8u, 0xAFBF0014u, 0xAFB00010u, 0x90442958u, 0x90502959u, 0x0C00622Du}},
         [F_SCREEN] = {0x80061C5Cu, {0x27BDFFD8u, 0xAFB00018u, 0x00808021u, 0xAFB1001Cu, 0x00A08821u, 0xAFB20020u, 0x00C09021u, 0x34020003u}},
         [F_ROW] = {0x80061538u, {0x8F820780u, 0x27BDFFC0u, 0xAFB40028u, 0x0080A021u, 0xAFB20020u, 0x00A09021u, 0xAFB5002Cu, 0x00C0A821u}},
     }},
-    {"ITA", 0x800BA73Cu, 0x8005AFD8u, 0x80018A38u, 0x800BAD44u, {
+    {"ITA", 0x800BA73Cu, 0x8005AFD8u, 0x80018A38u, 0x800BAD44u, 0x774u, {
         [F_QUAL] = {0x8005ABF8u, {0x27BDFFD8u, 0xAFB1001Cu, 0x00808821u, 0x3C02800Cu, 0x8C42AD44u, 0x00002021u, 0xAFBF0020u, 0x1840000Du}},
         [F_TRANS] = {0x8005CE78u, {0x8F830774u, 0x27BDFFD0u, 0xAFBF0028u, 0xAFB10024u, 0xAFB00020u, 0x906223B9u, 0x00000000u, 0xA06223B8u}},
         [F_CONT] = {0x8005D21Cu, {0x3C02800Cu, 0x8C42A73Cu, 0x27BDFFE8u, 0xAFBF0014u, 0xAFB00010u, 0x90442958u, 0x90502959u, 0x0C00628Eu}},
         [F_SCREEN] = {0x80061EA8u, {0x27BDFFD8u, 0xAFB00018u, 0x00808021u, 0xAFB1001Cu, 0x00A08821u, 0xAFB20020u, 0x00C09021u, 0x34020003u}},
         [F_ROW] = {0x80061784u, {0x8F820774u, 0x27BDFFC0u, 0xAFB40028u, 0x0080A021u, 0xAFB20020u, 0x00A09021u, 0xAFB5002Cu, 0x00C0A821u}},
     }},
-    {"SPA", 0x800BA64Cu, 0x8005AFC8u, 0x80018A40u, 0x800BAC50u, {
+    {"SPA", 0x800BA64Cu, 0x8005AFC8u, 0x80018A40u, 0x800BAC50u, 0x778u, {
         [F_QUAL] = {0x8005ABE8u, {0x27BDFFD8u, 0xAFB1001Cu, 0x00808821u, 0x3C02800Cu, 0x8C42AC50u, 0x00002021u, 0xAFBF0020u, 0x1840000Du}},
         [F_TRANS] = {0x8005CE68u, {0x8F830778u, 0x27BDFFD0u, 0xAFBF0028u, 0xAFB10024u, 0xAFB00020u, 0x906223B9u, 0x00000000u, 0xA06223B8u}},
         [F_CONT] = {0x8005D20Cu, {0x3C02800Cu, 0x8C42A64Cu, 0x27BDFFE8u, 0xAFBF0014u, 0xAFB00010u, 0x90442958u, 0x90502959u, 0x0C006290u}},
@@ -113,6 +114,16 @@ static const Site k_sites[] = {
 #define TRANS_FAIL     0x08u    /* fail / lives screen */
 #define STATE_RESULTS  3u
 #define STATE_STANDING 5u
+
+/* Portrait clip (the character movie left of the results): the clip manager (ENG 0x8005A718, every
+ * frame) starts the clip of record 0's character once R+R_CLIP_WAIT counts down to 0, in the mood of
+ * R+R_CLIP_MODE (2 = winner); a clip request (ENG 0x8005A990) sets both. RACE RESULTS asks for the race
+ * winner's clip; the standings ask again once the records are in cup order, so the portrait shows the cup
+ * leader there and, for a won cup, the player on the group-completed screen. Same offsets in all builds. */
+#define R_CLIP_WAIT    0x18B8u
+#define R_CLIP_MODE    0x18E4u
+#define CLIP_WINNER    2u
+#define CLIP_DELAY     2u
 
 #define PAD_BUF        0x800139F8u   /* BIOS pad buffer, port 1: status, id, buttons (active low) */
 #define HOLD_FRAMES    20u           /* the standings ignore the button for this many frames */
@@ -294,7 +305,14 @@ static int body(int site, int fn, struct CPUState* cpu)
         break;
     case F_SCREEN: {
         if (!cup_get(C_PHASE) || cpu->gpr[4] != STATE_RESULTS) return 0;
-        if (!cup_get(C_SORTED)) sort_for_standings(site, g);
+        if (!cup_get(C_SORTED)) {
+            sort_for_standings(site, g);
+            uint32_t r = psx_mod_read_word(cpu->gpr[28] + k_sites[site].r_gp);
+            if (g_ok(r)) {                        /* new clip, for the cup leader */
+                psx_mod_write_byte(r + R_CLIP_MODE, CLIP_WINNER);
+                psx_mod_write_word(r + R_CLIP_WAIT, CLIP_DELAY);
+            }
+        }
         /* The button that left RACE RESULTS is still down: the standings take a press only once the
          * pad was seen released and after HOLD_FRAMES frames (see F_TRANS). */
         uint32_t pad = psx_mod_read_word(PAD_BUF);
@@ -324,8 +342,8 @@ static int body(int site, int fn, struct CPUState* cpu)
                 cpu->gpr[2] = 0;                  /* too early: stay on the standings */
                 break;
             }
-            /* A won cup keeps the cup order (player first): the group-completed screen shows the
-             * portrait of record 0, which the original game only reaches with the player first. */
+            /* A won cup keeps the cup order (player first), as the original game has it on the
+             * group-completed screen. */
             if (cup_get(C_RESULT) == 1u) cup_set(C_SORTED, 0); else restore_records(site, g);
             cup_set(C_PHASE, 0);
             if (cup_get(C_RESULT) == 2u) {

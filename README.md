@@ -187,7 +187,9 @@ the step where it stops, and the last lines shown by the setup.
   follows each RACE RESULTS screen. After the last race, first on points wins the group (a tie goes to
   the better place in that race); otherwise the Challenge is over and the game offers to race it
   again. Option *Race order in a group*: *Random* draws a new track order for every cup (the AI
-  keeps each track's own difficulty). Offline only.
+  keeps each track's own difficulty). Option *Tracks in a cup*: *Any Challenge track* races each cup
+  on tracks drawn at random, all different, among the 29 tracks of the Challenge (the computer cars
+  keep the group's difficulty). Offline only.
 - **High resolution.** Internal resolution up to 4K and beyond, with the framework's other
   display options (supersampling, anti-aliasing, texture filtering, PGXP).
 - **No busy waiting.** The race engine's VSync wait loops are skipped instead of spun

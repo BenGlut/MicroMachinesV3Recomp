@@ -7,11 +7,16 @@ Micro Machines V3 Recompiled: a self-compile kit for Linux x64, Windows x64 and 
 - More cars in Challenge is in the launcher's Mods page too (off by default): single-player Challenge races with 6, 7 or 8 cars instead of 5, each opponent a different character.
 - Race zoom is in the Mods page too (off by default): Close, Normal or Far camera in races, and Select switches between them during a race.
 - Hidden stages is in the Mods page too (off by default): three SECRET groups in the Challenge once ROCK HARD is won, with the 13 tracks the single-player Challenge never visits.
-- Golden Grommet cup is in the Mods page too (off by default): every Challenge group raced as a points cup, with the standings after each race, in the original or a random track order.
+- Golden Grommet cup is in the Mods page too (off by default): every Challenge group raced as a points cup, with the standings after each race, in the original or a random track order, on the group's tracks or on any Challenge track.
 - Up to 8 players: two multitaps can be enabled in Settings → General → Input → Multitap (off by default).
 - Overlays (front end and races) are compiled in the background the first time they run, then cached: the very first menus and race of a new install may run a little slower.
 
 See the README for what you need and the build tools the kit uses.
+
+**Changes in 0.7.0:**
+
+- **Golden Grommet cup: any Challenge track.** New option *Tracks in a cup* on the cup (Mods page): *Any Challenge track (random)* races every cup on tracks drawn at random, all different, among the 29 tracks of the Challenge, so a BEGINNERS cup can visit ROCK HARD tracks; the computer cars keep the group's difficulty. *The group's tracks* stays the default. Tested in game (macOS, English): a whole BEGINNERS cup on four drawn tracks, won, then a new draw for TRICKY.
+- **Golden Grommet cup: right portrait.** The character movie beside the CURRENT STANDINGS now shows the cup leader, and a won cup's group-completed screen shows the player (before, both kept the last race's winner). Tested in game (macOS, English): a whole BEGINNERS cup won without winning its last race, final standings and congratulations screen.
 
 **Changes in 0.6.0:**
 
