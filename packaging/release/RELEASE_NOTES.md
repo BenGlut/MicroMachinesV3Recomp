@@ -13,6 +13,10 @@ Micro Machines V3 Recompiled: a self-compile kit for Linux x64, Windows x64 and 
 
 See the README for what you need and the build tools the kit uses.
 
+**Changes in 0.7.0:**
+
+- **Golden Grommet cup: right portrait.** The character movie beside the CURRENT STANDINGS now shows the cup leader, and a won cup's group-completed screen shows the player (before, both kept the last race's winner). Tested in game (macOS, English): a whole BEGINNERS cup won without winning its last race, final standings and congratulations screen.
+
 **Changes in 0.6.0:**
 
 - **Golden Grommet cup: random track order.** New option *Race order in a group* on the cup (Mods page): *Random* draws a new order of the group's tracks for every cup; *Original* stays the default. The computer cars keep each track's own difficulty. Hidden stages and the cup now share one small internal package (`mmv3.ladder`, switched on automatically by the mods that need it), so both can be used together. Tested in game (macOS): a whole BEGINNERS cup in English played in a random order, then a new order for the next group; the draw in French; the hidden stages unchanged (SECRET 1 still starts on its first track). Known issue, unchanged: when a cup is won without winning its last race, the standings and group-completed screens can show another character's portrait above the player's name.
