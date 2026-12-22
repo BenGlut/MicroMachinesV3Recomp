@@ -111,6 +111,9 @@ brew install cmake ninja
   group is then raced as a points cup, with the standings after each race.
 - **Resolution, filtering, controllers**: launcher → **Settings**. Tick *Skip launcher on
   boot* to go straight into the game next time.
+- **3 to 8 controllers**: launcher → **Settings** → **General** → **Input** → turn on *Multitap*
+  (leave *Multitap analog* off), then give each player a controller. In the game's MULTI PLAYER
+  and TEAMS menus, move to the ► arrow and press Cross to add cars, then choose OK.
 - **Your saves** live in the `saves` folder next to the game (`card1.mcd`, `card2.mcd`).
 - **The first minutes are a little slower**: menus and each new circuit are compiled in the
   background the first time you see them, then cached.
@@ -147,6 +150,30 @@ and Python) once and keeps it for later starts.
 
 [Open an issue](https://github.com/BenGlut/MicroMachinesV3Recomp/issues) with your system,
 the step where it stops, and the last lines shown by the setup.
+</details>
+
+<details>
+<summary><b>"4 CONTROLLERS ARE REQUIRED" blinks on a dark menu</b></summary>
+
+This is the game's own message: it counts the controllers it can see and there are not enough
+for this menu. Turn on *Multitap*, give each player a controller in the launcher's settings, or
+press Triangle to go back.
+</details>
+
+<details>
+<summary><b>Windows only sees four Xbox controllers</b></summary>
+
+Windows' usual Xbox controller interface (XInput) stops at four. Start the game from a Command
+Prompt opened in its folder with these lines, which make SDL read each controller by itself:
+
+```bat
+set SDL_JOYSTICK_RAWINPUT=1
+set SDL_JOYSTICK_RAWINPUT_CORRELATE_XINPUT=0
+Micro_Machines_V3.exe
+```
+
+Vibration and triggers may behave differently in this mode, so it is not the default. We have
+not tested it with this game's kits: reports are welcome.
 </details>
 
 ## Screenshots
