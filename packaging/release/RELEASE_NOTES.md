@@ -13,6 +13,11 @@ Micro Machines V3 Recompiled: a self-compile kit for Linux x64, Windows x64 and 
 
 See the README for what you need and the build tools the kit uses.
 
+**Changes in 0.8.0:**
+
+- **Eight controllers** (fixes by Gregware-p, proposed to psxrecomp as #1146, #1147 and #1148): the kits now keep the controller settings of all eight players (before, only five) and read two multitaps the way the console does when a game polls them every frame.
+- The README explains how to play with 3 to 8 controllers, and what to try when Windows only sees four Xbox controllers.
+
 **Changes in 0.7.0:**
 
 - **Golden Grommet cup: any Challenge track.** New option *Tracks in a cup* on the cup (Mods page): *Any Challenge track (random)* races every cup on tracks drawn at random, all different, among the 29 tracks of the Challenge, so a BEGINNERS cup can visit ROCK HARD tracks; the computer cars keep the group's difficulty. *The group's tracks* stays the default. Tested in game (macOS, English): a whole BEGINNERS cup on four drawn tracks, won, then a new draw for TRICKY.
