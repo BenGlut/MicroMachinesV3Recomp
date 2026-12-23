@@ -1,4 +1,4 @@
-psxrecomp=927cf944 (927cf944fdd101510c62297b11e923e9f689d33b) BenGlut/psxrecomp micro-machines-v3-next = upstream a4243da5 + open PRs
+psxrecomp=276d614d (276d614d5e35df6cb9cc8cf1bcc2d6ba111d7b3c) Gregware-p/psxrecomp integration/mmv3-hd = BenGlut/psxrecomp #2 + #3 (temporary)
 recomp-ui=0270809 (027080943a8df2a54e3162dce42f722389a8aa29)
 recomp-net=c28e239 (c28e2391e2f2cb639c08b2ff24bb030248b8cd4f)
 retcomm-rbengine=28a2a47 (28a2a472986a7d692d0378a22e756b0936413507)
