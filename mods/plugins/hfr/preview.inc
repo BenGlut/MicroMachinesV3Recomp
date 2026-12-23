@@ -1,6 +1,7 @@
 /* Handle the preview key with the other host shortcuts. Drain the render queue before
  * switching views. Keep tracking uploads and retain HD textures during native preview. */
 static int hd_native_preview;
+static void hd_reset_scenes(void);
 static void hd_reset_map(void);
 static void hd_restore_textures(void) { hd_reset_map(); }
 
@@ -9,6 +10,10 @@ void hd_toggle_preview(void) {
         return;
     }
     gl_renderer_invalidate_present();
+    // End the glyph run even if the view changes twice in one guest frame.
+    // Keep both backdrop views while the engine still owns a valid snapshot.
+    s_mmv3_title.valid = 0;
+    hd_reset_scenes();
     hd_native_preview = !hd_native_preview;
 }
 
@@ -112,7 +117,8 @@ static int hd_surface(HdSurface *s, int w, int h) {
 
 static void hd_reset_map(void) {
     hd_map_ready = hd_logo_ready = 0;
-    memset(&s_mmv3_map, 0, sizeof s_mmv3_map);
+    mmv3_backdrop_reset(&s_mmv3_map);
+    s_mmv3_title.valid = 0;
 }
 
 static void hd_close_preview(void) {

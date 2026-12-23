@@ -251,7 +251,7 @@ You need CMake, Ninja, a C/C++ compiler and Python 3.11 or newer. The first-time
 described in [psxrecomp's GETTING_STARTED](https://github.com/RetroPortingToolKit/psxrecomp/blob/master/docs/GETTING_STARTED.md).
 
 ```bash
-git clone --recursive https://github.com/BenGlut/MicroMachinesV3Recomp.git
+git clone --recurse-submodules --branch codex/high-frame-rate https://github.com/Gregware-p/MicroMachinesV3Recomp.git
 cd MicroMachinesV3Recomp
 python3 psxrecomp/psxrecomp_cli.py generate --config game.toml --project-root . \
   --disc "/path/to/Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).cue"
@@ -278,7 +278,10 @@ Rendering is OpenGL on Metal.
 
 ## Framework
 
-The `psxrecomp` submodule points to
+This draft temporarily pins [the combined renderer](https://github.com/Gregware-p/psxrecomp/commit/276d614d5e35df6cb9cc8cf1bcc2d6ba111d7b3c)
+for [HD titles](https://github.com/BenGlut/psxrecomp/pull/2) and
+[menu backdrops](https://github.com/BenGlut/psxrecomp/pull/3).
+Use the recorded submodule commit for this build. The base is
 [BenGlut/psxrecomp, branch `micro-machines-v3-next`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-next):
 upstream `master` (2026-12-20) plus these pull requests, still open upstream at the time of writing.
 Every pull request the previous framework branch carried has since been merged upstream.

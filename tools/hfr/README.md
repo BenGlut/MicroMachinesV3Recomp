@@ -36,6 +36,16 @@ A session that still requests it cannot start.
 
 ## Implementation and checks
 
+- The renderer owns [HD title alignment](https://github.com/BenGlut/psxrecomp/pull/2)
+  and [HD menu backdrops](https://github.com/BenGlut/psxrecomp/pull/3), including
+  when interpolation is off. HFR records the same vertical offset for intermediate
+  frames and keeps both menu views available for the preview key. A view change
+  breaks interpolation across the switch, even after two toggles in one field.
+- Check native and HD menus with the mod off, in full-rate mode and with
+  interpolation. Compare slanted titles, small text and italics. Enter the Spider
+  selection screen and return to the map. Check the dimmed logo and sumos for a
+  flash, stale tiles or a brightness change. Repeat while switching views.
+
 - `mods/plugins/mmv3_hfr.c` reads the selected options at session start and
   gates extra CPU capacity on the race loop. A VBlank arriving during another
   interrupt gets a fresh handler entry for the controller poll. The two signals

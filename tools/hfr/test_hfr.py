@@ -120,6 +120,20 @@ class HighFrameRate(unittest.TestCase):
             prepare(runtime, build)
         self.assertFalse(build.exists())
 
+    def test_shared_menu_renderer(self):
+        runtime = GAME / "psxrecomp/runtime/src"
+        prepare(runtime, self.folder)
+        output = self.folder / "src/gpu_gl_renderer.c"
+        renderer = output.read_text(encoding="utf-8")
+        # Real and interpolated frames share the offset and the engine snapshot.
+        for call in ("mmv3_title_offset(", "mmv3_map_draw(", "mmv3_snapshot(",
+                     "mmv3_restore(", "mmv3_draw_map_rgb(1)", "mmv3_draw_map_rgb(2)"):
+            with self.subTest(call=call):
+                self.assertEqual(renderer.count(call), 1)
+        self.assertIn("semi,title_dy,hd_tex ? &hd : NULL", renderer)
+        self.assertNotIn("backdrop.inc", renderer)
+        self.assertNotIn("u_map_rgb555", renderer)
+
     def test_configure_twice(self):
         runtime = GAME / "psxrecomp/runtime/src"
         files = [runtime / path.stem for path in (HERE / "runtime").glob("*.diff")]
