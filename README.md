@@ -276,16 +276,17 @@ Rendering is OpenGL on Metal.
 ## Framework
 
 The `psxrecomp` submodule points to
-[BenGlut/psxrecomp, branch `micro-machines-v3-next`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-next):
-upstream `master` (2026-12-20) plus these pull requests, still open upstream at the time of writing.
-Every pull request the previous framework branch carried has since been merged upstream.
+[BenGlut/psxrecomp, branch `micro-machines-v3-20261223`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-20261223):
+upstream `master` (2026-12-23) plus two commits. The multitap pull requests by Gregware-p
+([#1146](https://github.com/RetroPortingToolKit/psxrecomp/pull/1146),
+[#1148](https://github.com/RetroPortingToolKit/psxrecomp/pull/1148)) and all of ours are now merged upstream.
 
-| Pull request | What it does for this game |
+| Commit | What it does for this game |
 |---|---|
-| [#1146](https://github.com/RetroPortingToolKit/psxrecomp/pull/1146) | Keeps controller settings for all eight player slots (by Gregware-p) |
-| [#1147](https://github.com/RetroPortingToolKit/psxrecomp/pull/1147) | Windows: Raw Input for more than four controllers (by Gregware-p) |
-| [#1148](https://github.com/RetroPortingToolKit/psxrecomp/pull/1148) | Keeps consecutive multitap polls in full mode (by Gregware-p) |
 | Portable toolchain fallback | Linux/macOS: uses the portable toolchain when native build tools are missing (by Taktloss; not yet proposed upstream) |
+| Previous `recomp-image-core` | The newest one does not compile on macOS; fix proposed in [recomp-image-core#12](https://github.com/RetroPortingToolKit/recomp-image-core/pull/12) |
+
+Save states made with an earlier framework do not load with this one. Memory card saves are not affected.
 
 `recomp-ui` follows upstream `master`. This framework needs its shared save-state browser
 (and gains the base display-aspect setting), so both submodules move together.
