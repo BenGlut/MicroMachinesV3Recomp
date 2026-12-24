@@ -18,11 +18,11 @@ void hd_toggle_preview(void) {
 
 typedef struct {
     GLuint tex, fbo;
-    int w, h;
+    int w, h, base;
 } HdSurface;
 
 static void hd_source_rect(const int *x, const int *y, int cx, int cy, int semi, float dy,
-                           const float *vertices);
+                           const float *vertices, const GpuHdTextureImage *image);
 static void hd_flush_canvases(void);
 static void hd_reset_canvases(int page);
 static int hd_can_publish(int page);

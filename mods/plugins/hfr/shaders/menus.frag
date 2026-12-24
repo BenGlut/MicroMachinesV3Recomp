@@ -9,6 +9,7 @@ uniform float phase;
 in vec2 point;
 flat in vec4 start, end, pattern, palette, modulation, canvas, clip_box;
 flat in ivec2 sampling;
+flat in vec2 stride;
 flat in float draw_id;
 out vec4 result;
 
@@ -46,9 +47,10 @@ vec3 support(vec2 p) {
 // still darkens the destination. Additive light does not occlude it.
 vec4 contribution(ivec2 offset, inout float coverage, float weight) {
     ivec2 q=ivec2(canvas.xy)+clamp(offset,ivec2(0),ivec2(canvas.zw)-1);
-    vec4 c=sampling.x==0 ? texelFetch(atlas,q,0) : texelFetch(next_atlas,q,0);
+    vec4 c=(sampling.x&1)==0 ? texelFetch(atlas,q,0) : texelFetch(next_atlas,q,0);
     if (c.a==0.) return vec4(0.);
     coverage+=weight;
+    if (pass_index==1) return vec4(0.);
     vec3 rgb=clamp(c.rgb*modulation.rgb,0.,1.);
     bool blended=c.a<.75;
     bool subtract=blended && sampling.y==3;
@@ -74,7 +76,24 @@ vec4 sprite(vec2 local, out float coverage) {
     coverage=0.;
     // Filter the premultiplied contributions over one display pixel. A
     // single point undersamples diagonal edges when the atlas is denser.
-    vec2 span=canvas.zw/(max(vec2(1.),mix(start.zw,end.zw,phase))*frame.zw);
+    if ((sampling.x&2)!=0) {
+        // Integrate the mapped source over one output pixel. Fetch exactly
+        // one resolved texel per stratum, clamped inside this occurrence.
+        // The ID pass only needs a hit, never sixteen colour evaluations.
+        const vec4 grid=vec4(-.375,-.125,.125,.375);
+        ivec4 u=ivec4(floor((local.x+grid*stride.x)*canvas.z));
+        ivec4 v=ivec4(floor((local.y+grid*stride.y)*canvas.w));
+        if (u.x==u.w && v.x==v.w)
+            return contribution(ivec2(u.x,v.x),coverage,1.);
+        vec4 sum=vec4(0.);
+        for (int y=0;y<4;y++) for (int x=0;x<4;x++) {
+            ivec2 at=ivec2(u[x],v[y]);
+            sum+=contribution(at,coverage,1./16.);
+            if (pass_index==1 && coverage>0.) return vec4(0.);
+        }
+        return sum;
+    }
+    vec2 span=canvas.zw*stride;
     if (max(span.x,span.y)<=1.1) return sample_ink(q,coverage);
     vec2 d=min(span,vec2(2.))*.25;
     vec4 sum=sample_ink(q-d,coverage);
@@ -105,6 +124,7 @@ void main() {
         return;
     }
     int type=int(palette.w);
+    if (pass_index==1 && (type==HD_MODE_PORTRAIT || type==HD_MODE_TEXT_PAGE)) discard;
     bool moved=any(notEqual(start,end));
     bool captured=canvas.z>0.;
     vec2 local=clamp(point,0.,1.);
@@ -120,7 +140,6 @@ void main() {
         if (coverage<=0.) discard;
     }
     if (pass_index==1) {
-        if (type==HD_MODE_PORTRAIT || type==HD_MODE_TEXT_PAGE) discard;
         int value=int(draw_id) | (moved ? MOVING : 0) | (captured ? SPRITE : 0);
         vec2 bytes=vec2(value&255,value>>8)/255.;
         result=vec4(bytes,bytes);

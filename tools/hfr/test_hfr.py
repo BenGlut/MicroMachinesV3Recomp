@@ -220,6 +220,19 @@ endforeach()
         self.assertIn('#include "interrupts.c"', wrapper)
         self.assertTrue((generated / "interrupts.c").is_file())
 
+    def test_sprite_sampling(self):
+        cc = shutil.which("clang") or shutil.which("cc")
+        if not cc:
+            self.skipTest("A C11 compiler is required")
+        exe = self.folder / "sampling.exe"
+        subprocess.run(
+            [cc, "-std=c11", "-Wall", "-Wextra", "-Werror", "-I", HFR,
+             HERE / "test_sampling.c", "-o", exe, *([] if sys.platform == "win32" else ["-lm"])],
+            check=True,
+            cwd=self.folder,
+        )
+        subprocess.run([exe], cwd=self.folder, check=True)
+
     def test_osd_slots(self):
         cc = shutil.which("clang") or shutil.which("cc")
         if not cc:

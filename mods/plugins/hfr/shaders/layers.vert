@@ -7,6 +7,7 @@ uniform int pass_index;
 out vec2 point;
 flat out vec4 start, end, pattern, palette, modulation, canvas, clip_box;
 flat out ivec2 sampling;
+flat out vec2 stride;
 flat out float draw_id;
 vec4 row(int row) {
     return texelFetch(draws, ivec2(row,gl_VertexID/6), 0);
@@ -37,6 +38,9 @@ void main() {
         rectangle=start==end ? vec4(-1.) : vec4(lo,hi-lo);
     }
     if (pass_index==4) rectangle=vec4(0.,0.,dimensions);
+    // The visibility pass uses the true endpoint, which may differ in size
+    // from the pose moved between frames. Measure one display pixel here.
+    stride = 1. / (max(vec2(1.), rectangle.zw) * frame.zw);
     vec2 p = (rectangle.xy + point * rectangle.zw) / dimensions;
     if (pass_index!=1 && pass_index!=3) p.y = 1.-p.y;
     gl_Position = vec4(p*2.-1.,0.,1.);

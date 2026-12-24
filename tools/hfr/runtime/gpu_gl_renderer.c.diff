@@ -15,7 +15,7 @@
 @@ -2346,4 +2348,5 @@
      "  vec2 uv = (v_persp != 0) ? v_uv_p : v_uv;\n"
      "  vec2 dx=dFdx(uv), dy=dFdy(uv);\n"
-+    "  if (u_semipass == 3) { uv -= (dx+dy)*u_hfr_footprint.y; dx *= u_hfr_footprint.x; dy *= u_hfr_footprint.x; }\n"
++    "  if (u_semipass == 3) { vec2 fp=(v_filter & 32)!=0 ? vec2(0.) : u_hfr_footprint; uv -= (dx+dy)*fp.y; dx *= fp.x; dy *= fp.x; }\n"
      "  vec2 uv0=uv, dx0=dx, dy0=dy;   /* the PS1 sample point (texture_lod) */\n"
      "  if (v_hd_mode == 5) {\n"
 @@ -2444,4 +2447,9 @@
@@ -75,7 +75,7 @@
          pgxp_tri_log_tri('T', tdmode, semi, &s_tb[s_tb_n * TEXV], TEXV);
 +        if (mmv3_hfr.menus)
 +            hd_source_rect(xs, ys, clut_x, clut_y, semi, title_dy,
-+                           &s_tb[s_tb_n * TEXV]);
++                           &s_tb[s_tb_n * TEXV], &hd);
          s_tb_n += 3;
          if (isolate) flush_tex_batch();   /* draw this semi prim alone, in submission order */
      }

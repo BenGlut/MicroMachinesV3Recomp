@@ -2,19 +2,26 @@
 // The normal texture shader samples the bound image, including cache-only hits,
 // UV windows, subrects, mirroring, native VRAM and the live palette. Its third
 // pass writes unmodulated RGB and a class (empty, blended, opaque).
-typedef struct {
-    int x, y, height;
-} HdShelf;
+#include "sampling.inc"
 
 typedef struct {
     int first, x, y, w, h;
 } HdStamp;
 
+enum { HD_REUSE_SLOTS = 512 };
+
 typedef struct {
-    HdShelf shelves[128];
+    uint64_t key, generation;
+    int mode, blend, x, y, w, h;
+} HdSourceStamp;
+
+typedef struct {
+    HdLayout layout;
     HdShelf *reserved;
-    int rows, scale, clear, count, first, stamps;
+    int scale, clear, count, first, stamps;
     HdStamp stamp[32];
+    HdSourceStamp saved[HD_REUSE_SLOTS], pending;
+    int reused;
     float vertices[TEXBATCH_MAXV][TEXV];
 } HdCanvasBatch;
 
@@ -23,8 +30,10 @@ static GLint hd_footprint = -1;
 
 static void hd_reset_canvases(int page) {
     HdCanvasBatch *b = hd_batches + page;
-    b->rows = b->count = b->stamps = 0;
+    b->layout = (HdLayout){0};
+    b->count = b->stamps = 0;
     b->clear = 1;
+    memset(b->saved, 0, sizeof b->saved);
     hd_second_triangle = NULL;
 }
 
@@ -35,13 +44,19 @@ static int hd_can_publish(int page) {
     return !b->count && (!hd_pages[page].atlas || !b->clear);
 }
 
-// Keep the full logical viewport so growth never changes coordinates, even
-// for pending vertices. A dense page can outgrow the initial half of the
-// atlas. Expand it once and retain the larger surface until a size change.
-static int hd_grow_canvas(HdSurface *s, HdScene *p, int clear) {
+// Geometry uses a fixed logical viewport. Growing either dimension leaves
+// queued triangles and every previously allocated texel at the same address.
+static int hd_fit_canvas(HdSurface *s, HdScene *p, HdCanvasBatch *b, int right, int bottom) {
+    if (right <= s->w && bottom <= s->h) return 1;
+    int w = s->w, h = s->h;
+    if (w < 1 || h < 1) return 0;
+    while (w < right) w *= 2;
+    while (h < bottom) h *= 2;
+    if (w > b->layout.width) w = b->layout.width;
+    if (h > b->layout.height) h = b->layout.height;
     HdSurface full = {0};
-    if (!hd_surface(&full, s->w, s->w)) return 0;
-    if (!clear) {
+    if (!hd_surface(&full, w, h)) return 0;
+    if (!b->clear) {
         glDisable(GL_SCISSOR_TEST);
         p_glBindFramebuffer(PSXGL_DRAW_FRAMEBUFFER, full.fbo);
         glClearColor(0, 0, 0, 0);
@@ -58,53 +73,98 @@ static int hd_grow_canvas(HdSurface *s, HdScene *p, int clear) {
         if (p->labels[i].source) p->labels[i].source = full.tex;
     hd_free_surface(s);
     *s = full;
+    s->base = b->layout.side;
     p->atlas = s->tex;
     return 1;
 }
 
-static int hd_reserve_canvas(int page, HdRect *r) {
+static int hd_place_canvas(int page, HdRect *r, int w, int h, int extra) {
+    HdCanvasBatch *b = hd_batches + page;
+    HdShelf *row = hd_find_shelf(&b->layout, w, h, extra);
+    if (!row) return 0;
+    HdScene *p = hd_pages + page;
+    HdSurface *s = hd_canvas_pages + page;
+    if (!hd_fit_canvas(s, p, b, row->x + w, row->y + h)) return 0;
+    r->source = s->tex;
+    r->tu = row->x;
+    r->tv = row->y;
+    r->tw = w;
+    r->th = h;
+    b->reserved = row;
+    hd_commit_shelf(&b->layout, row, w, extra);
+    return 1;
+}
+
+// Complete, immutable replacements can recur across many GL batches. The
+// other modes depend on live VRAM or a palette and keep batch-local reuse.
+static int hd_reusable(const HdRect *r, const GpuHdTextureImage *im, const float *v) {
+    return s_prim_rect && !s_projected_uv_valid && !s_pq_valid && !s_pc_valid &&
+           im->alpha_mode >= 2 && im->alpha_mode <= 4 && v[20] == 0 &&
+           r->u == im->origin_u && r->v == im->origin_v &&
+           r->du > 0 && r->dv > 0 && (uint32_t)r->du == im->source_width &&
+           (uint32_t)r->dv == im->source_height &&
+           r->u >= 0 && r->v >= 0 && r->u + r->du <= 256 && r->v + r->dv <= 256;
+}
+
+static HdSourceStamp *hd_stamp_slot(HdCanvasBatch *b, uint64_t key) {
+    return &b->saved[(key ^ (key >> 32)) & (HD_REUSE_SLOTS - 1)];
+}
+
+static int hd_reserve_canvas(int page, HdRect *r, const GpuHdTextureImage *im,
+                             const float *v, int semi) {
     HdScene *p = hd_pages + page;
     HdCanvasBatch *b = hd_batches + page;
     HdSurface *s = hd_canvas_pages + page;
     if (!p->atlas) {
-        // Roughly three screens of space. Adapt sampling density to the
-        // previous viewport, independently of PNG resolution and pack size.
+        HdLayout *layout = &b->layout;
         int width = p->scene == HD_WORLD_MAP ? 640 : 320;
         int side = width * 8 / 5;
         int scale = p->lw > 0 ? 1 + (p->lw - 1) / width : 2;
-        int limit = s_gl_max_dim < 4096 ? s_gl_max_dim : 4096;
-        if (scale > limit / side) scale = limit / side;
-        int size = side * scale;
-        if (scale < 1 || (s->w != size && !hd_surface(s, size, size / 2))) return 0;
+        layout->width = s_gl_max_dim < HD_CANVAS_LIMIT ? s_gl_max_dim : HD_CANVAS_LIMIT;
+        if (scale > layout->width / side) scale = layout->width / side;
+        if (scale < 1) return 0;
         b->scale = scale;
+        layout->side = side * scale;
+        layout->height = layout->side + HD_CANVAS_LIMIT;
+        if (layout->height > s_gl_max_dim) layout->height = s_gl_max_dim;
+        if (s->base != layout->side && !hd_surface(s, layout->side, layout->side / 2)) return 0;
+        s->base = layout->side;
         p->atlas = s->tex;
     }
-    if (r->w <= 0 || r->h <= 0 || r->w > s->w / b->scale || r->h > s->w / b->scale)
+    if (r->w <= 0 || r->h <= 0 || r->w > b->layout.side / b->scale || r->h > b->layout.side / b->scale)
         return 0;
-    r->tw = r->w * b->scale;
-    r->th = r->h * b->scale;
-    HdShelf *row = NULL;
-    for (int i = 0; i < b->rows; i++) {
-        HdShelf *candidate = b->shelves + i;
-        if (candidate->height >= r->th && candidate->x + r->tw <= s->w &&
-            (!row || candidate->height < row->height))
-            row = candidate;
+    int cw = r->w * b->scale, ch = r->h * b->scale;
+    b->reused = b->pending.mode = r->precise = 0;
+    if (!hd_native_preview && im->alpha_mode) {
+        int w = hd_source_extent(v[2], v[TEXV + 2], v[2*TEXV + 2], im->width, im->source_width);
+        int h = hd_source_extent(v[3], v[TEXV + 3], v[2*TEXV + 3], im->height, im->source_height);
+        int share = hd_reusable(r, im, v);
+        if (share) {
+            const HdSourceStamp *hit = hd_stamp_slot(b, im->cache_key);
+            if (hit->mode == im->alpha_mode && hit->key == im->cache_key &&
+                hit->generation == im->generation && hit->blend == semi &&
+                hit->w == w && hit->h == h) {
+                r->tu = hit->x;
+                r->tv = hit->y;
+                r->tw = w;
+                r->th = h;
+                r->source = s->tex;
+                b->reused = r->precise = 1;
+                b->pending = *hit;
+                return 1;
+            }
+        }
+        if (hd_place_canvas(page, r, w, h, w > cw || h > ch)) {
+            r->precise = 1;
+            if (share)
+                b->pending = (HdSourceStamp){im->cache_key, im->generation, im->alpha_mode,
+                                            semi, r->tu, r->tv, w, h};
+            return 1;
+        }
     }
-    if (!row) {
-        if (b->rows >= (int)(sizeof b->shelves / sizeof b->shelves[0])) return 0;
-        row = b->shelves + b->rows;
-        int y = b->rows ? row[-1].y + row[-1].height : 0;
-        if (y + r->th > s->w) return 0;
-        if (y + r->th > s->h && !hd_grow_canvas(s, p, b->clear)) return 0;
-        *row = (HdShelf){0, y, r->th};
-        ++b->rows;
-    }
-    r->source = s->tex;
-    r->tu = row->x;
-    r->tv = row->y;
-    b->reserved = row;
-    row->x += r->tw;
-    return 1;
+    // A large pack must not displace the compact captures or force a
+    // native texture. Keep using the bound image at the viewport density.
+    return hd_place_canvas(page, r, cw, ch, 0);
 }
 
 // A batch has one set of bindings and a stable VRAM snapshot. Share only
@@ -132,7 +192,7 @@ static void hd_share_rect(HdCanvasBatch *b, HdRect *r) {
 }
 
 static void hd_source_rect(const int *x, const int *y, int cx, int cy, int semi, float dy,
-                           const float *vertices) {
+                           const float *vertices, const GpuHdTextureImage *image) {
     int second = hd_target_rect == NULL;
     HdRect *r = second ? hd_second_triangle : hd_target_rect;
     hd_target_rect = hd_second_triangle = NULL;
@@ -156,7 +216,7 @@ static void hd_source_rect(const int *x, const int *y, int cx, int cy, int semi,
     // visibility or the primitive is not a rectangular mapping.
     if (!matches || s_mask_check ||
         (second && (r->source != p->atlas || r->blend != semi + 1)) ||
-        (!second && !hd_reserve_canvas(page, r))) {
+        (!second && !hd_reserve_canvas(page, r, image, vertices, semi))) {
         p->incomplete = 1;
         return;
     }
@@ -176,24 +236,40 @@ static void hd_source_rect(const int *x, const int *y, int cx, int cy, int semi,
         }
         hd_second_triangle = r;
     }
+    if (second && b->pending.mode &&
+        (image->cache_key != b->pending.key || image->generation != b->pending.generation ||
+         image->alpha_mode != b->pending.mode || !hd_reusable(r, image, vertices))) {
+        // A pair with different bindings must never publish a shared canvas.
+        if (b->reused) p->incomplete = 1;
+        b->pending.mode = 0;
+    }
+    if (b->reused) return;
     // Rectangles can cross a batch boundary. Queue each submitted triangle
     // with its own GL bindings, UV limits and texture window.
     if (b->count + 3 > TEXBATCH_MAXV) {
         p->incomplete = 1;
         return;
     }
-    HdSurface *s = hd_canvas_pages + page;
     for (int k = 0; k < 3; k++) {
         float *v = b->vertices[b->count++];
         memcpy(v, vertices + k * TEXV, TEXV * sizeof(float));
-        int px = r->tu + (x[k] - left) * b->scale;
-        int py = r->tv + (y[k] - top) * b->scale;
-        // Undo the guest sample shift for atlas placement only.
-        v[0] = (float)px * VRAM_W / s->w - s_shift_hr;
-        v[1] = (float)py * VRAM_H / s->w - s_shift_hr;
+        int px = r->tu + (x[k] == left ? 0 : r->tw);
+        int py = r->tv + (y[k] == top ? 0 : r->th);
+        // Undo the guest shift for placement. Only compact captures restore
+        // it in UV space. A full-resolution texel is centered in its cell.
+        v[0] = (float)px * VRAM_W / b->layout.width - s_shift_hr;
+        v[1] = (float)py * VRAM_H / b->layout.height - s_shift_hr;
+        if (r->precise) v[26] = 32.f; // Capture-only flag, never in the game batch.
         if (hd_native_preview) v[25] = 0; // The HD logo is an offscreen copy.
     }
-    if (second && s_prim_rect) hd_share_rect(b, r);
+    if (second && s_prim_rect) {
+        hd_share_rect(b, r);
+        if (b->pending.mode) {
+            b->pending.x = r->tu;
+            b->pending.y = r->tv;
+            *hd_stamp_slot(b, b->pending.key) = b->pending;
+        }
+    }
 }
 
 // Called with the normal program, samplers, VAO and buffer bound, immediately
@@ -207,7 +283,7 @@ static void hd_flush_canvases(void) {
         if (hd_pages[page].incomplete) continue;
         HdSurface *s = hd_canvas_pages + page;
         p_glBindFramebuffer(PSXGL_DRAW_FRAMEBUFFER, s->fbo);
-        glViewport(0, 0, s->w, s->w);
+        glViewport(0, 0, b->layout.width, b->layout.height);
         glDisable(GL_SCISSOR_TEST);
         glDisable(GL_BLEND);
         glDisable(GL_STENCIL_TEST);

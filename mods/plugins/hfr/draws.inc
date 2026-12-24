@@ -68,6 +68,9 @@ static HdDraw hd_draws[HD_MAX_DRAWS];
 
 static void hd_add_draw(int i, HdRect r, HdRect s, int type, int shared_pattern) {
     if ((unsigned)i >= HD_MAX_DRAWS) return;
+    // Each endpoint independently selects the atlas (bit 0) and sampling grid (bit 1).
+    int from = (r.source != hd.atlas) | (r.precise << 1);
+    int to = (s.source != hd.atlas) | (s.precise << 1);
     hd_draws[i] = (HdDraw){{{r.x, r.y + r.dy, r.w, r.h},
                             {s.x, s.y + s.dy, s.w, s.h},
                             {r.u, r.v, r.du, r.dv},
@@ -75,7 +78,7 @@ static void hd_add_draw(int i, HdRect r, HdRect s, int type, int shared_pattern)
                             {r.r, r.g, r.b, shared_pattern},
                             {r.tu, r.tv, r.tw, r.th},
                             {s.tu, s.tv, s.tw, s.th},
-                            {r.source != hd.atlas, s.source != hd.atlas, r.blend, 0},
+                            {from, to, r.blend, 0},
                             {r.clip[0], r.clip[1], r.clip[2], r.clip[3]},
                             {s.clip[0], s.clip[1], s.clip[2], s.clip[3]},
                             {s.x, s.y + s.dy, s.w, s.h}}};

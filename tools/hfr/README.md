@@ -40,6 +40,11 @@ A session that still requests it cannot start.
   each draw. The texture shader resolves native or replacement pixels, live
   palettes and STP into a page atlas. Only the two endpoints and queued pages
   are retained. No pack-specific masks, CPU readback or PNG rescan are needed.
+  HD captures use the mapped source texel span on each axis. Each output
+  pixel integrates a 4x4 grid of resolved contributions. Native draws and
+  HD draws exceeding the page budget keep the viewport-density path with
+  their original texture. Full non-windowed replacements with independent
+  alpha can share a capture within a page, never across generations.
   Visibility IDs use the display viewport. Intermediate frames replay sprites
   in order over the clean background, including the four PS1 blend modes.
   Composite panels and 3D movement still use their own reconstruction paths.
@@ -50,6 +55,9 @@ A session that still requests it cannot start.
   mirrored crops, a changing palette, a black STP shadow and overlapping
   draws that uncover an area hidden at both endpoints. Repeat at two viewport
   sizes, after cache eviction and across native preview and pack changes.
+  Compare fine diagonals and scrolling credits against the earlier 4x4
+  sampler. Measure first intermediate latency, steady presentation intervals
+  and peak atlas memory separately with the 250 Hz target.
 - The renderer owns [HD title alignment](https://github.com/BenGlut/psxrecomp/pull/2)
   and [HD menu backdrops](https://github.com/BenGlut/psxrecomp/pull/3), including
   when interpolation is off. HFR records the same vertical offset for intermediate

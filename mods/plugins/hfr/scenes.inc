@@ -22,7 +22,7 @@ typedef struct {
     int x, y, w, h, u, v, du, dv, cx, cy, tp;
     float r, g, b;
     GLuint source;
-    int tu, tv, tw, th, blend;
+    int tu, tv, tw, th, blend, precise;
     int clip[4];
     float dy;
     int first, count;
