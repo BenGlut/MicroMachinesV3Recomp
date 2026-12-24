@@ -1,10 +1,7 @@
 --- a/main.cpp
 +++ b/main.cpp
-@@ -1,9 +1,12 @@
+@@ -1,6 +1,9 @@
 +#include "mmv3_hfr.h"
- #if defined(PSX_HAS_SETUP_WIZARD) || defined(PSX_HAS_CODEGEN_SETUP_HOST)
- #error Player-side setup and code generation are retired; build compiled title code.
- #endif
  #include <recomp_input.h>
  #include "audio_sync.h"
 +#include "gpu_hd_textures.h"

@@ -174,7 +174,7 @@
 
  /* ---- backend vtable wrappers ------------------------------------------- */
  static void glb_init(uint16_t *vram) { s_vram = vram; sw_renderer_init(vram); }
-@@ -5870,8 +5916,15 @@
+@@ -5870,8 +5916,16 @@
      precise_consumed();
  }
 
@@ -184,17 +184,18 @@
 +            (s_area_x1>=640 || (!s_area_x1 && hd_pages[s_area_y1>=256].scene==HD_BACKGROUND)))
 +            hd_rect(x0,y0,x1-x0,y2-y0,0,0,x1-x0,y2-y0,-1,col,0);
 +        if (col!=21504) hd_triangle(HD_FLAT,x0,y0,x1,y1,x2,y2);
-+        hd_record_face(HD_FLAT,x0,y0,x1,y1,x2,y2,0,0,0,0,0,0,0,0,0,col,col,col);
++        const uint32_t tint=rgb555_to_888(col);
++        hd_record_face(HD_FLAT,x0,y0,x1,y1,x2,y2,0,0,0,0,0,0,0,0,0,tint,tint,tint);
 +    }
      if (cpu_raster_required()) {
          int faithful = native_draw_begin();
          sw_draw_flat_triangle(x0,y0,x1,y1,x2,y2,col);
          native_draw_end(faithful);
-@@ -5880,8 +5933,12 @@
-     gpu_triangle(x0,y0,col, x1,y1,col, x2,y2,col, s_semi_en?s_semi_mode:-1);
+@@ -5880,8 +5934,12 @@
+     gpu_triangle(x0,y0,c, x1,y1,c, x2,y2,c, s_semi_en?s_semi_mode:-1);
      precise_consumed();
  }
- static void glb_draw_gouraud_triangle(int x0,int y0,uint16_t c0,int x1,int y1,uint16_t c1,int x2,int y2,uint16_t c2) {
+ static void glb_draw_gouraud_triangle(int x0,int y0,uint32_t c0,int x1,int y1,uint32_t c1,int x2,int y2,uint32_t c2) {
 +    if (mmv3_hfr.menus) {
 +        hd_triangle(HD_GOURAUD,x0,y0,x1,y1,x2,y2);
 +        hd_record_face(HD_GOURAUD,x0,y0,x1,y1,x2,y2,0,0,0,0,0,0,0,0,0,c0,c1,c2);

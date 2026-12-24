@@ -7,7 +7,8 @@ out vec3 color;
 flat out ivec3 palette;
 
 vec3 tint(int c) {
-    if (palette.z<0) return vec3(c&31,(c>>5)&31,(c>>10)&31)*(8./255.);
+    // Untextured faces carry the command's 24-bit colour, as geo_color() in the renderer.
+    if (palette.z<0) return vec3(c&255,(c>>8)&255,(c>>16)&255)/255.;
     return vec3(c&255,(c>>8)&255,(c>>16)&255)/128.;
 }
 

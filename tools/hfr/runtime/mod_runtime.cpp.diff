@@ -1,8 +1,9 @@
 --- a/mod_runtime.cpp
 +++ b/mod_runtime.cpp
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
 +#include "mmv3_hfr.h"
  #include "psx_path_utf8.h"
+ #include "host_data_dir.h"
  #include "mod_runtime.h"
  #include "mod_command_registry.h"
  #include "host_launch_timing.h"

@@ -1,6 +1,7 @@
 # Title-local adapters for callbacks that are internal to the pinned runtime.
 # Keep the submodule checkout pristine, even when several titles share it.
-find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+# 3.9 is what a stock macOS toolchain has; prepare.py needs nothing newer.
+find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
 set(_hfr_tools "${CMAKE_CURRENT_LIST_DIR}")
 set(_hfr_runtime "${PSXRECOMP_ROOT}/runtime/src")
 set(_hfr_dir "${CMAKE_CURRENT_BINARY_DIR}/mmv3-hfr")

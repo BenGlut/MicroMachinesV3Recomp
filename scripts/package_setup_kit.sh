@@ -63,7 +63,8 @@ for f in CMakeLists.txt game.toml game_options.toml VERSION codegen_setup.c \
          assets/psxrecomp.png; do
   args+=(--project-file "$f")
 done
-args+=(--project-dir seeds)
+# tools/hfr prepares the High Frame Rate sources when the player's build is configured.
+args+=(--project-dir seeds --project-dir tools/hfr)
 MMV3_RELEASE_VERSION="$(cat VERSION)" psxrecomp/tools/package_setup_host.sh \
   --build-dir build-ci --artifact "${ARTIFACT}" \
   --zip-prefix MicroMachinesV3Recomp --exe-name "${EXE}" \
