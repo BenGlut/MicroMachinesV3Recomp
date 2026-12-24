@@ -55,4 +55,4 @@ def main():
         with open(os.path.join(a[1], 'index.tsv'), 'w') as o:
             for r in idx: o.write('\t'.join(map(str, r)) + '\n')
     print(len(idx), 'files')
-main()
+if __name__ == "__main__": main()

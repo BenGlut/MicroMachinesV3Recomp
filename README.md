@@ -227,6 +227,9 @@ not tested it with this game's kits: reports are welcome.
   keep the group's difficulty). Offline only.
 - **High resolution.** Internal resolution up to 4K and beyond, with the framework's other
   display options (supersampling, anti-aliasing, texture filtering, PGXP).
+- **HD textures made from your disc.** `tools/assets/mmv3_hdpack.py` builds a pack with every texture 4 times
+  larger, on your computer, in one command; an optional AI stage smooths them further. See
+  [tools/assets](tools/assets/README.md). No picture is included or downloaded.
 - **No busy waiting.** The race engine's VSync wait loops are skipped instead of spun
   (`idle_skip_poll_sites` in `game.toml`).
 - **Saves** go to native memory cards through the bundled OpenBIOS.
