@@ -297,6 +297,7 @@ upstream `master` (2026-12-23) plus these commits:
 | HD titles and HD menu backdrop | With an HD texture pack (none is included): aligned menu titles, and a map that keeps its detail behind the menus (nine commits by Gregware-p) |
 | First-run setup and background overlay compile | Needed by the release kits; upstream retired self-compile kits on 2026-12-05 |
 | Wait loops with High Frame Rate | The runtime skips idle waits again when a mod scales the CPU speed; proposed in [#1163](https://github.com/RetroPortingToolKit/psxrecomp/pull/1163) |
+| HD texture fixes | No dark line on the edge of a tile ([#1183](https://github.com/RetroPortingToolKit/psxrecomp/pull/1183)); vehicle skins are replaced too ([#1184](https://github.com/RetroPortingToolKit/psxrecomp/pull/1184)) |
 
 Save states made with an earlier framework do not load with this one. Memory card saves are not affected.
 
