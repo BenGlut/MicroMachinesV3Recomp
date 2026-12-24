@@ -47,7 +47,13 @@ CLUT position and every source (file, entry, index, section), plus the count per
 python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016
 python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016 --ai path/to/realesrgan
 ```
-Run it in the folder of the game's executable (or give the full path of its `mods/texture-packs/SLES-00016` folder). Then turn
+With a setup kit, first build the game with the setup program, then run this in the kit's folder (on Windows type `python` instead of `python3`):
+
+```bash
+python3 tools/assets/mmv3_hdpack.py "path/to/Micro Machines V3.cue" --out build-release/mods/texture-packs/SLES-00016
+```
+
+From source, run it in the folder of the game's executable as shown above. Then turn
 **HD Texture Packs** on in the launcher's **Mods** page, with the OpenGL renderer and an internal resolution of 4x or more.
 
 - Stage 1, always: every texture is enlarged 4 times with rounded outlines (Scale2x with a colour tolerance). Nothing to install.

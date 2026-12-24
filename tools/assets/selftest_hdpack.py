@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""selftest_hdpack.py: run mmv3_hdpack.py on a made-up texture (no game data) and check the pack it writes. Used by the Windows kit test."""
+import os, struct, subprocess, sys, tempfile, zlib
+here = os.path.dirname(os.path.abspath(__file__))
+with tempfile.TemporaryDirectory() as t:
+    for d in ('MICRO', 'FRONTEND'): os.makedirs(os.path.join(t, 'MMV3', d))
+    img = bytes((x * 7 + y * 3) & 255 for y in range(16) for x in range(8))                       # 16 x 16, 4 bits per pixel
+    pal = struct.pack('<16H', *[0] + [0x8000 | k * 2114 for k in range(1, 16)])
+    tim = struct.pack('<II', 0x10, 8) + struct.pack('<IHHHH', 44, 0, 480, 16, 1) + pal + struct.pack('<IHHHH', 12 + len(img), 640, 0, 4, 16) + img
+    open(os.path.join(t, 'MMV3', 'FRONTEND', 'TEST.DAT'), 'wb').write(tim)
+    out = os.path.join(t, 'pack')
+    subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', out, '--jobs', '2'], check=True)
+    p = os.path.join(out, 'mmv3-texture-replacements', '%08x-index.png' % zlib.crc32(img)); b = open(p, 'rb').read()
+    assert struct.unpack('>II', b[16:24]) == (64, 64), 'the picture is not 4 times larger'
+    assert os.path.isfile(os.path.join(out, 'Hashes.ini')), 'Hashes.ini is missing'
+print('mmv3_hdpack self test: OK')
