@@ -114,11 +114,13 @@ brew install cmake ninja
 - **3 to 8 controllers**: launcher → **Settings** → **General** → **Input** → turn on *Multitap*
   (leave *Multitap analog* off), then give each player a controller. In the game's MULTI PLAYER
   and TEAMS menus, move to the ► arrow and press Cross to add cars, then choose OK.
-- **Your saves** live in the `saves` folder next to the game (`card1.mcd`, `card2.mcd`).
+- **Your saves** (`card1.mcd`, `card2.mcd`) live in `build-release/saves`, inside the kit's folder.
+  If that folder does not exist, look in `saves` at the top of the kit's folder.
 - **The first minutes are a little slower**: menus and each new circuit are compiled in the
   background the first time you see them, then cached.
-- **A new version**: unzip it into a new folder, copy your `saves` folder over, and run the
-  setup again with your disc.
+- **A new version**: unzip it into a new folder and run the setup again with your disc. Then
+  quit the game and copy the two card files from the old kit into the new kit's
+  `build-release/saves`. Keep the old folder until you have seen your saves in the new version.
 
 ## Troubleshooting
 
@@ -194,6 +196,12 @@ not tested it with this game's kits: reports are welcome.
   the sides: the floor and the ground patches are widened, not stretched. Menus, the pre-race
   screen and the Prize Car stay 4:3, and animated side shutters close and open over the picture
   when a race starts and ends.
+- **High Frame Rate** (mod `mmv3.high-frame-rate`, off by default, experimental, by Gregware-p).
+  The original game already runs most races at 50 steps per second, but halves the rate on the
+  restaurant tracks and in multiplayer races with five or more vehicles. The mod keeps all
+  of them at 50, for up to eight local players, and can draw interpolated frames in between (100
+  to 1000 per second, OpenGL) in races and menus. Three modes, described in
+  [tools/hfr](tools/hfr/README.md). Offline only.
 - **More cars in Challenge** (mod `mmv3.challenge`, off by default). Single-player Challenge
   races start with up to 8 cars instead of 5: the four original opponents plus the characters
   not already racing, all different. Results, lives and game over work as usual.
@@ -276,28 +284,27 @@ Rendering is OpenGL on Metal.
 ## Framework
 
 The `psxrecomp` submodule points to
-[BenGlut/psxrecomp, branch `micro-machines-v3-next`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-next):
-upstream `master` (2026-12-20) plus these pull requests, still open upstream at the time of writing.
-Every pull request the previous framework branch carried has since been merged upstream.
+[BenGlut/psxrecomp, branch `micro-machines-v3-20261224`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-20261224):
+upstream `master` (2026-12-23) plus these commits:
 
-| Pull request | What it does for this game |
+| Commits | What they do for this game |
 |---|---|
-| [#1146](https://github.com/RetroPortingToolKit/psxrecomp/pull/1146) | Keeps controller settings for all eight player slots (by Gregware-p) |
-| [#1147](https://github.com/RetroPortingToolKit/psxrecomp/pull/1147) | Windows: Raw Input for more than four controllers (by Gregware-p) |
-| [#1148](https://github.com/RetroPortingToolKit/psxrecomp/pull/1148) | Keeps consecutive multitap polls in full mode (by Gregware-p) |
 | Portable toolchain fallback | Linux/macOS: uses the portable toolchain when native build tools are missing (by Taktloss; not yet proposed upstream) |
+| Previous `recomp-image-core` | The newest one does not compile on macOS; fix proposed in [recomp-image-core#12](https://github.com/RetroPortingToolKit/recomp-image-core/pull/12) |
+| HD titles and HD menu backdrop | With an HD texture pack (none is included): aligned menu titles, and a map that keeps its detail behind the menus (nine commits by Gregware-p) |
+| First-run setup and background overlay compile | Needed by the release kits; upstream retired self-compile kits on 2026-12-05 |
+| Wait loops with High Frame Rate | The runtime skips idle waits again when a mod scales the CPU speed; proposed in [#1163](https://github.com/RetroPortingToolKit/psxrecomp/pull/1163) |
 
-`recomp-ui` follows upstream `master`. This framework needs its shared save-state browser
-(and gains the base display-aspect setting), so both submodules move together.
-Upstream now also pulls shared cores as nested submodules: clone with `--recursive`, or run
+Save states made with an earlier framework do not load with this one. Memory card saves are not affected.
+
+The `recomp-ui` submodule points to
+[BenGlut/recomp-ui, branch `micro-machines-v3-kit`](https://github.com/BenGlut/recomp-ui/tree/micro-machines-v3-kit):
+upstream `master` plus the build tools page of the first-run setup, which upstream removed.
+Upstream pulls shared cores as nested submodules: clone with `--recursive`, or run
 `git submodule update --init --recursive`.
 
-**Release kits** are built from the `release` branch, whose submodule points to
-[BenGlut/psxrecomp, branch `micro-machines-v3-kit`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-kit).
-Upstream psxrecomp retired self-compile kits on 2026-12-05 (players now get a compiled game,
-which would ship game code), so that branch starts from the last framework that still builds
-them (the one [Micro Maniacs Recompiled](https://github.com/BenGlut/MicroManRecomp) uses) and
-carries the same fixes, except the CD-ROM seek time (#1071).
+**Release kits** hold no game code: the player's first start generates the game from their own
+disc and builds it. They are built from the `release` branch, with the same framework as `main`.
 
 ## Repository layout
 
@@ -305,8 +312,8 @@ carries the same fixes, except the CD-ROM seek time (#1071).
 |---|---|
 | `game.toml`, `game_options.toml` | Title configuration: disc, recompiler, runtime, widescreen, controller, netplay |
 | `seeds/`, `aot/overlays.json` | Function seeds and the ahead-of-time overlay profile |
-| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_challenge.c`, `mmv3_zoom.c`, `mmv3_stages.c`, `mmv3_cup.c`, `mmv3_ladder.c` (track and AI speed lookups shared by stages and cup), `mmv3_netplay.c` |
-| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`, `mmv3.challenge`, `mmv3.zoom`, `mmv3.stages`, `mmv3.cup`, and the hidden `mmv3.ladder` they require) |
+| `mods/plugins/` | Game plugins: `mmv3_widescreen.c`, `mmv3_hfr.c`, `mmv3_challenge.c`, `mmv3_zoom.c`, `mmv3_stages.c`, `mmv3_cup.c`, `mmv3_ladder.c` (track and AI speed lookups shared by stages and cup), `mmv3_netplay.c` |
+| `mods/preloaded/packages/` | Mod packages shown in the launcher (`mmv3.widescreen`, `mmv3.challenge`, `mmv3.zoom`, `mmv3.stages`, `mmv3.cup`, and the hidden `mmv3.ladder` they require). `mmv3.high-frame-rate` is generated by `tools/hfr` when the build is configured |
 | `symbols.toml`, `psx_symbols.h` | Progressive symbol map |
 | `packaging/` | Release recipe and Linux desktop entry |
 | `scripts/`, `tools/` | Helper scripts |
@@ -333,6 +340,7 @@ They contain no game data, and their output stays on your machine.
   interface [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui), both by
   RetroPortingToolKit.
 - The bundled BIOS: OpenBIOS (MIT), from the [PCSX-Redux](https://github.com/grumpycoders/pcsx-redux) project.
+- The High Frame Rate mod, the HD title and menu backdrop fixes: Gregware-p.
 - Sister project: [Micro Maniacs Recompiled](https://github.com/BenGlut/MicroManRecomp).
 
 ## License

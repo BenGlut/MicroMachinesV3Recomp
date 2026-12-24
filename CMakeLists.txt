@@ -38,6 +38,8 @@ if(NOT IS_DIRECTORY "${PSX_PRELOADED_MODS}")
     set(PSX_PRELOADED_MODS "NONE")
 endif()
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/tools/hfr/HighFrameRate.cmake")
+
 # Micro Machines V3 takes 2 pads directly and up to 8 on two multitaps.
 set(MMV3_MAX_PLAYERS 8 CACHE STRING
     "Players the runtime can host (2 = two pads, 5 = one multitap, 8 = two)")
@@ -53,6 +55,8 @@ psxrecomp_add_game_runtime(psx-runtime
     WINDOW_TITLE "Micro Machines V3"
     DEFAULT_GAME_CONFIG_PATH "game.toml"
     MAX_PLAYERS ${MMV3_MAX_PLAYERS}
+    # Share the session plugin with the optional PGXP runtime clone.
+    EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hfr.c"
     # LAUNCHER_BOXART "${CMAKE_CURRENT_SOURCE_DIR}/launcher_assets/img/boxart.tga"
     APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
     # Game C written by psxrecomp_cli.py generate from the player's disc
@@ -84,6 +88,11 @@ target_sources(psx-runtime PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_stages.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_ladder.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_cup.c")
+
+mmv3_hfr_attach_scheduler(psx-runtime)
+if(TARGET psx-runtime-pgxp)
+    mmv3_hfr_attach_scheduler(psx-runtime-pgxp)
+endif()
 
 foreach(_PSX_RUNTIME_CONFIG game.toml game_options.toml)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")

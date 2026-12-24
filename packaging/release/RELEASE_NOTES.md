@@ -7,11 +7,29 @@ Micro Machines V3 Recompiled: a self-compile kit for Linux x64, Windows x64 and 
 - More cars in Challenge is in the launcher's Mods page too (off by default): single-player Challenge races with 6, 7 or 8 cars instead of 5, each opponent a different character.
 - Race zoom is in the Mods page too (off by default): Close, Normal or Far camera in races, and Select switches between them during a race.
 - Hidden stages is in the Mods page too (off by default): three SECRET groups in the Challenge once ROCK HARD is won, with the 13 tracks the single-player Challenge never visits.
+- High Frame Rate is in the Mods page too (off by default, experimental): every race at the game's full speed of 50 steps per second, and interpolated frames in between for smoother races and menus.
 - Golden Grommet cup is in the Mods page too (off by default): every Challenge group raced as a points cup, with the standings after each race, in the original or a random track order, on the group's tracks or on any Challenge track.
 - Up to 8 players: two multitaps can be enabled in Settings → General → Input → Multitap (off by default).
 - Overlays (front end and races) are compiled in the background the first time they run, then cached: the very first menus and race of a new install may run a little slower.
 
 See the README for what you need and the build tools the kit uses.
+
+**Updating from an older kit?**
+
+- Your memory cards (`card1.mcd`, `card2.mcd`) are in `build-release/saves`, inside the kit's folder; if that folder does not exist, look in `saves` at the top of the kit's folder. Run the setup of the new kit, quit the game, then copy the two files from the old kit into the new kit's `build-release/saves`. Keep the old folder until you have seen your saves in the new version.
+- **Save states made with an older version do not load in 0.9.0.** Save your progress on the memory card first.
+
+**Changes in 0.9.0:**
+
+- New mod **High Frame Rate** (`mmv3.high-frame-rate`, Visual, experimental), by Gregware-p. The original game runs most races at 50 steps per second, but halves that on the four restaurant tracks and in multiplayer races with five or more vehicles. Three modes:
+  - *Restaurant fix only*: full speed on the restaurant tracks.
+  - *50 FPS in all races*: full speed everywhere, with up to 8 local players.
+  - *50 FPS + interpolation*: the same, plus extra frames drawn in between, in races, menus or both. The default target is 100 FPS; the other targets go from 150 to 1000. OpenGL only.
+  - Offline play only: the mod is switched off by itself in netplay. Each timing keeps its own save states. Interpolation can leave artifacts around fast-moving edges and may add latency.
+- The mod is still under development, and its author has not finished checking this version. If something looks wrong, switch it off in the Mods page and open an issue. Tested in game (macOS): a restaurant track in all three modes, 8 cars in 16:9, a cup, save states, and an 8-player TEAMS race. With interpolation, races and the cup stay at full speed; about 60 to 100 frames per second were drawn on a busy Mac. In the first races of a new install the speed can drop while overlays compile.
+- **HD texture packs** (fixes by Gregware-p): when a pack replaces them, menu titles keep their letters aligned and the map keeps its detail when a menu opens over it (OpenGL). No pack is included; without one, nothing changes.
+- The kits now use the current psxrecomp framework, the same one as the repository's `main` branch.
+- psxrecomp: idle waits were no longer skipped when a mod scales the CPU speed, which slowed High Frame Rate races down; fixed here and proposed as #1163.
 
 **Changes in 0.8.0:**
 

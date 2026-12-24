@@ -1,4 +1,4 @@
-psxrecomp=800bf321 (800bf321b4793e244c0b5c58c749bda9ea84f45e) BenGlut/psxrecomp micro-machines-v3-kit = release-kit framework (see README "Release kits")
-recomp-ui=4ef33ae (4ef33ae48817db042e18a702ae9ae4b3cb08b46f)
+psxrecomp=0d734f3c (0d734f3cf2f35ebc3f069da6332462b5521dfcbf) BenGlut/psxrecomp micro-machines-v3-20261224 = upstream fa5e969a + 16 commits
+recomp-ui=c40e9d5 (c40e9d59d172b690ccc05fec3c3f59acc91ba279) BenGlut/recomp-ui micro-machines-v3-kit = upstream 298a4c5 + 1 commit
 recomp-net=c28e239 (c28e2391e2f2cb639c08b2ff24bb030248b8cd4f)
 retcomm-rbengine=28a2a47 (28a2a472986a7d692d0378a22e756b0936413507)
