@@ -36,6 +36,20 @@ A session that still requests it cannot start.
 
 ## Implementation and checks
 
+- Menu sprite coverage is captured on the GPU from the texture selected for
+  each draw. The texture shader resolves native or replacement pixels, live
+  palettes and STP into a page atlas. Only the two endpoints and queued pages
+  are retained. No pack-specific masks, CPU readback or PNG rescan are needed.
+  Visibility IDs use the display viewport. Intermediate frames replay sprites
+  in order over the clean background, including the four PS1 blend modes.
+  Composite panels and 3D movement still use their own reconstruction paths.
+  An incomplete atlas or destination stencil dependency skips interpolation
+  for the affected page.
+- Compare a native sprite and two replacements at different scales. Include
+  a hole over opaque native ink, new detail beyond the native silhouette,
+  mirrored crops, a changing palette, a black STP shadow and overlapping
+  draws that uncover an area hidden at both endpoints. Repeat at two viewport
+  sizes, after cache eviction and across native preview and pack changes.
 - The renderer owns [HD title alignment](https://github.com/BenGlut/psxrecomp/pull/2)
   and [HD menu backdrops](https://github.com/BenGlut/psxrecomp/pull/3), including
   when interpolation is off. HFR records the same vertical offset for intermediate
