@@ -24,6 +24,10 @@ if(EXISTS "${PSXRECOMP_ROOT}/lib/recomp-net/CMakeLists.txt")
 endif()
 set(PSX_SETUP_WIZARD ON CACHE BOOL
     "Advertise first-run setup wizard + Generate & rebuild in recomp-ui" FORCE)
+# The launcher shows a progress view while mods prepare their content. Our only
+# preparer, mmv3_hd_textures.cpp, uses no UI, GL or main-thread service.
+set(PSX_LAUNCHER_MOD_COMMIT_WORKER_SAFE ON CACHE BOOL
+    "Run mod preparation on the launcher's worker, with progress" FORCE)
 include("${PSXRECOMP_ROOT}/runtime/runtime.cmake")
 
 # This project's own mod catalog. The FRAMEWORK stages it -- together with its
@@ -87,7 +91,13 @@ target_sources(psx-runtime PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_zoom.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_stages.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_ladder.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_cup.c")
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_cup.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hd_textures.cpp")
+# HD texture pack made from the player's disc: mmv3.hd-textures. It runs
+# tools/assets/mmv3_hdpack.py with the Python that builds the game (found by
+# tools/hfr/HighFrameRate.cmake).
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hd_textures.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "MMV3_PYTHON=\"${Python3_EXECUTABLE}\";MMV3_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
 
 mmv3_hfr_attach_scheduler(psx-runtime)
 if(TARGET psx-runtime-pgxp)
