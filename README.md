@@ -174,11 +174,6 @@ widescreen choice applies to every player.
 Turn on **HD Textures (from your disc)** in the **Mods** page. The launcher makes the pack right away, with
 a progress bar and a Cancel button. It takes a few minutes, once. Then press **PLAY**.
 
-> [!NOTE]
-> The switch in the launcher is newer than version 0.10.0: it comes with the next version. With 0.10.0, make the same
-> pack with [one command](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/v0.10.0/tools/assets/README.md), then turn on
-> *HD Texture Packs*.
-
 **How it works.** A PlayStation texture is tiny: a small letter can be six pixels wide. An AI that enlarges it directly has to
 guess, and it often breaks thin letters and wipes out faint patterns. Our method, **TwinPass HD**, does the work in two
 passes:
