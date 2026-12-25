@@ -196,14 +196,17 @@ card with Vulkan or Metal. Without it, pass 1 is used alone.
 
 **For the best picture**, choose an internal resolution of 4x or more. HD textures need the OpenGL renderer.
 
-**Two kinds of pack.** The game loads one pack at a time:
+The tool checks every picture that comes back from the graphics card. If one comes back damaged, with noise or stripes, the
+picture of pass 1 is used instead.
+
+**Two kinds of pack**, each with its own switch:
 
 | | Automatic pack | Hand-made pack |
 |---|---|---|
 | Made by | Your computer, from your own disc | An artist who redraws the textures |
-| How to get it | Turn on *HD Textures (from your disc)* | Put the artist's pack in `mods/texture-packs/SLES-00016`, next to the game's program (in `build-release` with a kit), and turn on *HD Texture Packs* |
+| How to get it | Turn on *HD Textures (from your disc)* | Put the artist's pack in `mods/texture-packs/SLES-00016`, next to the game's program (in `build-release` with a kit), and turn on *HD Texture Packs*. *Change folder* there picks a pack kept somewhere else |
 
-The automatic pack never replaces a hand-made pack that is already there. This project includes no pack and no artwork.
+With both switches on, the hand-made pack comes first and the automatic pack fills in the textures it does not have. This project includes no pack and no artwork.
 The pack made from your disc is for your own use: do not share it. The same tool also runs from the command line: see
 [tools/assets](tools/assets/README.md).
 

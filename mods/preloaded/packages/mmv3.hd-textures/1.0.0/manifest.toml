@@ -15,7 +15,7 @@ game_id = "SLES-00016"
 [[feature]]
 id = "hd-textures"
 name = "HD Textures (from your disc)"
-description = "Turn on: the pack is made once, with a progress bar. Then press Play."
+description = "Turn on: the pack is made once, with a progress bar. Then press Play. If you also turn on HD Texture Packs with a pack of your own, that pack comes first and this one fills in the rest."
 group = "Visual"
 default_enabled = false
 # Written by tools/assets/mmv3_hdpack.py when the pack is ready.
@@ -40,8 +40,8 @@ hidden = true
 input_only = true
 when = { ai = "true" }
 
-# Loads the finished pack without a second switch.
-[[requirement]]
+# Loads the finished pack. With "HD Texture Packs" on as well, the pack chosen
+# there comes first and this one fills in the textures it does not have.
+[[plugin]]
 feature = "hd-textures"
-package = "psx.enhancement.hd-textures"
-requires_feature = "hd-textures"
+id = "mmv3.hd-textures"

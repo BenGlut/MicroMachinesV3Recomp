@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest_hdpack.py: run mmv3_hdpack.py on a made-up texture (no game data) and check the pack it writes. Used by the kit tests.
 With --ai it also downloads Real-ESRGAN and runs pass 2; a computer without a usable graphics card must fall back to pass 1."""
-import os, re, struct, subprocess, sys, tempfile, zlib
+import os, random, re, struct, subprocess, sys, tempfile, zlib
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.dont_write_bytecode = True
 import mmv3_hdpack as tool
 cpp = os.path.join(here, '..', '..', 'mods', 'plugins', 'mmv3_hd_textures.cpp')                      # the launcher's copy of the version
@@ -11,6 +11,21 @@ if os.path.isfile(cpp):
 planes = [bytearray([v]) * (128 * 128) for v in (107, 96, 80)]                                       # a flat colour that the model moved
 tool.keep_colour(planes, 128, 0, 128, 128, tool.means([bytes([100]) * 1024] * 3, 32, 0, 32, 32, 16))
 assert all(set(p) == {100} for p in planes), 'keep_colour does not give the average colour back'
+
+# A graphics card that returns noise or stripes for a part of a picture: the picture must be refused, a good one kept.
+rnd = random.Random(1); pad = 2 * tool.PAD; sw = sh = 32 + 2 * pad                                    # 16 x 16 texels, doubled, with the border
+small = bytes(v for y in range(sh) for x in range(sw) for v in (60 + x * 2, 90 + y, 200 - x))
+good = [bytearray(small[(y // 2 * sw + x // 2) * 3 + k] for y in range(sh * 2) for x in range(sw * 2)) for k in range(3)]
+def spoil(value):
+    bad = [bytearray(p) for p in good]
+    for y in range(2 * pad, 2 * pad + 24):
+        for x in range(2 * pad, 2 * (sw - pad)):
+            for k in range(3): bad[k][y * sw * 2 + x] = value(bad[k][y * sw * 2 + x], y)
+    return bad
+look = lambda planes: tool.damaged(planes, sw * 2, (sw, sh, 3, small))
+assert not look(good), 'a good picture is refused'
+assert look(spoil(lambda v, y: rnd.randrange(256))), 'noise is not seen'
+assert look(spoil(lambda v, y: 255 - 85 * (y % 4))), 'stripes are not seen'
 
 def test_launcher(source, out, expected):
     # The launcher keeps stdin open until the user cancels. communicate() would

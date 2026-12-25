@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmv3_gfx as g, mmv3_iso as iso
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'mmv3-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -154,12 +154,31 @@ def keep_colour(b, stride, at, w, h, want):
                     t = SHIFT[min(max(d, -64), 64) + 64]; m = b[k]
                     for i in range(at + y * stride + x, at + (y + n) * stride + x, stride): m[i:i + cw] = m[i:i + cw].translate(t)
 
+DAMAGED = 55     # 8 bit levels. Good pictures stay under 42 in their worst square, noise starts at 70
+def damaged(b, W, src):
+    """true when the model's picture does not look like the picture it was given. Some graphics cards return noise or stripes for a part
+    of a picture and report no error. Every pixel is compared with the one it was made from, by squares of 8 x 8 source pixels."""
+    sw, sh, sc, sb = src
+    for y0 in range(2 * PAD, sh - 2 * PAD, 8):
+        for x0 in range(2 * PAD, sw - 2 * PAD, 8):
+            err = n = 0; xs = range(x0, min(x0 + 8, sw - 2 * PAD))
+            for y in range(y0, min(y0 + 8, sh - 2 * PAD)):
+                q = y * sw * sc; r = y * 2 * W
+                for k in range(3):
+                    p = b[k]
+                    for x in xs:
+                        i = r + x * 2; v = sb[q + x * sc + k]; err += abs(p[i] - v) + abs(p[i + 1] - v) + abs(p[i + W] - v) + abs(p[i + W + 1] - v)
+                n += len(xs)
+            if err > DAMAGED * 12 * n: return True
+    return False
+
 def ai_after(a):
-    """put the average colours back, cut the border off and put a sharp transparency back"""
-    job, pal, dst, out = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(dst, name)
+    """put the average colours back, cut the border off and put a sharp transparency back. 1: done, 0: nothing to do, -1: damaged, left out"""
+    job, pal, src, dst, out = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(dst, name)
     if not os.path.exists(p): return 0
     w, h, px = unpack(job); W, H, c, b = read_png(p); s = (w + 2 * PAD) * 4
     if (W, H) != (s, (h + 2 * PAD) * 4): raise ValueError('unexpected size: ' + name)
+    if damaged([b[k::c] for k in range(3)], W, read_png(os.path.join(src, name))): return -1
     rgba = bytearray(b'\xff' * (w * h * 64)); o = PAD * 4; b = [bytearray(b[k::c]) for k in range(3)]
     look = [g.c16(v) for v in fill([v if pal is None else pal[v] for v in px], w, h)]
     keep_colour(b, W, o * W + o, w * 4, h * 4, means([bytes([v[k] for v in look]) for k in range(3)], w, 0, w, h, 16))
@@ -286,7 +305,7 @@ def is_ours(out):
     except OSError: return False
 
 def build(a, say, tmp, pool):
-    """make the pictures in tmp/new; returns (number of passes, why pass 2 is missing or None, worth another try)"""
+    """make the pictures in tmp/new; returns (number of passes, why pass 2 is missing or not complete, or None, worth another try)"""
     new = os.path.join(tmp, 'new'); os.makedirs(new); exe = why = None; again = False
     if a.ai:
         try:
@@ -308,9 +327,10 @@ def build(a, say, tmp, pool):
     code, err = say.run([exe, '-i', os.path.abspath(src), '-o', os.path.abspath(dst), '-n', MODEL, '-s', '2', '-f', 'png'],
                         lambda: say(.45 + .4 * done() / n, 'Pass 2: AI: %d of %d' % (done(), n)), cwd=os.path.dirname(exe))
     if code or done() != n: return 1, 'Real-ESRGAN failed (%d of %d pictures); it needs a graphics card with Vulkan or Metal. %s' % (done(), n, err.strip()), False
-    say.pool(pool.imap_unordered(ai_after, [(j, q, dst, hd) for j, q in pairs]), len(pairs), .85, .99, 'Finishing')
+    r = say.pool(pool.imap_unordered(ai_after, [(j, q, src, dst, hd) for j, q in pairs]), len(pairs), .85, .99, 'Finishing'); bad = r.count(-1)
+    if bad * 20 > n: return 1, 'this graphics card returned damaged pictures (%d of %d)' % (bad, n), False
     for f in os.listdir(hd): os.replace(os.path.join(hd, f), os.path.join(new, f))
-    return 2, None, False
+    return 2, '%d of %d pictures came back damaged from the graphics card and keep pass 1' % (bad, n) if bad else None, False
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -325,15 +345,16 @@ def main():
         if d.startswith('mmv3-hd-'): shutil.rmtree(os.path.join(a.out, d), ignore_errors=True)
     with tempfile.TemporaryDirectory(prefix='mmv3-hd-', dir=a.out) as tmp, multiprocessing.Pool(a.jobs) as pool:
         passes, why, again = build(a, say, tmp, pool)
-        if why and not a.launcher: print('pass 2 left out:', why, file=sys.stderr)
+        if why: why = ('Pass 2 left out: ' if passes < 2 else '') + ' '.join(why.split())
+        if why and not a.launcher: print(why, file=sys.stderr)
         if passes:
             say(.99, 'Installing the pack', True); new = os.path.join(tmp, 'new')
             if os.path.isdir(out): os.rename(out, os.path.join(tmp, 'old'))
             os.rename(new, out)
             with open(os.path.join(a.out, 'Hashes.ini'), 'w') as f:
-                f.write('; Micro Machines V3 HD textures, made by mmv3_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if why and not again else ''))
+                f.write('; Micro Machines V3 HD textures, made by mmv3_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if why and passes < 2 and not again else ''))
     n = len(os.listdir(out)); text = '%d HD pictures, %s' % (n, 'pass 1 and pass 2 (AI)' if passes == 2 else 'pass 1 only')
-    if why: text += '. Pass 2 left out: ' + ' '.join(why.split())[:120]
+    if why: text += '. ' + why[:140]
     with open(os.path.join(a.out, 'status.txt'), 'w') as f: f.write(text + '\n')
     say(1, text, True)
 

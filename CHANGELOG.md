@@ -2,6 +2,13 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## Unreleased
+
+Both reported by Gregware-p, who tested TwinPass HD on Windows.
+
+- **The two HD switches are now independent.** *HD Textures (from your disc)* alone always shows the pack made from your disc: before, it showed the folder last chosen in *HD Texture Packs*. With both on, your own pack comes first and the automatic pack fills in the textures it does not have.
+- **Damaged pictures are refused.** On some graphics cards the AI of pass 2 returns noise or coloured stripes without any error. The tool now compares every picture with the one it was made from; a damaged one keeps pass 1. If more than 5 % come back damaged, the whole pack stays with pass 1. A pack made by an earlier version is made again once.
+
 ## 0.11.1 (2026-12-25)
 
 - **HD textures on Windows** (fix by Gregware-p, [#3](https://github.com/BenGlut/MicroMachinesV3Recomp/pull/3)): in 0.11.0, *HD Textures (from your disc)* could stay stuck on Windows while the launcher made the pack. The launcher keeps a line open to the tool for its Cancel button, and waiting on it blocked the tool's workers. The command line was not affected, and macOS packs do not change.
