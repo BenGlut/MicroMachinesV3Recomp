@@ -6,21 +6,44 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/MicroMachinesV3Recomp?label=download&style=for-the-badge&color=2f6fd6" alt="Download the latest release"></a>
-  <a href="https://github.com/BenGlut/MicroMachinesV3Recomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/MicroMachinesV3Recomp/total?style=for-the-badge&color=555" alt="Downloads"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/micro-machines-v3/install/macos/"><img src="docs/readme/macos.svg" height="44" alt="Install on macOS"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/micro-machines-v3/install/windows/"><img src="docs/readme/windows.svg" height="44" alt="Install on Windows"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/micro-machines-v3/install/linux/"><img src="docs/readme/linux.svg" height="44" alt="Install on Linux"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/micro-machines-v3/"><img src="docs/readme/guide.svg" height="44" alt="The step-by-step guide"></a>
+  <a href="https://discord.gg/Ad9BwSzctP"><img src="docs/readme/discord.svg" height="44" alt="Join the Discord"></a>
 </p>
 
 <p align="center">
-  <b>First time?</b> The step-by-step guide:
+  <a href="https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/MicroMachinesV3Recomp?label=version&color=6d86f5" alt="Latest version"></a>
+  <a href="https://github.com/BenGlut/MicroMachinesV3Recomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/MicroMachinesV3Recomp/total?color=555" alt="Downloads"></a>
+</p>
+
+<p align="center">
+  <img src="docs/readme/hero.webp" alt="A race on the dinner table. A line moves across the picture: original textures on its left, DualPass HD textures on its right" width="880">
+</p>
+
+<p align="center"><sub>Recorded from this port at 50 pictures a second. Left of the line: the original textures. Right: <b>DualPass HD</b>, made from your own disc.</sub></p>
+
+<div align="center">
+
+| <img src="docs/readme/widescreen.svg" width="36" height="36" alt=""> | <img src="docs/readme/hd.svg" width="36" height="36" alt=""> | <img src="docs/readme/speed.svg" width="36" height="36" alt=""> | <img src="docs/readme/players.svg" width="36" height="36" alt=""> | <img src="docs/readme/stages.svg" width="36" height="36" alt=""> | <img src="docs/readme/camera.svg" width="36" height="36" alt=""> |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **16:9** | **HD textures** | **High Frame Rate** | **8 players** | **13 hidden stages** | **Race zoom** |
+
+</div>
+
+<p align="center">
+  The guide in your language:
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/micro-machines-v3/">English</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/micro-machines-v3/">Français</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/de/games/micro-machines-v3/">Deutsch</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/es/games/micro-machines-v3/">Español</a> ·
-  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/micro-machines-v3/">Italiano</a>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/race.gif" alt="A demo race along the edge of a billiard table, recompiled, in 16:9" width="860">
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/micro-machines-v3/">Italiano</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pt/games/micro-machines-v3/">Português</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pl/games/micro-machines-v3/">Polski</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ru/games/micro-machines-v3/">Русский</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/zh/games/micro-machines-v3/">中文</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ja/games/micro-machines-v3/">日本語</a>
 </p>
 
 > [!IMPORTANT]
@@ -32,17 +55,17 @@
 The game plays as it did in 1997, in its five languages. Everything below is optional: turn on what you like in the
 launcher's **Mods** and **Settings** pages.
 
-| | |
-|---|---|
-| **Widescreen 16:9** | See more of the table at the sides, with no stretching |
-| **High resolution** | Up to 4K and beyond, with anti-aliasing and texture filtering |
-| **[HD textures](#hd-textures)** | Every texture 4 times larger, made on your computer from your own disc |
-| **High Frame Rate** | Every race at full speed, with extra frames in between for smoother motion |
-| **Up to 8 players** | Eight controllers on one computer |
-| **More cars** | Challenge races with up to 8 cars instead of 5 |
-| **Golden Grommet cup** | Challenge groups raced as a points cup |
-| **Hidden stages** | 13 tracks the single-player Challenge never shows |
-| **Race zoom** | Three camera distances, changed during the race |
+| | | |
+|---|---|---|
+| <img src="docs/readme/i-widescreen.svg" width="24" height="24" alt=""> | **Widescreen 16:9** | See more of the table at the sides, with no stretching |
+| <img src="docs/readme/i-resolution.svg" width="24" height="24" alt=""> | **High resolution** | Up to 4K and beyond, with anti-aliasing and texture filtering |
+| <img src="docs/readme/i-hd.svg" width="24" height="24" alt=""> | **[HD textures](#hd-textures)** | Every texture 4 times larger, made on your computer from your own disc |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **High Frame Rate** | Every race at full speed, with extra frames in between for smoother motion |
+| <img src="docs/readme/i-players.svg" width="24" height="24" alt=""> | **Up to 8 players** | Eight controllers on one computer |
+| <img src="docs/readme/i-mods.svg" width="24" height="24" alt=""> | **More cars** | Challenge races with up to 8 cars instead of 5 |
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Golden Grommet cup** | Challenge groups raced as a points cup |
+| <img src="docs/readme/i-stages.svg" width="24" height="24" alt=""> | **Hidden stages** | 13 tracks the single-player Challenge never shows |
+| <img src="docs/readme/i-camera.svg" width="24" height="24" alt=""> | **Race zoom** | Three camera distances, changed during the race |
 
 It is not an emulator: the game's code is translated to C and compiled for your computer, so races run natively at the
 original 50 Hz. The framework that does this is [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp).
