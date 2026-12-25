@@ -67,4 +67,12 @@ with tempfile.TemporaryDirectory() as t:
     status = open(os.path.join(out, 'status.txt')).read().strip(); print(status)
     if '--ai' in sys.argv: assert 'pass 2 (AI)' in status or 'Real-ESRGAN failed' in status, 'Real-ESRGAN was not downloaded'
     else: test_launcher(os.path.join(t, 'MMV3'), os.path.join(t, 'launcher-pack'), p)
+    # The launcher's pack used to be in the player's own folder: it leaves it, and a pack this tool did not make stays there.
+    theirs = os.path.join(t, 'theirs'); os.makedirs(os.path.join(theirs, 'mmv3-texture-replacements')); open(os.path.join(theirs, 'Hashes.ini'), 'w').close()
+    os.makedirs(os.path.join(out, 'replacements'))
+    for old, new in ((out, 'moved-1'), (theirs, 'moved-2')):
+        subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', os.path.join(t, new), '--jobs', '2', '--moved-from', old], check=True, stdout=subprocess.DEVNULL)
+        assert os.listdir(os.path.join(t, new, 'mmv3-texture-replacements')), 'the moved pack is empty'
+    assert os.listdir(out) == ['replacements'], 'the old pack is still there: %r' % os.listdir(out)
+    assert len(os.listdir(theirs)) == 2, "the player's own pack was touched"
 print('mmv3_hdpack self test: OK')

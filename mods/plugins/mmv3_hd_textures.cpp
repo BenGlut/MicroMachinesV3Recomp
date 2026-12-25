@@ -49,10 +49,12 @@ Pack read_pack(const fs::path& dir) {
     return pack;
 }
 
-/* Where the pack is. Kept for activate(), which gets no context. */
+/* The pack has its own folder: two packs in one folder stop each other from
+ * loading. Up to 0.11.1 it was in SLES-00016, the folder of the player's packs.
+ * Kept for activate(), which gets no context. */
 fs::path pack_dir;
 const fs::path& set_pack_dir(const ModPrepareContext& context) {
-    return pack_dir = context.application_dir / "mods" / "texture-packs" / "SLES-00016";
+    return pack_dir = context.application_dir / "mods" / "texture-packs" / "SLES-00016-twinpass";
 }
 
 /* 0.10.0 packs have no version line: they are made again once. */
@@ -165,7 +167,8 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
         return false;
     }
     std::vector<std::string> args = {"", "-I", "-B", psx_path::utf8(tool), psx_path::utf8(context.disc_path),
-                                     "--out", psx_path::utf8(pack), "--launcher"};
+                                     "--out", psx_path::utf8(pack), "--launcher",
+                                     "--moved-from", psx_path::utf8(pack.parent_path() / "SLES-00016")};
     if (want_ai) args.insert(args.end(), {"--ai", "--ai-cache", psx_path::utf8(context.cache_root / "mmv3-hd")});
     SDL_Process* process = start_tool(std::move(args));
     if (!process) {

@@ -5,7 +5,7 @@
 
 The launcher runs it for you: Mods page, "HD Textures (from your disc)". This is the command line version.
 
-Every texture is made 4 times larger. The pack goes into the game's texture pack folder (mods/texture-packs/SLES-00016).
+Every texture is made 4 times larger. The pack goes into the game's texture pack folder (mods/texture-packs/SLES-00016-twinpass).
 Keep it on your machine: it is made from the game's artwork. This tool contains no game data.
 
 Pass 1 (always): Scale2x with a colour tolerance. It rounds the outlines and only moves existing colours.
@@ -336,7 +336,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('source'); p.add_argument('--out', required=True); p.add_argument('--ai', nargs='?', const='download')
     p.add_argument('--ai-cache', help='where the downloaded Real-ESRGAN is kept (default: <pack dir>/tools)')
-    p.add_argument('--launcher', action='store_true', help=argparse.SUPPRESS)
+    p.add_argument('--launcher', action='store_true', help=argparse.SUPPRESS); p.add_argument('--moved-from', help=argparse.SUPPRESS)
     p.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) // 2)); a = p.parse_args(); a.keep_if_no_ai = a.launcher
     out = os.path.join(a.out, IMAGES); say = Report(a.launcher)
     if os.path.isdir(out) and os.listdir(out) and not is_ours(a.out): sys.exit(out + ' holds a pack that this tool did not make: choose another folder, or move it away')
@@ -353,6 +353,11 @@ def main():
             os.rename(new, out)
             with open(os.path.join(a.out, 'Hashes.ini'), 'w') as f:
                 f.write('; Micro Machines V3 HD textures, made by mmv3_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if why and passes < 2 and not again else ''))
+    if a.moved_from and passes and is_ours(a.moved_from) and os.path.realpath(a.moved_from) != os.path.realpath(a.out):    # the pack of 0.11.1 or older
+        shutil.rmtree(os.path.join(a.moved_from, IMAGES), ignore_errors=True)
+        for f in ('Hashes.ini', 'status.txt'):
+            try: os.remove(os.path.join(a.moved_from, f))
+            except OSError: pass
     n = len(os.listdir(out)); text = '%d HD pictures, %s' % (n, 'pass 1 and pass 2 (AI)' if passes == 2 else 'pass 1 only')
     if why: text += '. ' + why[:140]
     with open(os.path.join(a.out, 'status.txt'), 'w') as f: f.write(text + '\n')

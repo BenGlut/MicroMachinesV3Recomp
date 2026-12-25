@@ -19,7 +19,7 @@ description = "Turn on: the pack is made once, with a progress bar. Then press P
 group = "Visual"
 default_enabled = false
 # Written by tools/assets/mmv3_hdpack.py when the pack is ready.
-status_file = "mods/texture-packs/SLES-00016/status.txt"
+status_file = "mods/texture-packs/SLES-00016-twinpass/status.txt"
 
 [[option]]
 feature = "hd-textures"
