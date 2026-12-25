@@ -3,6 +3,30 @@
 With --ai it also downloads Real-ESRGAN and runs pass 2; a computer without a usable graphics card must fall back to pass 1."""
 import os, struct, subprocess, sys, tempfile, zlib
 here = os.path.dirname(os.path.abspath(__file__))
+
+def test_launcher(source, out, expected):
+    # The launcher keeps stdin open until the user cancels. communicate() would
+    # close it immediately, hiding a Windows hang when the pool starts.
+    cmd = [sys.executable, '-I', '-B', os.path.join(here, 'mmv3_hdpack.py'), source,
+           '--out', out, '--jobs', '2', '--launcher']
+    with tempfile.TemporaryFile() as progress, subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=progress) as proc:
+        try:
+            proc.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            proc.stdin.close()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            raise AssertionError('HD pack generation stalled with launcher stdin open') from None
+        assert proc.returncode == 0, 'launcher pack generation failed'
+        progress.seek(0)
+        lines = progress.read().splitlines()
+        assert lines and lines[-1].startswith(b'@1.000 '), 'missing launcher completion'
+    actual = os.path.join(out, 'mmv3-texture-replacements', os.path.basename(expected))
+    with open(actual, 'rb') as result, open(expected, 'rb') as reference:
+        assert result.read() == reference.read(), 'launcher and command-line textures differ'
+
 with tempfile.TemporaryDirectory() as t:
     for d in ('MICRO', 'FRONTEND'): os.makedirs(os.path.join(t, 'MMV3', d))
     img = bytes((x * 7 + y * 3) & 255 for y in range(16) for x in range(8))                       # 16 x 16, 4 bits per pixel
@@ -16,4 +40,5 @@ with tempfile.TemporaryDirectory() as t:
     assert os.path.isfile(os.path.join(out, 'Hashes.ini')), 'Hashes.ini is missing'
     status = open(os.path.join(out, 'status.txt')).read().strip(); print(status)
     if '--ai' in sys.argv: assert 'pass 2 (AI)' in status or 'Real-ESRGAN failed' in status, 'Real-ESRGAN was not downloaded'
+    else: test_launcher(os.path.join(t, 'MMV3'), os.path.join(t, 'launcher-pack'), p)
 print('mmv3_hdpack self test: OK')

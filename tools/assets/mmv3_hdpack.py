@@ -182,9 +182,17 @@ class Report:
     """progress on the terminal, or one "@fraction text" line at a time for the launcher (--launcher), which closes our stdin to cancel"""
     def __init__(self, launcher):
         self.launcher, self.t0, self.last, self.stop = launcher, time.time(), 0, False
-        if launcher: threading.Thread(target=self.watch, daemon=True).start()
+        if launcher:
+            self.cancel_fd = 0
+            if os.name == 'nt':
+                # A pending read on the launcher's pipe can stall Windows workers at startup.
+                # Keep the pipe for cancellation and let workers inherit NUL as stdin.
+                self.cancel_fd = os.dup(0)
+                with open(os.devnull, 'rb') as devnull:
+                    os.dup2(devnull.fileno(), 0)
+            threading.Thread(target=self.watch, daemon=True).start()
     def watch(self):
-        while os.read(0, 64): pass
+        while os.read(self.cancel_fd, 64): pass
         self.stop = True
     def __call__(self, part, text, first=False):
         if self.stop: raise KeyboardInterrupt
