@@ -241,6 +241,18 @@ and Python) once and keeps it for later starts.
 </details>
 
 <details>
+<summary><b>HD textures do not show</b></summary>
+
+- Use the OpenGL renderer and an internal resolution of 4x or more.
+- With *HD Texture Packs* on, check its folder: it must be the one that holds `Hashes.ini` or `replacements`. Keep one pack
+  per folder.
+- To see why nothing shows, look for the lines with `texture pack` in the game's log.
+
+If you change pictures of the automatic pack yourself, keep a copy: a changed picture is recognised by its file date, so
+one that kept an old date can be replaced by an update.
+</details>
+
+<details>
 <summary><b>Still stuck?</b></summary>
 
 [Open an issue](https://github.com/BenGlut/MicroMachinesV3Recomp/issues) with your system,
