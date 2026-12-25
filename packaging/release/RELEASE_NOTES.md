@@ -9,7 +9,7 @@ Micro Machines V3 Recompiled: a self-compile kit for Linux x64, Windows x64 and 
 - Hidden stages is in the Mods page too (off by default): three SECRET groups in the Challenge once ROCK HARD is won, with the 13 tracks the single-player Challenge never visits.
 - High Frame Rate is in the Mods page too (off by default, experimental): every race at the game's full speed of 50 steps per second, and interpolated frames in between for smoother races and menus.
 - Golden Grommet cup is in the Mods page too (off by default): every Challenge group raced as a points cup, with the standings after each race, in the original or a random track order, on the group's tracks or on any Challenge track.
-- HD textures: a tool in the kit makes an HD texture pack from your own disc (see 0.10.0 below).
+- HD Textures (from your disc) is in the Mods page too (off by default): the launcher makes an HD texture pack from your own disc.
 - Up to 8 players: two multitaps can be enabled in Settings → General → Input → Multitap (off by default).
 - Overlays (front end and races) are compiled in the background the first time they run, then cached: the very first menus and race of a new install may run a little slower.
 
@@ -19,6 +19,16 @@ See the README for what you need and the build tools the kit uses.
 
 - Your memory cards (`card1.mcd`, `card2.mcd`) are in `build-release/saves`, inside the kit's folder; if that folder does not exist, look in `saves` at the top of the kit's folder. Run the setup of the new kit, quit the game, then copy the two files from the old kit into the new kit's `build-release/saves`. Keep the old folder until you have seen your saves in the new version.
 - **Save states made before 0.9.0 do not load.** Save your progress on the memory card before any update.
+
+**Changes in 0.11.0:**
+
+- **HD textures with one switch.** Turn on *HD Textures (from your disc)* in the launcher's **Mods** page. The launcher makes the pack on your computer, with a progress bar and a Cancel button: a few minutes, once. Then press Play. OpenGL renderer, internal resolution 4x or more. [How it looks and how it works](https://github.com/BenGlut/MicroMachinesV3Recomp#hd-textures).
+  - The method, **TwinPass HD**, works in two passes: a clean-up that rounds the outlines (2 times larger), then an AI that smooths the clean picture (2 times larger again). Small letters stay readable.
+  - Pass 2 downloads [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) once (about 50 MB) from its own release page and checks the file. It needs a graphics card with Vulkan or Metal. Without a connection or a suitable card, the pack is made with pass 1 only.
+  - A pack made by hand is never changed: move it away first if you want the automatic one. A pack made with the 0.10.0 tool is made again once.
+  - No picture is included in the kit. Tested on macOS; on Windows and Linux the tool is checked by CI, but the switch has not been tried in the game yet.
+- **The whole HD pack is loaded at the start** (by Gregware-p, proposed to psxrecomp as [#1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180)). HD textures are kept compressed in memory: all 6010 pictures take 320 MiB, where 2395 filled 512 MiB before.
+- New README: what the project adds, the HD method explained with an animation, and the contributors.
 
 **Changes in 0.10.0:**
 
