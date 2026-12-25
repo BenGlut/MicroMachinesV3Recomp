@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
 """selftest_hdpack.py: run mmv3_hdpack.py on a made-up texture (no game data) and check the pack it writes. Used by the kit tests.
 With --ai it also downloads Real-ESRGAN and runs pass 2; a computer without a usable graphics card must fall back to pass 1."""
-import os, struct, subprocess, sys, tempfile, zlib
-here = os.path.dirname(os.path.abspath(__file__))
+import os, re, struct, subprocess, sys, tempfile, zlib
+here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.dont_write_bytecode = True
+import mmv3_hdpack as tool
+cpp = os.path.join(here, '..', '..', 'mods', 'plugins', 'mmv3_hd_textures.cpp')                      # the launcher's copy of the version
+if os.path.isfile(cpp):
+    v = int(re.search(r'kToolVersion = (\d+)', open(cpp, encoding='utf-8').read()).group(1))
+    assert v == tool.VERSION, 'kToolVersion (%d) and VERSION (%d) differ: the launcher would make the pack at every start' % (v, tool.VERSION)
+planes = [bytearray([v]) * (128 * 128) for v in (107, 96, 80)]                                       # a flat colour that the model moved
+tool.keep_colour(planes, 128, 0, 128, 128, tool.means([bytes([100]) * 1024] * 3, 32, 0, 32, 32, 16))
+assert all(set(p) == {100} for p in planes), 'keep_colour does not give the average colour back'
 
 def test_launcher(source, out, expected):
     # The launcher keeps stdin open until the user cancels. communicate() would
