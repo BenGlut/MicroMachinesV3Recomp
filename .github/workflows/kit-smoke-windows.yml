@@ -81,6 +81,11 @@ jobs:
               if ($LASTEXITCODE -ne 0) { throw "HD texture pack tool, pass 2, failed ($LASTEXITCODE)" }
             }
           } else { "no HD texture pack tool in this kit" }
+          # As the launcher runs it: stdin held open, then a cancel (kits since 0.11.1).
+          if (Test-Path tools\assets\selftest_launcher.py) {
+            python tools\assets\selftest_launcher.py
+            if ($LASTEXITCODE -ne 0) { throw "HD texture pack tool, launcher mode, failed ($LASTEXITCODE)" }
+          }
 
       - name: Overlay toolchain stages and its emitter starts (as rebuild does)
         working-directory: kit
@@ -142,3 +147,4 @@ jobs:
         run: |
           python3 tools/assets/selftest_hdpack.py
           if grep -q -- --ai tools/assets/selftest_hdpack.py; then python3 tools/assets/selftest_hdpack.py --ai; fi
+          if [ -f tools/assets/selftest_launcher.py ]; then python3 tools/assets/selftest_launcher.py; fi
