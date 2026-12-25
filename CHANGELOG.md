@@ -2,6 +2,11 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.11.1 (2026-12-25)
+
+- **HD textures on Windows** (fix by Gregware-p, [#3](https://github.com/BenGlut/MicroMachinesV3Recomp/pull/3)): in 0.11.0, *HD Textures (from your disc)* could stay stuck on Windows while the launcher made the pack. The launcher keeps a line open to the tool for its Cancel button, and waiting on it blocked the tool's workers. The command line was not affected, and macOS packs do not change.
+- The automatic kit tests now run the HD tool the way the launcher does, with a cancel, on Windows and Linux.
+
 ## 0.11.0 (2026-12-25)
 
 - **HD textures with one switch.** Turn on *HD Textures (from your disc)* in the launcher's **Mods** page. The launcher makes the pack on your computer, with a progress bar and a Cancel button: a few minutes, once. Then press Play. OpenGL renderer, internal resolution 4x or more. [How it looks and how it works](https://github.com/BenGlut/MicroMachinesV3Recomp#hd-textures).
