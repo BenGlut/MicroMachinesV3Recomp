@@ -7,9 +7,12 @@ here = os.path.dirname(os.path.abspath(__file__))
 def test_launcher(source, out, expected):
     # The launcher keeps stdin open until the user cancels. communicate() would
     # close it immediately, hiding a Windows hang when the pool starts.
-    cmd = [sys.executable, '-I', '-B', os.path.join(here, 'mmv3_hdpack.py'), source,
-           '--out', out, '--jobs', '2', '--launcher']
-    with tempfile.TemporaryFile() as progress, subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=progress) as proc:
+    # Pin the interpreter to this process even if PATH contains another Python.
+    with tempfile.TemporaryFile() as progress, subprocess.Popen(
+        ['python3', '-I', '-B', os.path.join(here, 'mmv3_hdpack.py'), source,
+         '--out', out, '--jobs', '2', '--launcher'],
+        executable=sys.executable, stdin=subprocess.PIPE, stdout=progress,
+    ) as proc:
         try:
             proc.wait(timeout=30)
         except subprocess.TimeoutExpired:
