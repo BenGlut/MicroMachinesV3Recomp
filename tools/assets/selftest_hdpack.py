@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""selftest_hdpack.py: run mmv3_hdpack.py on a made-up texture (no game data) and check the pack it writes. Used by the Windows kit test."""
+"""selftest_hdpack.py: run mmv3_hdpack.py on a made-up texture (no game data) and check the pack it writes. Used by the kit tests.
+With --ai it also downloads Real-ESRGAN and runs pass 2; a computer without a usable graphics card must fall back to pass 1."""
 import os, struct, subprocess, sys, tempfile, zlib
 here = os.path.dirname(os.path.abspath(__file__))
 with tempfile.TemporaryDirectory() as t:
@@ -9,8 +10,10 @@ with tempfile.TemporaryDirectory() as t:
     tim = struct.pack('<II', 0x10, 8) + struct.pack('<IHHHH', 44, 0, 480, 16, 1) + pal + struct.pack('<IHHHH', 12 + len(img), 640, 0, 4, 16) + img
     open(os.path.join(t, 'MMV3', 'FRONTEND', 'TEST.DAT'), 'wb').write(tim)
     out = os.path.join(t, 'pack')
-    subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', out, '--jobs', '2'], check=True)
+    subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', out, '--jobs', '2'] + sys.argv[1:], check=True)
     p = os.path.join(out, 'mmv3-texture-replacements', '%08x-index.png' % zlib.crc32(img)); b = open(p, 'rb').read()
     assert struct.unpack('>II', b[16:24]) == (64, 64), 'the picture is not 4 times larger'
     assert os.path.isfile(os.path.join(out, 'Hashes.ini')), 'Hashes.ini is missing'
+    status = open(os.path.join(out, 'status.txt')).read().strip(); print(status)
+    if '--ai' in sys.argv: assert 'pass 2 (AI)' in status or 'Real-ESRGAN failed' in status, 'Real-ESRGAN was not downloaded'
 print('mmv3_hdpack self test: OK')

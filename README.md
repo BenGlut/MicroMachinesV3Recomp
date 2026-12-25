@@ -292,6 +292,8 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - Up to 8 local players, tested with eight real controllers, and the framework fixes that go with it
   ([#1146](https://github.com/RetroPortingToolKit/psxrecomp/pull/1146), [#1148](https://github.com/RetroPortingToolKit/psxrecomp/pull/1148)).
 - With an HD pack: menu titles that stay aligned, and a map that keeps its detail behind the menus.
+- HD textures compressed in memory, so that the whole pack is ready before the first race
+  ([#1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180)).
 
 **Taktloss**: the portable toolchain used when a computer has no build tools.
 
@@ -350,6 +352,7 @@ upstream `master` (2026-12-23) plus these commits:
 |---|---|
 | Portable toolchain fallback | Linux/macOS: uses the portable toolchain when native build tools are missing (by Taktloss; not yet proposed upstream) |
 | Previous `recomp-image-core` | The newest one does not compile on macOS; fix proposed in [recomp-image-core#12](https://github.com/RetroPortingToolKit/recomp-image-core/pull/12) |
+| HD textures compressed in memory | The whole pack is loaded when the game starts, in less memory (three commits by Gregware-p, proposed as [#1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180)) |
 | HD titles and HD menu backdrop | With an HD texture pack (none is included): aligned menu titles, and a map that keeps its detail behind the menus (nine commits by Gregware-p) |
 | First-run setup and background overlay compile | Needed by the release kits; upstream retired self-compile kits on 2026-12-05 |
 | Wait loops with High Frame Rate | The runtime skips idle waits again when a mod scales the CPU speed; proposed in [#1163](https://github.com/RetroPortingToolKit/psxrecomp/pull/1163) |
