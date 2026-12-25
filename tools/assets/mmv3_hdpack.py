@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmv3_gfx as g, mmv3_iso as iso
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'mmv3-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -127,16 +127,45 @@ def ai_before(a):
     big = scale2x(big, W, H, nearness(lambda v: v)); tab = {v: g.c16(v)[:3] + b'\xff' for v in set(big)}
     g.png(os.path.join(src, '%08x-%08x.png' % (job['crc'], pal_crc(pal))), W * 2, H * 2, b''.join([tab[v] for v in big])); return 1
 
+def means(ch, stride, at, w, h, cell):
+    """the average colour of every cell x cell square of a w x h picture, in three planes"""
+    out = {}
+    for y in range(0, h, cell):
+        for x in range(0, w, cell):
+            cw, n = min(cell, w - x), min(cell, h - y)
+            out[x // cell, y // cell] = [sum(sum(p[at + r * stride + x:at + r * stride + x + cw]) for r in range(y, y + n)) / (cw * n) for p in ch]
+    return out
+
+SHIFT = [bytes([min(max(v + d, 0), 255) for v in range(256)]) for d in range(-64, 65)]
+def keep_colour(b, stride, at, w, h, want):
+    """the model moves flat colours by a few levels, which shows where two tiles meet: give every 16 x 16 texel square its average
+    colour back. The correction changes smoothly from one square to the next (steps of 4 texels)."""
+    off = {c: [p - q for p, q in zip(want[c], m)] for c, m in means(b, stride, at, w, h, 64).items()}
+    for (cx, cy), o in off.items():
+        for sy in range(4):
+            for sx in range(4):
+                x, y = cx * 64 + sx * 16, cy * 64 + sy * 16; cw, n = min(16, w - x), min(16, h - y)
+                if cw <= 0 or n <= 0: continue
+                fx, fy = (sx - 1.5) / 4, (sy - 1.5) / 4; dx, dy = (1 if fx > 0 else -1), (1 if fy > 0 else -1); fx, fy = abs(fx), abs(fy)
+                p, q, r = off.get((cx + dx, cy), o), off.get((cx, cy + dy), o), off.get((cx + dx, cy + dy), o)
+                for k in range(3):
+                    d = round((o[k] * (1 - fx) + p[k] * fx) * (1 - fy) + (q[k] * (1 - fx) + r[k] * fx) * fy)
+                    if not d: continue
+                    t = SHIFT[min(max(d, -64), 64) + 64]; m = b[k]
+                    for i in range(at + y * stride + x, at + (y + n) * stride + x, stride): m[i:i + cw] = m[i:i + cw].translate(t)
+
 def ai_after(a):
-    """cut the border off and put a sharp transparency back"""
+    """put the average colours back, cut the border off and put a sharp transparency back"""
     job, pal, dst, out = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(dst, name)
     if not os.path.exists(p): return 0
     w, h, px = unpack(job); W, H, c, b = read_png(p); s = (w + 2 * PAD) * 4
     if (W, H) != (s, (h + 2 * PAD) * 4): raise ValueError('unexpected size: ' + name)
-    rgba = bytearray(b'\xff' * (w * h * 64)); o = PAD * 4
+    rgba = bytearray(b'\xff' * (w * h * 64)); o = PAD * 4; b = [bytearray(b[k::c]) for k in range(3)]
+    look = [g.c16(v) for v in fill([v if pal is None else pal[v] for v in px], w, h)]
+    keep_colour(b, W, o * W + o, w * 4, h * 4, means([bytes([v[k] for v in look]) for k in range(3)], w, 0, w, h, 16))
     for y in range(h * 4):
-        r = b[((y + o) * W + o) * c:((y + o) * W + o + w * 4) * c]; q = y * w * 16
-        for k in range(3): rgba[q + k:q + w * 16:4] = r[k::c]
+        s = (y + o) * W + o; q = y * w * 16
+        for k in range(3): rgba[q + k:q + w * 16:4] = b[k][s:s + w * 4]
     solid = [(v if pal is None else pal[v]) != 0 for v in px]
     if not all(solid):
         eq = lambda m, n: m == n
