@@ -2,9 +2,18 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
+**New in 0.11.2**: four corrections of the HD textures
+
+- **Your own pack and the automatic one no longer hide each other.** *HD Textures (from your disc)* alone shows the pack made from your disc. With *HD Texture Packs* on as well, your pack comes first and the automatic one fills in the rest.
+- **No more black dots round smoke and shadows.**
+- **Pictures damaged by the graphics card are refused.** The AI of the second pass can return noise or stripes on some cards. The tool now checks every picture and keeps the first pass for a damaged one. We have no card that does this, so please tell us what you see.
+- **Texture packs whose file names are plain numbers now load** from a `replacements` folder, and the game's log says when a pack has no usable picture.
+
+Thanks to Gregware-p, who tested the HD textures on Windows and reported the first and the third. The HD method is now called **DualPass HD** (TwinPass HD before); nothing changes for you.
+
 **New in 0.11.1**
 
-- **Fixed on Windows: making the HD pack from the launcher could stay stuck.** If you use Windows, take this version instead of 0.11.0. Thanks to Gregware-p, who found and fixed it. On macOS nothing changes.
+- Fixed on Windows: making the HD pack from the launcher could stay stuck. Thanks to Gregware-p, who found and fixed it.
 
 **New in 0.11.0**
 
@@ -16,6 +25,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 **Updating**
 
 - Copy `card1.mcd` and `card2.mcd` from the old kit's `build-release/saves` into the new one, after its setup. Keep the old folder until you have seen your saves.
+- The HD pack: copy the old kit's `build-release/mods/texture-packs/SLES-00016` too, and the new kit corrects it in less than a minute. Without it, the pack is made again in a few minutes.
 - Save states made before 0.9.0 do not load: save on the memory card first.
 
 **Tested**
