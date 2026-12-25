@@ -2,6 +2,10 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## Unreleased
+
+- **Cleaner edges in the HD textures.** Some drawings were smoothed on a plain background before that background was cut out, and the AI of pass 2 turned those edges into steps and dashes: the big character names in the menus, the letters of the menu texts, the "Prize Car" sign. The tool now finds that background and gives it to the AI, so these edges come out smooth: 228 of 6010 pictures change. A pack made by an earlier version is not made again: only these pictures are, in less than a minute. The idea comes from Micro Maniacs, which uses the same method.
+
 ## 0.11.2 (2026-12-25)
 
 The first two points were reported by Gregware-p, who tested the HD textures on Windows.

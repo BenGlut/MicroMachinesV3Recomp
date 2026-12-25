@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmv3_gfx as g, mmv3_iso as iso
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 5      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 6      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'mmv3-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -117,8 +117,37 @@ def make_plain(a):
 
 def pal_crc(p): return zlib.crc32(struct.pack('<%dH' % len(p), *p)) if p else 0
 
+def backdrop(col, w, h):
+    """The artists smoothed some drawings on a plain background and cut that background out: the texels at the edge are mixtures of the
+    drawing and that colour. Returns the background (15 bit colour), or None when no single colour explains the edge."""
+    if all(col) or len(set(col)) < 3: return None
+    rgb = lambda c: (c & 31, c >> 5 & 31, c >> 10 & 31); far = lambda a, b: sum((p - q) ** 2 for p, q in zip(a, b)) ** .5
+    edge = {(x, y) for y in range(h) for x in range(w) if col[y * w + x] and
+            any(0 <= u < w and 0 <= v < h and not col[v * w + u] for u, v in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))}
+    pairs = []                                        # an edge texel, and the average of the drawing just inside it
+    for x, y in sorted(edge):
+        for r in (1, 2):
+            near = [rgb(col[v * w + u]) for v in range(max(0, y - r), min(h, y + r + 1)) for u in range(max(0, x - r), min(w, x + r + 1))
+                    if col[v * w + u] and (u, v) not in edge]
+            if near: pairs.append((rgb(col[y * w + x]), [sum(c[k] for c in near) / len(near) for k in range(3)])); break
+    n = len(pairs); gaps = [far(e, i) for e, i in pairs]; total = sum(gaps)
+    if n < 12 or total < 1.5 * n or sum(d > 2 for d in gaps) < .55 * n: return None
+    best = None
+    for c in sorted({(0, 0, 0), (31, 31, 31)} | {e for e, _ in pairs}):
+        left = 0                                      # what remains when each edge texel is moved to the nearest mixture of its inside and c
+        for e, i in pairs:
+            v = [q - p for p, q in zip(i, c)]; m = sum(a * a for a in v)
+            t = min(max(sum((a - b) * q for a, b, q in zip(e, i, v)) / m, 0), 1) if m else 0
+            left += far(e, [p + t * q for p, q in zip(i, v)])
+        if best is None or left < best[0]: best = left, c
+    if best[0] > .4 * total: return None
+    return best[1][0] | best[1][1] << 5 | best[1][2] << 10 or 0x8000
+
 def fill(col, w, h):
-    """give transparent texels the colour of the nearest opaque one, so that the model does not draw a dark outline"""
+    """give transparent texels a colour, so that the model does not draw a dark or dashed outline: the background that the drawing was
+    smoothed on, else the colour of the nearest opaque texel"""
+    back = backdrop(col, w, h)
+    if back: return [c or back for c in col]
     have = [c != 0 for c in col]; todo = [i for i, a in enumerate(have) if not a]
     for _ in range(2 * PAD):
         new = []; rest = []
@@ -340,7 +369,7 @@ def write_ini(folder, passes, failed=False):
         f.write('; Micro Machines V3 HD textures, made by mmv3_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if failed else ''))
 
 def check_old(a):
-    """a finished pass 2 picture of version 3 or 4 -> (its name, 1 good, 2 good and its new outline is in fixed, 0 rightly absent, -1 damaged,
+    """a finished pass 2 picture of version 3 to 5 -> (its name, 1 good, 2 good and its new outline is in fixed, 0 rightly absent, -1 damaged,
     -2 not as expected)"""
     job, pal, folder, fixed = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(folder, name)
     w, h, px = unpack(job); col = px if pal is None else [pal[v] for v in px]
@@ -357,11 +386,26 @@ def check_old(a):
     if rgba == b: return name, 1
     g.png(os.path.join(fixed, name), W, H, bytes(rgba)); return name, 2
 
+def pass_2(exe, pairs, say, tmp, pool, p0, p1, p2):
+    """the AI on these (texture, palette) pairs -> (pictures, damaged ones, the folder of the good ones, what failed or None)"""
+    src, dst, hd = (os.path.join(tmp, d) for d in ('src', 'dst', 'hd'))
+    for d in (src, dst, hd): os.makedirs(d)
+    n = sum(say.pool(pool.imap_unordered(ai_before, [(j, q, src) for j, q in pairs]), len(pairs), p0, p1, 'Preparing pass 2'))
+    done = lambda: len(os.listdir(dst)); say(p1, 'Pass 2: AI', True)
+    code, err = say.run([exe, '-i', os.path.abspath(src), '-o', os.path.abspath(dst), '-n', MODEL, '-s', '2', '-f', 'png'],
+                        lambda: say(p1 + (p2 - p1) * done() / max(n, 1), 'Pass 2: AI: %d of %d' % (done(), n)), cwd=os.path.dirname(exe))
+    if code or done() != n: return n, 0, hd, 'Real-ESRGAN failed (%d of %d pictures); it needs a graphics card with Vulkan or Metal. %s' % (done(), n, err.strip())
+    r = say.pool(pool.imap_unordered(ai_after, [(j, q, src, dst, hd) for j, q in pairs]), len(pairs), p2, .99, 'Finishing')
+    return n, r.count(-1), hd, None
+
+def on_backdrop(a):
+    job, pal = a; w, h, px = unpack(job); return backdrop(px if pal is None else [pal[v] for v in px], w, h) is not None
+
 def upgrade(a, say, tmp, pool):
-    """version 5 makes the pictures of versions 3 and 4 with another outline round see-through colours, and refuses damaged ones: keep the
-    pack that is there, check it, change those outlines, and move it to its new folder. Returns (passes, note, False), or None when the
-    pack must be made again."""
-    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (3, 4) and untouched(f)), None)
+    """versions 5 and 6 make some pictures of versions 3 to 5 in another way (the outline round see-through colours; drawings smoothed on a
+    plain background) and refuse damaged ones: keep the pack that is there, check it, make those pictures again, and move it to its new
+    folder. Returns (passes, note, False), or None when the pack must be made again."""
+    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (3, 4, 5) and untouched(f)), None)
     if not old or (old != a.out and os.path.exists(os.path.join(a.out, IMAGES))): return None
     passes = info(old)[1]
     with open(os.path.join(old, 'Hashes.ini')) as f: failed = 'ai=failed' in f.read()
@@ -371,11 +415,22 @@ def upgrade(a, say, tmp, pool):
     want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}; bad = []; n = 0; fixed = os.path.join(tmp, 'fixed'); os.makedirs(fixed)
     if passes == 2:
         pairs = [(j, q, images, fixed) for j in jobs for q in (j['pals'] or [None])]
-        for name, ok in say.pool(pool.imap_unordered(check_old, pairs), len(pairs), .1, .95, 'Checking the pack'):
+        for name, ok in say.pool(pool.imap_unordered(check_old, pairs), len(pairs), .1, .4, 'Checking the pack'):
             if ok == -2: return None
             if ok: want.add(name); n += 1
             if ok < 0: bad.append(name)
     if want != set(os.listdir(images)) or bad and len(bad) * 20 > n: return None
+    if a.ai and passes == 2:                          # without the AI, or when it fails, these pictures stay as they are
+        pairs = [(j, q) for j in jobs for q in (j['pals'] or [None])]
+        pairs = [p for p, b in zip(pairs, say.pool(pool.imap(on_backdrop, pairs), len(pairs), .4, .5, 'Looking for pictures to improve')) if b]
+        try: exe = find_ai(a.ai) if a.ai != 'download' else get_ai(a.ai_cache or os.path.join(a.out, 'tools'), say)
+        except NoAI: exe = None
+        if exe and pairs:
+            hd = pass_2(exe, pairs, say, tmp, pool, .5, .6, .9)
+            if not hd[3]:
+                for name in os.listdir(hd[2]):
+                    if name in bad: bad.remove(name)
+                    os.replace(os.path.join(hd[2], name), os.path.join(fixed, name))
     say(.97, 'Installing the pack', True); plain = {'%08x-00000000.png' % j['crc']: j for j in jobs if not j['pals']}
     if old != a.out: os.rename(images, os.path.join(a.out, IMAGES)); images = os.path.join(a.out, IMAGES)
     for name in bad:
@@ -402,15 +457,8 @@ def build(a, say, tmp, pool):
     if not n: sys.exit('no texture found in ' + mmv3)
     say.pool(pool.imap_unordered(make_plain, [(j, new) for j in jobs]), n, .1, end, 'Pass 1: clean-up')
     if not exe: return 1, why, again
-    src, dst, hd = (os.path.join(tmp, d) for d in ('src', 'dst', 'hd'))
-    for d in (src, dst, hd): os.makedirs(d)
-    pairs = [(j, q) for j in jobs for q in (j['pals'] or [None])]
-    n = sum(say.pool(pool.imap_unordered(ai_before, [(j, q, src) for j, q in pairs]), len(pairs), end, .45, 'Preparing pass 2'))
-    done = lambda: len(os.listdir(dst)); say(.45, 'Pass 2: AI', True)
-    code, err = say.run([exe, '-i', os.path.abspath(src), '-o', os.path.abspath(dst), '-n', MODEL, '-s', '2', '-f', 'png'],
-                        lambda: say(.45 + .4 * done() / n, 'Pass 2: AI: %d of %d' % (done(), n)), cwd=os.path.dirname(exe))
-    if code or done() != n: return 1, 'Real-ESRGAN failed (%d of %d pictures); it needs a graphics card with Vulkan or Metal. %s' % (done(), n, err.strip()), False
-    r = say.pool(pool.imap_unordered(ai_after, [(j, q, src, dst, hd) for j, q in pairs]), len(pairs), .85, .99, 'Finishing'); bad = r.count(-1)
+    n, bad, hd, err = pass_2(exe, [(j, q) for j in jobs for q in (j['pals'] or [None])], say, tmp, pool, end, .45, .85)
+    if err: return 1, err, False
     if bad * 20 > n: return 1, 'this graphics card returned damaged pictures (%d of %d)' % (bad, n), False
     for f in os.listdir(hd): os.replace(os.path.join(hd, f), os.path.join(new, f))
     return 2, '%d of %d pictures came back damaged from the graphics card and keep pass 1' % (bad, n) if bad else None, False

@@ -40,6 +40,19 @@ assert grown(0x1234)[0], 'the outline of a solid drawing is not rounded'
 assert grown(0x9234)[0] == 0 and grown(0x9234)[1], 'the outline of a see-through drawing grows'
 assert tool.outline([0x9234] * 16, 4, 4) is None, 'a full picture needs no outline'
 
+# A drawing that was smoothed on a plain background: the tool must find that colour, and must not invent one for a drawing with a clean edge.
+def disc(edge, n=16, inside=lambda x, y: (28, 26, 20)):
+    col = [0] * (n * n)
+    for y in range(n):
+        for x in range(n):
+            r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5; c = inside(x, y)
+            if r < 6.5: c = tuple(round(p + (q - p) * edge(x, y)) for p, q in zip(c, (4, 2, 12))) if r > 5.4 else c; col[y * n + x] = c[0] | c[1] << 5 | c[2] << 10
+    return col
+back = tool.backdrop(disc(lambda x, y: (x * 5 + y * 3) % 4 / 4 + .25), 16, 16)
+assert back == 4 | 2 << 5 | 12 << 10, 'the background of a smoothed drawing is not found: %r' % back
+assert tool.backdrop(disc(lambda x, y: 0), 16, 16) is None, 'a drawing with a clean edge has no background'
+assert tool.fill(disc(lambda x, y: 1), 16, 16)[0] == back and 0 not in tool.fill(disc(lambda x, y: 0), 16, 16), 'the empty part is not filled'
+
 def test_launcher(source, out, expected):
     # The launcher keeps stdin open until the user cancels. communicate() would
     # close it immediately, hiding a Windows hang when the pool starts.
