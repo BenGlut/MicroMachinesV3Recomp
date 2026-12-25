@@ -7,7 +7,7 @@ serial = "SLES-00016"
 region = "Europe (PAL)"
 languages = ["en", "fr", "de", "es", "it"]
 summary = "Tiny cars on dinner tables and billiard tables, in widescreen, for up to 8 players."
-saves = "build-release/saves"
+saves = "saves"
 after_build = ["PLAY"]
 
 [image]
