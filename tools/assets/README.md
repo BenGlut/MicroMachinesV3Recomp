@@ -43,9 +43,12 @@ Every TIM of every DAT (track graphics sections, car skins, screens, FRONTEND by
 CLUT position and every source (file, entry, index, section), plus the count per family.
 
 ## `mmv3_hdpack.py` - an HD texture pack made from your disc
+The easy way: turn on **HD Textures (from your disc)** in the launcher's **Mods** page. The launcher runs this tool for
+you right away; press Play when it has finished. The commands below do the same by hand.
+
 ```bash
 python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016
-python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016 --ai path/to/realesrgan
+python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016 --ai
 ```
 With a setup kit, first build the game with the setup program, then run this in the kit's folder (on Windows type `python` instead of `python3`):
 
@@ -58,9 +61,10 @@ From source, run it in the folder of the game's executable as shown above. Then 
 
 - Stage 1, always: every texture is enlarged 4 times with rounded outlines (Scale2x with a colour tolerance). Nothing to install.
 - Stage 2, with `--ai`: stage 1 at 2x, then the x2 `realesr-animevideov3` model of
-  [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) on that clean picture. Download
-  `realesrgan-ncnn-vulkan-20220424-<your system>.zip` there, unzip it and give its folder. It needs a GPU with Vulkan or Metal.
-  The model alone, on the raw pixels, breaks small letters and wipes out faint patterns; starting from stage 1 avoids both.
+  [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) on that clean picture. `--ai` alone downloads
+  Real-ESRGAN once (about 50 MB) and checks its SHA-256; `--ai <folder>` uses a copy you already have. It needs a GPU with
+  Vulkan or Metal. The model alone, on the raw pixels, breaks small letters and wipes out faint patterns; starting from
+  stage 1 avoids both.
 - On an Apple M1: under a minute and 20 MB for stage 1, a few minutes and 200 MB with both stages.
 - A palette that is only made while the game runs (fades, highlights) uses the stage 1 picture.
 - Flat-coloured polygons have no texture, so a pack does not change them.
