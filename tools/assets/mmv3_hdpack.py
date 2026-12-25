@@ -154,12 +154,14 @@ def keep_colour(b, stride, at, w, h, want):
                     t = SHIFT[min(max(d, -64), 64) + 64]; m = b[k]
                     for i in range(at + y * stride + x, at + (y + n) * stride + x, stride): m[i:i + cw] = m[i:i + cw].translate(t)
 
-DAMAGED = 55     # 8 bit levels. Good pictures stay under 42 in their worst square, noise starts at 70
+DAMAGED = {16: 55, 8: 70}     # largest average difference (8 bit levels) in a square of so many pixels of src: 8 x 8 and 4 x 4 texels
 def damaged(b, W, src, pad=2 * PAD, see=None):
     """true when the model's picture does not look like the picture it was given. Some graphics cards return noise or stripes for a part
-    of a picture and report no error. Every pixel is compared with the one it was made from, by squares of 8 x 8 source pixels.
+    of a picture and report no error. Every pixel is compared with the one it was made from, by squares. Measured on the finished
+    pictures of two games: good ones stay under 49 in squares of 8 x 8 texels and under 65 in squares of 4 x 4, where a few thin lines
+    weigh more; noise starts at 62 in the large ones. The small squares find a damaged patch that a large one hides in its average.
     see: the source pixels that count (the others are transparent)"""
-    sw, sh, sc, sb = src
+    sw, sh, sc, sb = src; large = {}
     for y0 in range(pad, sh - pad, 8):
         for x0 in range(pad, sw - pad, 8):
             err = n = 0; full = xs = range(x0, min(x0 + 8, sw - pad))
@@ -171,8 +173,9 @@ def damaged(b, W, src, pad=2 * PAD, see=None):
                     for x in xs:
                         i = r + x * 2; v = sb[q + x * sc + k]; err += abs(p[i] - v) + abs(p[i + 1] - v) + abs(p[i + W] - v) + abs(p[i + W + 1] - v)
                 n += len(xs)
-            if n >= 16 and err > DAMAGED * 12 * n: return True
-    return False
+            if n >= 16 and err > DAMAGED[8] * 12 * n: return True
+            at = (x0 - pad) // 16, (y0 - pad) // 16; e, m = large.get(at, (0, 0)); large[at] = e + err, m + n
+    return any(m >= 16 and e > DAMAGED[16] * 12 * m for e, m in large.values())
 
 def ai_after(a):
     """put the average colours back, cut the border off and put a sharp transparency back. 1: done, 0: nothing to do, -1: damaged, left out"""

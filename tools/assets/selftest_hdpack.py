@@ -16,16 +16,21 @@ assert all(set(p) == {100} for p in planes), 'keep_colour does not give the aver
 rnd = random.Random(1); pad = 2 * tool.PAD; sw = sh = 32 + 2 * pad                                    # 16 x 16 texels, doubled, with the border
 small = bytes(v for y in range(sh) for x in range(sw) for v in (60 + x * 2, 90 + y, 200 - x))
 good = [bytearray(small[(y // 2 * sw + x // 2) * 3 + k] for y in range(sh * 2) for x in range(sw * 2)) for k in range(3)]
-def spoil(value):
+def spoil(value, rows=24):
     bad = [bytearray(p) for p in good]
-    for y in range(2 * pad, 2 * pad + 24):
+    for y in range(2 * pad, 2 * pad + rows):
         for x in range(2 * pad, 2 * (sw - pad)):
             for k in range(3): bad[k][y * sw * 2 + x] = value(bad[k][y * sw * 2 + x], y)
     return bad
 look = lambda planes: tool.damaged(planes, sw * 2, (sw, sh, 3, small))
 assert not look(good), 'a good picture is refused'
-assert look(spoil(lambda v, y: rnd.randrange(256))), 'noise is not seen'
+assert look(spoil(lambda v, y: rnd.randrange(256), 32)), 'noise is not seen'                          # on a middle grey, noise needs a whole 8 x 8 square
 assert look(spoil(lambda v, y: 255 - 85 * (y % 4))), 'stripes are not seen'
+lines = [bytearray(p) for p in good]                                                                 # a small square full of thin lines is not damage
+for y in range(2 * pad, 2 * pad + 16):
+    for x in range(2 * pad, 2 * pad + 16):
+        for k in range(3): lines[k][y * sw * 2 + x] = min(255, good[k][y * sw * 2 + x] + 64)
+assert not look(lines), 'a good picture with thin lines is refused'
 
 def test_launcher(source, out, expected):
     # The launcher keeps stdin open until the user cancels. communicate() would
