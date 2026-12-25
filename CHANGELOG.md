@@ -2,7 +2,7 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
-## 0.11.0 (not released yet)
+## 0.11.0 (2026-12-25)
 
 - **HD textures with one switch.** Turn on *HD Textures (from your disc)* in the launcher's **Mods** page. The launcher makes the pack on your computer, with a progress bar and a Cancel button: a few minutes, once. Then press Play. OpenGL renderer, internal resolution 4x or more. [How it looks and how it works](https://github.com/BenGlut/MicroMachinesV3Recomp#hd-textures).
   - The method, **TwinPass HD**, works in two passes: a clean-up that rounds the outlines (2 times larger), then an AI that smooths the clean picture (2 times larger again). Small letters stay readable.
