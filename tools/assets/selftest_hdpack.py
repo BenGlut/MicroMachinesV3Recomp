@@ -72,8 +72,8 @@ with tempfile.TemporaryDirectory() as t:
     pal = struct.pack('<16H', *[0] + [0x8000 | k * 2114 for k in range(1, 16)])
     tim = struct.pack('<II', 0x10, 8) + struct.pack('<IHHHH', 44, 0, 480, 16, 1) + pal + struct.pack('<IHHHH', 12 + len(img), 640, 0, 4, 16) + img
     open(os.path.join(t, 'MMV3', 'FRONTEND', 'TEST.DAT'), 'wb').write(tim)
-    out = os.path.join(t, 'pack')
-    subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', out, '--jobs', '2'] + sys.argv[1:], check=True)
+    out = os.path.join(t, 'pack'); ai = sys.argv[1:] + (['--ai-cache', os.path.join(t, 'ai')] if '--ai' in sys.argv else [])        # beside the pack, as the launcher does
+    subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', out, '--jobs', '2'] + ai, check=True)
     p = os.path.join(out, 'mmv3-texture-replacements', '%08x-index.png' % zlib.crc32(img)); b = open(p, 'rb').read()
     assert struct.unpack('>II', b[16:24]) == (64, 64), 'the picture is not 4 times larger'
     assert os.path.isfile(os.path.join(out, 'Hashes.ini')), 'Hashes.ini is missing'
@@ -86,8 +86,8 @@ with tempfile.TemporaryDirectory() as t:
         d = os.path.join(t, name); shutil.copytree(out, d); os.makedirs(os.path.join(d, 'replacements')); ini = os.path.join(d, 'Hashes.ini')
         text = open(ini).read(); open(ini, 'w').write(text.replace('version=%d' % tool.VERSION, 'version=%d' % version)); return d
     def move(old, new):
-        subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', os.path.join(t, new), '--jobs', '2', '--moved-from', old], check=True, stdout=subprocess.DEVNULL)
-        made = os.path.join(t, new, 'mmv3-texture-replacements'); assert os.listdir(made) == [os.path.basename(p)], 'the moved pack is not complete'
+        subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', os.path.join(t, new), '--jobs', '2', '--moved-from', old] + ai, check=True, stdout=subprocess.DEVNULL)
+        made = os.path.join(t, new, 'mmv3-texture-replacements'); assert sorted(os.listdir(made)) == sorted(os.listdir(os.path.dirname(p))), 'the moved pack is not complete'
         assert tool.info(os.path.join(t, new))[0] == tool.VERSION; return os.stat(os.path.join(made, os.path.basename(p))).st_ino
     name = os.path.basename(p); pic = lambda d, n=name: os.path.join(d, 'mmv3-texture-replacements', n)
     same = old_pack('same'); inode = os.stat(pic(same)).st_ino
