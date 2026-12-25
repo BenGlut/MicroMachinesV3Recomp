@@ -163,13 +163,13 @@ brew install cmake ninja
 - **3 to 8 controllers**: launcher → **Settings** → **General** → **Input** → turn on *Multitap*
   (leave *Multitap analog* off), then give each player a controller. In the game's MULTI PLAYER
   and TEAMS menus, move to the ► arrow and press Cross to add cars, then choose OK.
-- **Your saves** (`card1.mcd`, `card2.mcd`) live in `saves`, beside the program in the kit's folder.
-  In an older kit, if that folder has no card file, look in `build-release/saves`.
+- **Your saves** (`card1.mcd`, `card2.mcd`) are inside the kit's folder: in `saves`, or in
+  `build-release/saves` if you changed settings in the setup window.
 - **The first minutes are a little slower**: menus and each new circuit are compiled in the
   background the first time you see them, then cached.
-- **A new version**: unzip it into a new folder and run the setup again with your disc. Then
-  quit the game and copy the two card files from the old kit into the new kit's
-  `saves`. Keep the old folder until you have seen your saves in the new version.
+- **A new version**: unzip it into a new folder, run the setup again with your disc, start the game
+  once and quit. Then copy your two old card files over the new ones, in the folder where the new
+  version made them. Keep the old folder until you have seen your saves in the new version.
 
 ## The mods
 

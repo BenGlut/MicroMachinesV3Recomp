@@ -24,7 +24,7 @@ Thanks to Gregware-p, who tested the HD textures on Windows and reported the fir
 
 **Updating**
 
-- Copy `card1.mcd` and `card2.mcd` from the old kit into the new kit's `saves` folder, beside the program, after its setup. They are in the old kit's `saves` folder, or in `build-release/saves` if it is an older kit. Keep the old folder until you have seen your saves.
+- Your memory cards, `card1.mcd` and `card2.mcd`, are in the old kit's `saves` folder, or in `build-release/saves` if you changed settings in the setup window. After the setup of the new kit, start the game once and quit, then copy them over the new ones, in the folder where the new kit made them. Keep the old folder until you have seen your saves.
 - The HD pack: copy the old kit's `build-release/mods/texture-packs/SLES-00016` too, and the new kit corrects it in less than a minute. Without it, the pack is made again in a few minutes.
 - Save states made before 0.9.0 do not load: save on the memory card first.
 
