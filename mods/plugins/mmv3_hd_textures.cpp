@@ -54,7 +54,7 @@ Pack read_pack(const fs::path& dir) {
  * Kept for activate(), which gets no context. */
 fs::path pack_dir;
 const fs::path& set_pack_dir(const ModPrepareContext& context) {
-    return pack_dir = context.application_dir / "mods" / "texture-packs" / "SLES-00016-twinpass";
+    return pack_dir = context.application_dir / "mods" / "texture-packs" / "SLES-00016-dualpass";
 }
 
 /* 0.10.0 packs have no version line: they are made again once. */

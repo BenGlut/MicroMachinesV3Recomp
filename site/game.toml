@@ -39,7 +39,7 @@ linux = "built"
 [hd]
 method = "switch"
 switch = "HD Textures (from your disc)"
-command = "python3 tools/assets/mmv3_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-00016-twinpass"
+command = "python3 tools/assets/mmv3_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-00016-dualpass"
 ai_pass = true
 time = "about 3 minutes"
 size = "about 210 MB"

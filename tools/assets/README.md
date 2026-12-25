@@ -47,13 +47,13 @@ The easy way: turn on **HD Textures (from your disc)** in the launcher's **Mods*
 you right away; press Play when it has finished. The commands below do the same by hand.
 
 ```bash
-python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016-twinpass
-python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016-twinpass --ai
+python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016-dualpass
+python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016-dualpass --ai
 ```
 With a setup kit, first build the game with the setup program, then run this in the kit's folder (on Windows type `python` instead of `python3`):
 
 ```bash
-python3 tools/assets/mmv3_hdpack.py "path/to/Micro Machines V3.cue" --out build-release/mods/texture-packs/SLES-00016-twinpass
+python3 tools/assets/mmv3_hdpack.py "path/to/Micro Machines V3.cue" --out build-release/mods/texture-packs/SLES-00016-dualpass
 ```
 
 From source, run it in the folder of the game's executable as shown above. Then turn

@@ -189,7 +189,7 @@ Turn on **HD Textures (from your disc)** in the **Mods** page. The launcher make
 a progress bar and a Cancel button. It takes a few minutes, once. Then press **PLAY**.
 
 **How it works.** A PlayStation texture is tiny: a small letter can be six pixels wide. An AI that enlarges it directly has to
-guess, and it often breaks thin letters and wipes out faint patterns. Our method, **TwinPass HD**, does the work in two
+guess, and it often breaks thin letters and wipes out faint patterns. Our method, **DualPass HD**, does the work in two
 passes:
 
 1. **Clean up, 2 times larger.** A simple rule (Scale2x) rounds the staircase outlines. It invents nothing.

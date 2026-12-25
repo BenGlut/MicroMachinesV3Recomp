@@ -5,7 +5,7 @@
 
 The launcher runs it for you: Mods page, "HD Textures (from your disc)". This is the command line version.
 
-Every texture is made 4 times larger. The pack goes into the game's texture pack folder (mods/texture-packs/SLES-00016-twinpass).
+Every texture is made 4 times larger. The pack goes into the game's texture pack folder (mods/texture-packs/SLES-00016-dualpass).
 Keep it on your machine: it is made from the game's artwork. This tool contains no game data.
 
 Pass 1 (always): Scale2x with a colour tolerance. It rounds the outlines and only moves existing colours.
