@@ -26,7 +26,7 @@ See the README for what you need and the build tools the kit uses.
   - An optional second stage runs [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) (a separate download) on the clean result of the first one. Curves, lettering and drawings come out smoother.
   - Turn on **HD Texture Packs** in the launcher's **Mods** page. OpenGL renderer, internal resolution 4x or more.
   - Movies, including the moving portraits before a race, and flat-coloured surfaces do not change.
-- With an HD texture pack: no more thin dark line on the edge of ground tiles, no lighter squares on the ground, and the vehicles and the whole ground use the pack. These fixes are proposed to psxrecomp ([#1183](https://github.com/RetroPortingToolKit/psxrecomp/pull/1183), [#1184](https://github.com/RetroPortingToolKit/psxrecomp/pull/1184), [#1186](https://github.com/RetroPortingToolKit/psxrecomp/pull/1186), [#1187](https://github.com/RetroPortingToolKit/psxrecomp/pull/1187)).
+- With an HD texture pack: no more thin dark line on the edge of ground tiles, no lighter squares on the ground, and the vehicles, the whole ground and the water of the ponds use the pack. These fixes are proposed to psxrecomp ([#1183](https://github.com/RetroPortingToolKit/psxrecomp/pull/1183), [#1184](https://github.com/RetroPortingToolKit/psxrecomp/pull/1184), [#1186](https://github.com/RetroPortingToolKit/psxrecomp/pull/1186), [#1187](https://github.com/RetroPortingToolKit/psxrecomp/pull/1187), [#1188](https://github.com/RetroPortingToolKit/psxrecomp/pull/1188)).
 
 **Changes in 0.9.0:**
 
