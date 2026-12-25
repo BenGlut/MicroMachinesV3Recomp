@@ -68,6 +68,15 @@ jobs:
             if (@(-1073741515, -1073741511, -1073741701) -contains $p.ExitCode) { throw "$e cannot start ($($p.ExitCode))" }
           }
 
+      - name: HD texture pack tool runs (made-up texture)
+        working-directory: kit
+        run: |
+          # kits before 0.10.0 do not have it
+          if (Test-Path tools\assets\selftest_hdpack.py) {
+            python tools\assets\selftest_hdpack.py
+            if ($LASTEXITCODE -ne 0) { throw "HD texture pack tool failed ($LASTEXITCODE)" }
+          } else { "no HD texture pack tool in this kit" }
+
       - name: Overlay toolchain stages and its emitter starts (as rebuild does)
         working-directory: kit
         run: |

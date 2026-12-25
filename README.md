@@ -227,6 +227,9 @@ not tested it with this game's kits: reports are welcome.
   keep the group's difficulty). Offline only.
 - **High resolution.** Internal resolution up to 4K and beyond, with the framework's other
   display options (supersampling, anti-aliasing, texture filtering, PGXP).
+- **HD textures made from your disc.** `tools/assets/mmv3_hdpack.py` builds a pack with every texture 4 times
+  larger, on your computer, in one command; an optional AI stage smooths them further. See
+  [tools/assets](tools/assets/README.md). No picture is included or downloaded.
 - **No busy waiting.** The race engine's VSync wait loops are skipped instead of spun
   (`idle_skip_poll_sites` in `game.toml`).
 - **Saves** go to native memory cards through the bundled OpenBIOS.
@@ -294,6 +297,7 @@ upstream `master` (2026-12-23) plus these commits:
 | HD titles and HD menu backdrop | With an HD texture pack (none is included): aligned menu titles, and a map that keeps its detail behind the menus (nine commits by Gregware-p) |
 | First-run setup and background overlay compile | Needed by the release kits; upstream retired self-compile kits on 2026-12-05 |
 | Wait loops with High Frame Rate | The runtime skips idle waits again when a mod scales the CPU speed; proposed in [#1163](https://github.com/RetroPortingToolKit/psxrecomp/pull/1163) |
+| HD texture fixes | No dark line on the edge of a tile ([#1183](https://github.com/RetroPortingToolKit/psxrecomp/pull/1183)); vehicle skins ([#1184](https://github.com/RetroPortingToolKit/psxrecomp/pull/1184)), the whole ground ([#1187](https://github.com/RetroPortingToolKit/psxrecomp/pull/1187)) and the water of the ponds ([#1188](https://github.com/RetroPortingToolKit/psxrecomp/pull/1188)) are replaced too; same brightness as the original ([#1186](https://github.com/RetroPortingToolKit/psxrecomp/pull/1186)) |
 
 Save states made with an earlier framework do not load with this one. Memory card saves are not affected.
 

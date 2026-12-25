@@ -9,6 +9,7 @@ Keep everything they extract or export outside this repository: it is game data.
 | `mmv3_iso.py` | Extract the ISO9660 file system of a raw MODE2/2352 BIN (XA/STR kept as raw sectors) |
 | `mmv3_dat.py` | Info, unpack, repack and check the sector-table DAT containers |
 | `mmv3_gfx.py` | Export every texture (deduplicated PNGs + `catalog.json`), TIM and VRAM helpers |
+| `mmv3_hdpack.py` | Make an HD texture pack for the game from your own disc (4 times larger, optional AI stage) |
 | `mmv3_ramcheck.py` | Compare a RAM dump of a running race with the track DAT (layers, cells, props) |
 | `mmv3_vramcheck.py` | Compare the VRAM built from a track DAT with a captured VRAM (texture pages, CLUTs, UVs) |
 | `mmv3_model.py` | Export vehicles (8 paint skins), track props and whole track scenes (surface lattice + placed props) as textured OBJ + MTL, previews, primitive histogram |
@@ -40,6 +41,31 @@ python3 tools/assets/mmv3_gfx.py tim some.tim --out tim.png
 Every TIM of every DAT (track graphics sections, car skins, screens, FRONTEND by scan). One PNG per distinct
 (pixels, palette) pair, deduplicated by hash. `catalog.json` lists per texture the hash, size, depth, VRAM x/y,
 CLUT position and every source (file, entry, index, section), plus the count per family.
+
+## `mmv3_hdpack.py` - an HD texture pack made from your disc
+```bash
+python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016
+python3 tools/assets/mmv3_hdpack.py "Micro Machines V3.cue" --out mods/texture-packs/SLES-00016 --ai path/to/realesrgan
+```
+With a setup kit, first build the game with the setup program, then run this in the kit's folder (on Windows type `python` instead of `python3`):
+
+```bash
+python3 tools/assets/mmv3_hdpack.py "path/to/Micro Machines V3.cue" --out build-release/mods/texture-packs/SLES-00016
+```
+
+From source, run it in the folder of the game's executable as shown above. Then turn
+**HD Texture Packs** on in the launcher's **Mods** page, with the OpenGL renderer and an internal resolution of 4x or more.
+
+- Stage 1, always: every texture is enlarged 4 times with rounded outlines (Scale2x with a colour tolerance). Nothing to install.
+- Stage 2, with `--ai`: stage 1 at 2x, then the x2 `realesr-animevideov3` model of
+  [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) on that clean picture. Download
+  `realesrgan-ncnn-vulkan-20220424-<your system>.zip` there, unzip it and give its folder. It needs a GPU with Vulkan or Metal.
+  The model alone, on the raw pixels, breaks small letters and wipes out faint patterns; starting from stage 1 avoids both.
+- On an Apple M1: under a minute and 20 MB for stage 1, a few minutes and 200 MB with both stages.
+- A palette that is only made while the game runs (fades, highlights) uses the stage 1 picture.
+- Flat-coloured polygons have no texture, so a pack does not change them.
+
+The pack is made from the game's artwork: keep it on your machine and do not share it.
 
 ## `mmv3_model.py` - models
 ```bash
