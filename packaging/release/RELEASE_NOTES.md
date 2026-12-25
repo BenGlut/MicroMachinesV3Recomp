@@ -9,6 +9,7 @@ Micro Machines V3 Recompiled: a self-compile kit for Linux x64, Windows x64 and 
 - Hidden stages is in the Mods page too (off by default): three SECRET groups in the Challenge once ROCK HARD is won, with the 13 tracks the single-player Challenge never visits.
 - High Frame Rate is in the Mods page too (off by default, experimental): every race at the game's full speed of 50 steps per second, and interpolated frames in between for smoother races and menus.
 - Golden Grommet cup is in the Mods page too (off by default): every Challenge group raced as a points cup, with the standings after each race, in the original or a random track order, on the group's tracks or on any Challenge track.
+- HD textures: a tool in the kit makes an HD texture pack from your own disc (see 0.10.0 below).
 - Up to 8 players: two multitaps can be enabled in Settings → General → Input → Multitap (off by default).
 - Overlays (front end and races) are compiled in the background the first time they run, then cached: the very first menus and race of a new install may run a little slower.
 
@@ -17,7 +18,15 @@ See the README for what you need and the build tools the kit uses.
 **Updating from an older kit?**
 
 - Your memory cards (`card1.mcd`, `card2.mcd`) are in `build-release/saves`, inside the kit's folder; if that folder does not exist, look in `saves` at the top of the kit's folder. Run the setup of the new kit, quit the game, then copy the two files from the old kit into the new kit's `build-release/saves`. Keep the old folder until you have seen your saves in the new version.
-- **Save states made with an older version do not load in 0.9.0.** Save your progress on the memory card first.
+- **Save states made before 0.9.0 do not load.** Save your progress on the memory card before any update.
+
+**Changes in 0.10.0:**
+
+- **HD textures, made from your own disc.** A new tool, `tools/assets/mmv3_hdpack.py`, is included in the kits. One command reads your CUE/BIN and writes an HD texture pack with every texture 4 times larger, on your computer. Nothing is downloaded and no picture is included in the kit. [How to use it](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/tools/assets/README.md).
+  - An optional second stage runs [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) (a separate download) on the clean result of the first one. Curves, lettering and drawings come out smoother.
+  - Turn on **HD Texture Packs** in the launcher's **Mods** page. OpenGL renderer, internal resolution 4x or more.
+  - Movies, including the moving portraits before a race, and flat-coloured surfaces do not change.
+- With an HD texture pack: no more thin dark line on the edge of ground tiles, no lighter squares on the ground, and the vehicles and the whole ground use the pack. These fixes are proposed to psxrecomp ([#1183](https://github.com/RetroPortingToolKit/psxrecomp/pull/1183), [#1184](https://github.com/RetroPortingToolKit/psxrecomp/pull/1184), [#1186](https://github.com/RetroPortingToolKit/psxrecomp/pull/1186), [#1187](https://github.com/RetroPortingToolKit/psxrecomp/pull/1187)).
 
 **Changes in 0.9.0:**
 
