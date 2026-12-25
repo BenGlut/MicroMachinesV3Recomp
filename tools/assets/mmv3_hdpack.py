@@ -155,21 +155,23 @@ def keep_colour(b, stride, at, w, h, want):
                     for i in range(at + y * stride + x, at + (y + n) * stride + x, stride): m[i:i + cw] = m[i:i + cw].translate(t)
 
 DAMAGED = 55     # 8 bit levels. Good pictures stay under 42 in their worst square, noise starts at 70
-def damaged(b, W, src):
+def damaged(b, W, src, pad=2 * PAD, see=None):
     """true when the model's picture does not look like the picture it was given. Some graphics cards return noise or stripes for a part
-    of a picture and report no error. Every pixel is compared with the one it was made from, by squares of 8 x 8 source pixels."""
+    of a picture and report no error. Every pixel is compared with the one it was made from, by squares of 8 x 8 source pixels.
+    see: the source pixels that count (the others are transparent)"""
     sw, sh, sc, sb = src
-    for y0 in range(2 * PAD, sh - 2 * PAD, 8):
-        for x0 in range(2 * PAD, sw - 2 * PAD, 8):
-            err = n = 0; xs = range(x0, min(x0 + 8, sw - 2 * PAD))
-            for y in range(y0, min(y0 + 8, sh - 2 * PAD)):
+    for y0 in range(pad, sh - pad, 8):
+        for x0 in range(pad, sw - pad, 8):
+            err = n = 0; full = xs = range(x0, min(x0 + 8, sw - pad))
+            for y in range(y0, min(y0 + 8, sh - pad)):
                 q = y * sw * sc; r = y * 2 * W
+                if see: xs = [x for x in full if see[y * sw + x]]
                 for k in range(3):
                     p = b[k]
                     for x in xs:
                         i = r + x * 2; v = sb[q + x * sc + k]; err += abs(p[i] - v) + abs(p[i + 1] - v) + abs(p[i + W] - v) + abs(p[i + W + 1] - v)
                 n += len(xs)
-            if err > DAMAGED * 12 * n: return True
+            if n >= 16 and err > DAMAGED * 12 * n: return True
     return False
 
 def ai_after(a):
@@ -304,6 +306,61 @@ def is_ours(out):
         with open(os.path.join(out, 'Hashes.ini'), encoding='utf-8', errors='replace') as f: return 'made by mmv3_hdpack.py' in f.read(400)
     except OSError: return False
 
+def info(out):
+    """(version, passes) of a pack that this tool made, else (0, 0)"""
+    try:
+        with open(os.path.join(out, 'Hashes.ini'), encoding='utf-8', errors='replace') as f: t = f.read(400)
+    except OSError: return 0, 0
+    m = re.search(r'version=(\d+) passes=(\d)', t); return (int(m[1]), int(m[2])) if m and 'made by mmv3_hdpack.py' in t else (0, 0)
+
+def untouched(folder):
+    """true when the pack is as this tool left it: no other file and no picture newer than Hashes.ini, which is written last"""
+    try:
+        t = os.stat(os.path.join(folder, 'Hashes.ini')).st_mtime + 2
+        return all(re.fullmatch(r'[0-9a-f]{8}-([0-9a-f]{8}|index)\.png', e.name) and e.stat().st_mtime <= t for e in os.scandir(os.path.join(folder, IMAGES)))
+    except OSError: return False
+
+def write_ini(folder, passes, failed=False):
+    with open(os.path.join(folder, 'Hashes.ini'), 'w') as f:
+        f.write('; Micro Machines V3 HD textures, made by mmv3_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if failed else ''))
+
+def check_old(a):
+    """a finished pass 2 picture of version 3 -> (its name, 1 good, 0 rightly absent, -1 damaged, -2 not as expected)"""
+    job, pal, folder = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(folder, name)
+    w, h, px = unpack(job); col = px if pal is None else [pal[v] for v in px]
+    if len(set(col)) < 2: return name, 0
+    try: W, H, c, b = read_png(p)
+    except (OSError, ValueError, zlib.error, struct.error): return name, -2
+    if (W, H) != (w * 4, h * 4): return name, -2
+    big = scale2x(col, w, h, nearness(lambda v: v)); tab = {v: g.c16(v)[:3] for v in set(big)}
+    return name, -1 if damaged([b[k::c] for k in range(3)], W, (w * 2, h * 2, 3, b''.join([tab[v] for v in big])), 0, big) else 1
+
+def upgrade(a, say, tmp, pool):
+    """version 4 makes the same pictures as version 3 and refuses damaged ones: keep the pack that is there, check it, and move it to
+    its new folder. Returns (passes, note, False), or None when the pack must be made again."""
+    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] == 3 and untouched(f)), None)
+    if not old or (old != a.out and os.path.exists(os.path.join(a.out, IMAGES))): return None
+    passes = info(old)[1]
+    with open(os.path.join(old, 'Hashes.ini')) as f: failed = 'ai=failed' in f.read()
+    if a.ai and passes < 2 and not failed: return None
+    say(.05, 'Reading the disc', True); images = os.path.join(old, IMAGES)
+    jobs = collect(a.source if os.path.isdir(a.source) else read_disc(a.source, os.path.join(tmp, 'check')))
+    want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}; bad = []; n = 0
+    if passes == 2:
+        pairs = [(j, q, images) for j in jobs for q in (j['pals'] or [None])]
+        for name, ok in say.pool(pool.imap_unordered(check_old, pairs), len(pairs), .1, .95, 'Checking the pack'):
+            if ok == -2: return None
+            if ok: want.add(name); n += 1
+            if ok < 0: bad.append(name)
+    if want != set(os.listdir(images)) or bad and len(bad) * 20 > n: return None
+    say(.97, 'Installing the pack', True); plain = {'%08x-00000000.png' % j['crc']: j for j in jobs if not j['pals']}
+    if old != a.out: os.rename(images, os.path.join(a.out, IMAGES)); images = os.path.join(a.out, IMAGES)
+    for name in bad:
+        os.remove(os.path.join(images, name))
+        if name in plain: make_plain((plain[name], images))
+    write_ini(a.out, passes, failed)
+    return passes, '%d of %d pictures were damaged by the graphics card and now use pass 1' % (len(bad), n) if bad else None, False
+
 def build(a, say, tmp, pool):
     """make the pictures in tmp/new; returns (number of passes, why pass 2 is missing or not complete, or None, worth another try)"""
     new = os.path.join(tmp, 'new'); os.makedirs(new); exe = why = None; again = False
@@ -344,20 +401,21 @@ def main():
     for d in os.listdir(a.out):                       # left by a run that was cut short
         if d.startswith('mmv3-hd-'): shutil.rmtree(os.path.join(a.out, d), ignore_errors=True)
     with tempfile.TemporaryDirectory(prefix='mmv3-hd-', dir=a.out) as tmp, multiprocessing.Pool(a.jobs) as pool:
-        passes, why, again = build(a, say, tmp, pool)
+        kept = upgrade(a, say, tmp, pool); passes, why, again = kept or build(a, say, tmp, pool)
         if why: why = ('Pass 2 left out: ' if passes < 2 else '') + ' '.join(why.split())
         if why and not a.launcher: print(why, file=sys.stderr)
-        if passes:
+        if passes and not kept:
             say(.99, 'Installing the pack', True); new = os.path.join(tmp, 'new')
-            if os.path.isdir(out): os.rename(out, os.path.join(tmp, 'old'))
-            os.rename(new, out)
-            with open(os.path.join(a.out, 'Hashes.ini'), 'w') as f:
-                f.write('; Micro Machines V3 HD textures, made by mmv3_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if why and passes < 2 and not again else ''))
-    if a.moved_from and passes and is_ours(a.moved_from) and os.path.realpath(a.moved_from) != os.path.realpath(a.out):    # the pack of 0.11.1 or older
-        shutil.rmtree(os.path.join(a.moved_from, IMAGES), ignore_errors=True)
-        for f in ('Hashes.ini', 'status.txt'):
-            try: os.remove(os.path.join(a.moved_from, f))
-            except OSError: pass
+            if os.path.isdir(out):                    # pictures that the player changed are kept aside
+                os.rename(out, os.path.join(tmp, 'old') if untouched(a.out) else os.path.join(a.out, 'your-pictures-%d' % time.time()))
+            os.rename(new, out); write_ini(a.out, passes, why and passes < 2 and not again)
+    if a.moved_from and passes and os.path.realpath(a.moved_from) != os.path.realpath(a.out):    # up to 0.11.1 the pack was in the player's folder
+        old = os.path.join(a.moved_from, IMAGES)      # removed only when it holds nothing that the new pack does not have
+        if untouched(a.moved_from) and is_ours(a.moved_from) and set(os.listdir(old)) <= set(os.listdir(out)): shutil.rmtree(old, ignore_errors=True)
+        if is_ours(a.moved_from) and not os.path.exists(old):
+            for f in ('Hashes.ini', 'status.txt'):
+                try: os.remove(os.path.join(a.moved_from, f))
+                except OSError: pass
     n = len(os.listdir(out)); text = '%d HD pictures, %s' % (n, 'pass 1 and pass 2 (AI)' if passes == 2 else 'pass 1 only')
     if why: text += '. ' + why[:140]
     with open(os.path.join(a.out, 'status.txt'), 'w') as f: f.write(text + '\n')

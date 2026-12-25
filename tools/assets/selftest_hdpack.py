@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest_hdpack.py: run mmv3_hdpack.py on a made-up texture (no game data) and check the pack it writes. Used by the kit tests.
 With --ai it also downloads Real-ESRGAN and runs pass 2; a computer without a usable graphics card must fall back to pass 1."""
-import os, random, re, struct, subprocess, sys, tempfile, zlib
+import os, random, re, shutil, struct, subprocess, sys, tempfile, time, zlib
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.dont_write_bytecode = True
 import mmv3_hdpack as tool
 cpp = os.path.join(here, '..', '..', 'mods', 'plugins', 'mmv3_hd_textures.cpp')                      # the launcher's copy of the version
@@ -67,12 +67,27 @@ with tempfile.TemporaryDirectory() as t:
     status = open(os.path.join(out, 'status.txt')).read().strip(); print(status)
     if '--ai' in sys.argv: assert 'pass 2 (AI)' in status or 'Real-ESRGAN failed' in status, 'Real-ESRGAN was not downloaded'
     else: test_launcher(os.path.join(t, 'MMV3'), os.path.join(t, 'launcher-pack'), p)
-    # The launcher's pack used to be in the player's own folder: it leaves it, and a pack this tool did not make stays there.
-    theirs = os.path.join(t, 'theirs'); os.makedirs(os.path.join(theirs, 'mmv3-texture-replacements')); open(os.path.join(theirs, 'Hashes.ini'), 'w').close()
-    os.makedirs(os.path.join(out, 'replacements'))
-    for old, new in ((out, 'moved-1'), (theirs, 'moved-2')):
+    # Up to 0.11.1 the launcher's pack was in the player's own folder. An unchanged one moves; one with an added or changed picture, or
+    # that this tool did not make, stays as it is and a new pack is made.
+    def old_pack(name, version=3):
+        d = os.path.join(t, name); shutil.copytree(out, d); os.makedirs(os.path.join(d, 'replacements')); ini = os.path.join(d, 'Hashes.ini')
+        text = open(ini).read(); open(ini, 'w').write(text.replace('version=%d' % tool.VERSION, 'version=%d' % version)); return d
+    def move(old, new):
         subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', os.path.join(t, new), '--jobs', '2', '--moved-from', old], check=True, stdout=subprocess.DEVNULL)
-        assert os.listdir(os.path.join(t, new, 'mmv3-texture-replacements')), 'the moved pack is empty'
-    assert os.listdir(out) == ['replacements'], 'the old pack is still there: %r' % os.listdir(out)
-    assert len(os.listdir(theirs)) == 2, "the player's own pack was touched"
+        made = os.path.join(t, new, 'mmv3-texture-replacements'); assert os.listdir(made) == [os.path.basename(p)], 'the moved pack is not complete'
+        assert tool.info(os.path.join(t, new))[0] == tool.VERSION; return os.stat(os.path.join(made, os.path.basename(p))).st_ino
+    name = os.path.basename(p); pic = lambda d, n=name: os.path.join(d, 'mmv3-texture-replacements', n)
+    same = old_pack('same'); inode = os.stat(pic(same)).st_ino
+    assert move(same, 'new-1') == inode, 'the pack was made again instead of moved'
+    assert os.listdir(same) == ['replacements'], 'the old pack is still there: %r' % os.listdir(same)
+    older = old_pack('older', 2); assert move(older, 'new-2') and os.listdir(older) == ['replacements'], 'an older pack of this tool stays behind'
+    changed = old_pack('changed'); open(pic(changed), 'ab').write(b'mine'); os.utime(pic(changed), (time.time() + 60,) * 2)
+    added = old_pack('added'); open(pic(added, '12345678-index.png'), 'w').close()
+    other = old_pack('other'); open(pic(other, 'mine.png'), 'w').close()
+    theirs = old_pack('theirs'); open(os.path.join(theirs, 'Hashes.ini'), 'w').close()
+    for k, d in enumerate((changed, added, other, theirs)):
+        before = {f: open(pic(d, f), 'rb').read() for f in os.listdir(pic(d, ''))}; move(d, 'stay-%d' % k)
+        assert before == {f: open(pic(d, f), 'rb').read() for f in os.listdir(pic(d, ''))} and os.path.isfile(os.path.join(d, 'Hashes.ini')), 'the pack of the player was touched: ' + d
+    move(changed, 'changed'); kept = [f for f in os.listdir(changed) if f.startswith('your-pictures-')]                                  # made again in the same folder
+    assert len(kept) == 1 and open(os.path.join(changed, kept[0], name), 'rb').read().endswith(b'mine'), "the player's pictures were not kept aside"
 print('mmv3_hdpack self test: OK')
