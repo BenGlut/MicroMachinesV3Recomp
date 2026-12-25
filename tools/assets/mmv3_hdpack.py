@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmv3_gfx as g, mmv3_iso as iso
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 5      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'mmv3-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -91,11 +91,26 @@ def read_png(path):
 
 def unpack(job): return g.pixels(dict(mode=job['mode'], clut=None, img=job['img']))
 
+def outline(col, w, h):
+    """one byte for each pixel at x4: 1 where the picture is drawn. The rounded outline may grow over an empty texel, but not beside a
+    see-through colour (bit 15): the game reads that bit from the original texel, and an empty one would give a solid dark dot."""
+    eq = lambda m, n: m == n; solid = [c != 0 for c in col]
+    if all(solid): return None
+    big = bytearray(scale2x(scale2x(solid, w, h, eq), w * 2, h * 2, eq))
+    if any(c & 0x8000 for c in col):
+        for i, c in enumerate(col):
+            x, y = i % w, i // w
+            if c or not any(col[r * w + q] & 0x8000 for r in range(max(y - 1, 0), min(y + 2, h)) for q in range(max(x - 1, 0), min(x + 2, w))): continue
+            for r in range(y * 4, y * 4 + 4): big[r * w * 4 + x * 4:r * w * 4 + x * 4 + 4] = b'\0\0\0\0'
+    return big
+
 def make_plain(a):
     """stage 1 alone, x4: palette indices, or colours for a 16 bit picture"""
     job, out = a; w, h, px = unpack(job); pal = job['pals'][0] if job['pals'] else None
     near = nearness((lambda v: v) if pal is None else (lambda v: pal[v]))
+    draw = outline(px, w, h) if pal is None else None        # with a palette the game reads bit 15 from the enlarged picture
     px = scale2x(scale2x(px, w, h, near), w * 2, h * 2, near)
+    if draw: px = [v if d else 0 for v, d in zip(px, draw)]
     # opaque index pixels everywhere: the live palette decides what is transparent (colour 0x0000)
     tab = {v: (g.c16(v) if pal is None else bytes((v, 0, 0, 255))) for v in set(px)}
     g.png(os.path.join(out, '%08x-%s.png' % (job['crc'], '00000000' if pal is None else 'index')), w * 4, h * 4, b''.join([tab[v] for v in px]))
@@ -190,11 +205,8 @@ def ai_after(a):
     for y in range(h * 4):
         s = (y + o) * W + o; q = y * w * 16
         for k in range(3): rgba[q + k:q + w * 16:4] = b[k][s:s + w * 4]
-    solid = [(v if pal is None else pal[v]) != 0 for v in px]
-    if not all(solid):
-        eq = lambda m, n: m == n
-        for i, v in enumerate(scale2x(scale2x(solid, w, h, eq), w * 2, h * 2, eq)):
-            if not v: rgba[i * 4:i * 4 + 4] = b'\0\0\0\0'
+    for i, v in enumerate(outline([v if pal is None else pal[v] for v in px], w, h) or b''):
+        if not v: rgba[i * 4:i * 4 + 4] = b'\0\0\0\0'
     g.png(os.path.join(out, name), w * 4, h * 4, bytes(rgba)); return 1
 
 def read_disc(path, tmp):
@@ -328,29 +340,37 @@ def write_ini(folder, passes, failed=False):
         f.write('; Micro Machines V3 HD textures, made by mmv3_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if failed else ''))
 
 def check_old(a):
-    """a finished pass 2 picture of version 3 -> (its name, 1 good, 0 rightly absent, -1 damaged, -2 not as expected)"""
-    job, pal, folder = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(folder, name)
+    """a finished pass 2 picture of version 3 or 4 -> (its name, 1 good, 2 good and its new outline is in fixed, 0 rightly absent, -1 damaged,
+    -2 not as expected)"""
+    job, pal, folder, fixed = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(folder, name)
     w, h, px = unpack(job); col = px if pal is None else [pal[v] for v in px]
     if len(set(col)) < 2: return name, 0
     try: W, H, c, b = read_png(p)
     except (OSError, ValueError, zlib.error, struct.error): return name, -2
     if (W, H) != (w * 4, h * 4): return name, -2
     big = scale2x(col, w, h, nearness(lambda v: v)); tab = {v: g.c16(v)[:3] for v in set(big)}
-    return name, -1 if damaged([b[k::c] for k in range(3)], W, (w * 2, h * 2, 3, b''.join([tab[v] for v in big])), 0, big) else 1
+    if damaged([b[k::c] for k in range(3)], W, (w * 2, h * 2, 3, b''.join([tab[v] for v in big])), 0, big): return name, -1
+    if c != 4: return name, 1
+    rgba = bytearray(b)
+    for i, v in enumerate(outline(col, w, h) or b''):
+        if not v: rgba[i * 4:i * 4 + 4] = b'\0\0\0\0'
+    if rgba == b: return name, 1
+    g.png(os.path.join(fixed, name), W, H, bytes(rgba)); return name, 2
 
 def upgrade(a, say, tmp, pool):
-    """version 4 makes the same pictures as version 3 and refuses damaged ones: keep the pack that is there, check it, and move it to
-    its new folder. Returns (passes, note, False), or None when the pack must be made again."""
-    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] == 3 and untouched(f)), None)
+    """version 5 makes the pictures of versions 3 and 4 with another outline round see-through colours, and refuses damaged ones: keep the
+    pack that is there, check it, change those outlines, and move it to its new folder. Returns (passes, note, False), or None when the
+    pack must be made again."""
+    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (3, 4) and untouched(f)), None)
     if not old or (old != a.out and os.path.exists(os.path.join(a.out, IMAGES))): return None
     passes = info(old)[1]
     with open(os.path.join(old, 'Hashes.ini')) as f: failed = 'ai=failed' in f.read()
     if a.ai and passes < 2 and not failed: return None
     say(.05, 'Reading the disc', True); images = os.path.join(old, IMAGES)
     jobs = collect(a.source if os.path.isdir(a.source) else read_disc(a.source, os.path.join(tmp, 'check')))
-    want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}; bad = []; n = 0
+    want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}; bad = []; n = 0; fixed = os.path.join(tmp, 'fixed'); os.makedirs(fixed)
     if passes == 2:
-        pairs = [(j, q, images) for j in jobs for q in (j['pals'] or [None])]
+        pairs = [(j, q, images, fixed) for j in jobs for q in (j['pals'] or [None])]
         for name, ok in say.pool(pool.imap_unordered(check_old, pairs), len(pairs), .1, .95, 'Checking the pack'):
             if ok == -2: return None
             if ok: want.add(name); n += 1
@@ -361,6 +381,9 @@ def upgrade(a, say, tmp, pool):
     for name in bad:
         os.remove(os.path.join(images, name))
         if name in plain: make_plain((plain[name], images))
+    for name in os.listdir(fixed): os.replace(os.path.join(fixed, name), os.path.join(images, name))
+    if passes < 2:
+        for j in plain.values(): make_plain((j, images))
     write_ini(a.out, passes, failed)
     return passes, '%d of %d pictures were damaged by the graphics card and now use pass 1' % (len(bad), n) if bad else None, False
 

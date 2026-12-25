@@ -4,10 +4,11 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## Unreleased
 
-The first two were reported by Gregware-p, who tested the HD textures on Windows.
+The first two points were reported by Gregware-p, who tested the HD textures on Windows.
 
 - **The two HD switches are now independent.** *HD Textures (from your disc)* alone always shows the pack made from your disc: before, it showed the folder last chosen in *HD Texture Packs*. With both on, your own pack comes first and the automatic pack fills in the textures it does not have. The automatic pack moves to its own folder, `mods/texture-packs/SLES-00016-dualpass`: two packs in one folder stopped each other from loading.
-- **Damaged pictures are refused.** On some graphics cards the AI of pass 2 returns noise or coloured stripes without any error. The tool now compares every picture with the one it was made from; a damaged one keeps pass 1. If more than 5 % come back damaged, the whole pack stays with pass 1. A pack made by 0.11.0 or 0.11.1 is not made again: it is moved to its new folder and checked, in less than a minute. A pack in which you added or changed a picture is left alone.
+- **Damaged pictures are refused.** On some graphics cards the AI of pass 2 returns noise or coloured stripes without any error. The tool now compares every picture with the one it was made from; a damaged one keeps pass 1. If more than 5 % come back damaged, the whole pack stays with pass 1. A pack made by 0.11.0 or 0.11.1 is not made again: it is moved to its new folder, checked and corrected, in less than a minute. A pack in which you added or changed a picture is left alone.
+- **No more black dots round smoke and shadows.** The rounded outline of a see-through drawing went slightly over its edge, where the game drew solid dark dots. The outline of these drawings now stays inside the original one. Found in Micro Maniacs, which uses the same method.
 - **New name: DualPass HD**, for the method that makes the pack in two passes. It was TwinPass HD up to 0.11.1. Nothing changes for you.
 
 ## 0.11.1 (2026-12-25)

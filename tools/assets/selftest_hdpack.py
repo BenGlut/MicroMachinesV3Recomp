@@ -32,6 +32,14 @@ for y in range(2 * pad, 2 * pad + 16):
         for k in range(3): lines[k][y * sw * 2 + x] = min(255, good[k][y * sw * 2 + x] + 64)
 assert not look(lines), 'a good picture with thin lines is refused'
 
+# The rounded outline may grow over an empty texel, but not beside a see-through colour (bit 15), where the game would draw a solid dark dot.
+def grown(colour, n=12):
+    col = [colour if (x - 5.5) ** 2 + (y - 5.5) ** 2 < 20 else 0 for y in range(n) for x in range(n)]; big = tool.outline(col, n, n)
+    return sum(v and not col[i // (n * 4) // 4 * n + i % (n * 4) // 4] for i, v in enumerate(big)), sum(big)
+assert grown(0x1234)[0], 'the outline of a solid drawing is not rounded'
+assert grown(0x9234)[0] == 0 and grown(0x9234)[1], 'the outline of a see-through drawing grows'
+assert tool.outline([0x9234] * 16, 4, 4) is None, 'a full picture needs no outline'
+
 def test_launcher(source, out, expected):
     # The launcher keeps stdin open until the user cancels. communicate() would
     # close it immediately, hiding a Windows hang when the pool starts.
