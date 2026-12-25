@@ -16,7 +16,12 @@
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/micro-machines-v3/">Français</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/de/games/micro-machines-v3/">Deutsch</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/es/games/micro-machines-v3/">Español</a> ·
-  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/micro-machines-v3/">Italiano</a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/micro-machines-v3/">Italiano</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pt/games/micro-machines-v3/">Português</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pl/games/micro-machines-v3/">Polski</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ru/games/micro-machines-v3/">Русский</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/zh/games/micro-machines-v3/">中文</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ja/games/micro-machines-v3/">日本語</a>
 </p>
 
 <p align="center">
