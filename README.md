@@ -377,10 +377,10 @@ upstream `master` (2026-12-23) plus these commits:
 |---|---|
 | Portable toolchain fallback | Linux/macOS: uses the portable toolchain when native build tools are missing (by Taktloss; not yet proposed upstream) |
 | Previous `recomp-image-core` | The newest one does not compile on macOS; fix proposed in [recomp-image-core#12](https://github.com/RetroPortingToolKit/recomp-image-core/pull/12) |
-| HD textures compressed in memory | The whole pack is loaded when the game starts, in less memory (three commits by Gregware-p, proposed as [#1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180)) |
+| HD textures compressed in memory | The whole pack is loaded when the game starts, in less memory (three commits by Gregware-p, merged upstream on 2026-12-25 as [#1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180)) |
 | HD titles and HD menu backdrop | With an HD texture pack (none is included): aligned menu titles, and a map that keeps its detail behind the menus (nine commits by Gregware-p) |
 | First-run setup and background overlay compile | Needed by the release kits; upstream retired self-compile kits on 2026-12-05 |
-| Wait loops with High Frame Rate | The runtime skips idle waits again when a mod scales the CPU speed; proposed in [#1163](https://github.com/RetroPortingToolKit/psxrecomp/pull/1163) |
+| Wait loops with High Frame Rate | The runtime skips idle waits again when a mod scales the CPU speed; merged upstream on 2026-12-25 as [#1163](https://github.com/RetroPortingToolKit/psxrecomp/pull/1163) |
 | HD texture fixes | No dark line on the edge of a tile ([#1183](https://github.com/RetroPortingToolKit/psxrecomp/pull/1183)); vehicle skins ([#1184](https://github.com/RetroPortingToolKit/psxrecomp/pull/1184)), the whole ground ([#1187](https://github.com/RetroPortingToolKit/psxrecomp/pull/1187)) and the water of the ponds ([#1188](https://github.com/RetroPortingToolKit/psxrecomp/pull/1188)) are replaced too; same brightness as the original ([#1186](https://github.com/RetroPortingToolKit/psxrecomp/pull/1186)) |
 
 Save states made with an earlier framework do not load with this one. Memory card saves are not affected.
