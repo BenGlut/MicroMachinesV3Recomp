@@ -399,7 +399,7 @@ def check_old(a):
 LOST = b'failed -4'          # what Real-ESRGAN prints when the graphics card stopped (VK_ERROR_DEVICE_LOST); it then returns noise and still ends with 0
 SECOND = re.compile(r'Intel(?!.* Arc\(TM\) [AB]\d)|Radeon(\(TM\))?( Vega \d+| \d+M)? Graphics|llvmpipe|SwiftShader|Microsoft', re.I)     # chips that help a real card
 
-def last(text): return next((v.strip()[-200:] for v in reversed(text.split('\n')) if v.strip()), 'no message')
+def last(code, text): return next((v.strip()[-200:] for v in reversed(text.split('\n')) if v.strip()), 'it stopped with code %d and no message' % code)
 
 def ask_ai(exe, card, src, dst, say, state):
     return say.run([exe, '-i', os.path.abspath(src), '-o', os.path.abspath(dst), '-n', MODEL, '-s', '2', '-f', 'png'] + (['-g', str(card)] if card is not None else []),
@@ -424,7 +424,7 @@ def try_card(exe, card, say, tmp):
     g.png(os.path.join(src, 'test.png'), n, n, bytes(b)); out = os.path.join(dst, 'test.png')
     code, err = ask_ai(exe, card, src, dst, say, lambda: say.check())
     if LOST.decode() in err: return 'the graphics card stopped (Vulkan error -4)'
-    if code or not os.path.exists(out): return 'Real-ESRGAN failed: ' + last(err)
+    if code or not os.path.exists(out): return 'Real-ESRGAN failed: ' + last(code, err)
     try: W, H, c, p = read_png(out)
     except (OSError, ValueError, zlib.error, struct.error): return 'the test picture cannot be read'
     return 'the test picture came back damaged' if (W, H) != (n * 2, n * 2) or damaged([p[k::c] for k in range(3)], W, (n, n, 4, bytes(b))) else None
@@ -444,7 +444,7 @@ def pass_2(exe, pairs, say, tmp, pool, p0, p1, p2, gpu=None):
             done = lambda: len(os.listdir(dst)); say(p1, 'Pass 2: AI', True)
             code, err = ask_ai(exe, card, src, dst, say, lambda: say(p1 + (p2 - p1) * done() / max(n, 1), 'Pass 2: AI: %d of %d' % (done(), n)))
             if LOST.decode() in err: why = 'the graphics card stopped (Vulkan error -4) after %d of %d pictures' % (done(), n)
-            elif code or done() != n: why = 'Real-ESRGAN failed (%d of %d pictures): %s' % (done(), n, last(err))
+            elif code or done() != n: why = 'Real-ESRGAN failed (%d of %d pictures): %s' % (done(), n, last(code, err))
             else:
                 bad = say.pool(pool.imap_unordered(ai_after, [(j, q, src, dst, hd) for j, q in pairs]), len(pairs), p2, .99, 'Finishing').count(-1)
                 if bad * 20 > max(n, 20): why = 'the graphics card returned damaged pictures (%d of %d)' % (bad, n)

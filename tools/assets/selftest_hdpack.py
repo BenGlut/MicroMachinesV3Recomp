@@ -128,6 +128,13 @@ with tempfile.TemporaryDirectory() as t:
     status = open(os.path.join(out, 'status.txt')).read().strip(); print(status)
     if '--ai' in sys.argv: assert 'pass 2 (AI)' in status or 'Real-ESRGAN failed' in status, 'Real-ESRGAN was not downloaded'
     else: test_launcher(os.path.join(t, 'MMV3'), os.path.join(t, 'launcher-pack'), p)
+    if tool.info(out)[1] < 2:                          # no usable card here: with the AI on, such a pack is made again, because another card may do it
+        if ai:
+            again = os.path.join(t, 'again'); shutil.copytree(out, again); ini = os.path.join(again, 'Hashes.ini'); text = open(ini).read()
+            open(ini, 'w').write(text.replace('version=%d' % tool.VERSION, 'version=6').replace(' gpu=auto', '')); before = os.stat(os.path.join(again, 'mmv3-texture-replacements', os.path.basename(p))).st_ino
+            subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', again, '--jobs', '2'] + ai, check=True, stdout=subprocess.DEVNULL)
+            assert tool.info(again)[0] == tool.VERSION and os.stat(os.path.join(again, 'mmv3-texture-replacements', os.path.basename(p))).st_ino != before, 'a pack left at pass 1 by a failed card was not tried again'
+        ai = []
     # Up to 0.11.1 the launcher's pack was in the player's own folder. An unchanged one moves; one with an added or changed picture, or
     # that this tool did not make, stays as it is and a new pack is made.
     def old_pack(name, version=3):
