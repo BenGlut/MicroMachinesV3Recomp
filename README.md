@@ -223,7 +223,8 @@ card with Vulkan or Metal. Without it, pass 1 is used alone.
 **For the best picture**, choose an internal resolution of 4x or more. HD textures need the OpenGL renderer.
 
 The tool checks every picture that comes back from the graphics card. If one comes back damaged, with noise or stripes, the
-picture of pass 1 is used instead.
+picture of pass 1 is used instead. If the card fails, the tool tries another one, for example the graphics chip of the
+processor. To choose the card yourself, use *Graphics card for pass 2* in the **Mods** page.
 
 **Two kinds of pack**, each with its own switch:
 

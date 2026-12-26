@@ -2,6 +2,13 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.11.4 (unreleased)
+
+Thanks to Gregware-p, who tests the HD textures on Windows, reported the second point and sent the test that shows it.
+
+- **331 more HD pictures.** The game keeps some pictures inside its programs instead of its data files: the language screen, the intro and most of the menus, once for each of the five languages. The tool now reads them too. A pack made by an earlier version is completed, not made again.
+- **When the graphics card fails during pass 2, another one is tried.** On a GeForce RTX 5090 the AI program lost the card, returned noise and still reported success. The tool now gives each card one small made-up picture first, stops the program at the first such error, and tries one other card, for example the graphics chip of the processor. The Mods page has a new choice, *Graphics card for pass 2*, and `status.txt` names the card that was used. A pack that stayed with pass 1 for this reason is made again once. Tested with a program that imitates the failure, not on a real RTX 5090.
+
 ## 0.11.3 (2026-12-26)
 
 - **Cleaner edges in the HD textures.** Some drawings were smoothed on a plain background before that background was cut out, and the AI of pass 2 turned those edges into steps and dashes: the big character names in the menus, the letters of the menu texts, the "Prize Car" sign. The tool now finds that background and gives it to the AI, so these edges come out smooth: 228 of 6010 pictures change. A pack made by an earlier version is not made again: only these pictures are, in less than a minute. The idea comes from Micro Maniacs, which uses the same method.
