@@ -7,11 +7,12 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 - **The setup now compiles the races**, in all five languages. Before, the game did it while you played, and the first race could slow down with gaps in the sound.
 - **The setup is longer for it**: about 5 and a half minutes instead of 2 on our Mac with an M1 chip. The finished folder takes 1.7 GB instead of 1 GB.
 - The first menus of a new install can still be slower: the game compiles them in the background and keeps the finished parts for the next start.
+- **Not HD yet**: the shadows of objects on the tables, and about 70 small animation pictures of the menus, such as the walking figures, the dog, the kite and the shining cup. We found them after 0.11.4, whose notes only named the films.
 
 **New in 0.11.4**: HD menus, and help for graphics cards that fail
 
 - **The menus are now HD**: 331 more pictures, for the language screen and the menus of the five languages. If you already have an HD pack, keep it (see *Updating*): the new kit completes it in about a minute.
-- The moving portraits of the characters keep the original picture: they are a film, not textures.
+- The moving portraits of the characters keep the original picture: they are a film, not textures. So do about 70 small animation pictures of the menus.
 - **If your graphics card fails while the HD pack is made, another one is tried**, for example the graphics chip of the processor. You can also choose the card yourself: **Mods** page, *Graphics card for pass 2*. A pack that stayed with the first pass is made again once. We could only test this with a program that imitates the failure, not on a real RTX 5090: please tell us what you see.
 
 Thanks to Gregware-p, who tests the HD textures on Windows, reported the menu pictures that were missing and the failing card, and sent the test that shows it.

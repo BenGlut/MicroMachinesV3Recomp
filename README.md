@@ -62,7 +62,7 @@ launcher's **Mods** and **Settings** pages.
 |---|---|---|
 | <img src="docs/readme/i-widescreen.svg" width="24" height="24" alt=""> | **Widescreen 16:9** | See more of the table at the sides, with no stretching |
 | <img src="docs/readme/i-resolution.svg" width="24" height="24" alt=""> | **High resolution** | Up to 4K and beyond, with anti-aliasing and texture filtering |
-| <img src="docs/readme/i-hd.svg" width="24" height="24" alt=""> | **[HD textures](#hd-textures)** | Every texture 4 times larger, made on your computer from your own disc |
+| <img src="docs/readme/i-hd.svg" width="24" height="24" alt=""> | **[HD textures](#hd-textures)** | Textures 4 times larger, made on your computer from your own disc |
 | <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **High Frame Rate** | Every race at full speed, with extra frames in between for smoother motion |
 | <img src="docs/readme/i-players.svg" width="24" height="24" alt=""> | **Up to 8 players** | Eight controllers on one computer |
 | <img src="docs/readme/i-mods.svg" width="24" height="24" alt=""> | **More cars** | Challenge races with up to 8 cars instead of 5 |
@@ -239,6 +239,9 @@ passes:
 
 The result is 4 times larger in each direction. Pass 2 downloads Real-ESRGAN once (about 50 MB) and needs a graphics
 card with Vulkan or Metal. Without it, pass 1 is used alone.
+
+**What stays original for now**: the films (intro and moving portraits), the shadows of objects on the tables, and about
+70 small animation pictures of the menus, such as the walking figures, the dog, the kite and the shining cup. What was counted is in [`docs/hd-coverage.json`](docs/hd-coverage.json).
 
 **For the best picture**, choose an internal resolution of 4x or more. HD textures need the OpenGL renderer.
 
