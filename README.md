@@ -77,6 +77,7 @@ original 50 Hz. The framework that does this is [psxrecomp](https://github.com/R
 
 - [What it adds](#what-it-adds)
 - [Play in four steps](#play-in-four-steps)
+- [Controls](#controls)
 - [Once it is installed](#once-it-is-installed)
 - [The mods](#the-mods)
 - [HD textures](#hd-textures)
@@ -153,6 +154,21 @@ brew install cmake ninja
 > ```bash
 > xattr -dr com.apple.quarantine ~/Documents/"Micro Machines V3"
 > ```
+
+## Controls
+
+A controller works as the original pad. On the keyboard:
+
+| Pad | Key | In the game |
+|:---:|:---:|---|
+| D-pad | Arrow keys | Steer |
+| Cross | `X` | Accelerate; choose in the menus |
+| Start | `Enter` | Skip the opening film |
+| Select | Right `Shift` | With the mods *Race zoom* and *Hidden stages*: change the distance, or the page |
+| Square, Circle, Triangle | `Z`, `S`, `A` | |
+| L1, R1, L2, R2 | `Q`, `W`, `E`, `R` | |
+
+Every key can be changed in the launcher's **Controls** page.
 
 ## Once it is installed
 
