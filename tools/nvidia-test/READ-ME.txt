@@ -9,7 +9,8 @@ Which version of the Real-ESRGAN program works on your NVIDIA card? This test gi
 
 What it does
 - It downloads both programs from their own pages on GitHub (45 MB and 2 MB) and checks that they are the expected files.
-- It gives them one picture at a time, small ones first. A program that loses the card twice is stopped.
+- It gives them one picture at a time, small ones first, then 200 in a row if all ten are good.
+  A program that loses the card twice is stopped.
 - SEND-THIS.zip holds the pictures and report.txt: card, driver and Windows version, times, results. No user name and no folder. You can read it first.
 - Nothing is installed. Delete the folder when you are done.
 

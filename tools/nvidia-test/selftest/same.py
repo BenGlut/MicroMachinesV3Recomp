@@ -7,6 +7,7 @@ parts = dict(zip(('old', 'new'), re.split(r'== \w+ program', text)[1:])); pics =
 for k, part in parts.items():
     if how[k] == 'lost': assert part.count('CARD LOST') == 2 and 'lost twice' in part, part; continue
     assert part.count(' s  ') == len(pics) == 10, part
+    assert ('200 good, 0 damaged, 0 missing' in part) == (how[k] == 'good'), part
     for f in pics:
         said = re.search(re.escape(f[:-4]) + r'\s+[\d.]+ s  (\w+)', part)[1]; w, h, c, s = tool.read_png(os.path.join(folder, 'pictures', f)); W, H, n, p = tool.read_png(os.path.join(folder, 'work', 'result', k, f))
         bad = tool.damaged([p[i::n] for i in range(3)], W, (w, h, c, s), 16 if min(w, h) > 32 else 0, [v > 0 for v in s[3::4]])

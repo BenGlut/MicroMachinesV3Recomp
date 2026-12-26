@@ -16,14 +16,14 @@ function Fetch($p) {
     if (-not (Test-Path -LiteralPath $to)) { Add-Type -AssemblyName System.IO.Compression.FileSystem; $half = $to + '-half'; if (Test-Path -LiteralPath $half) { Remove-Item -LiteralPath $half -Recurse -Force }; [IO.Compression.ZipFile]::ExtractToDirectory($zip, $half); Rename-Item -LiteralPath $half $p.name }
     $f = Get-ChildItem -LiteralPath $to -Recurse -Filter $p.exe | Select-Object -First 1; if (-not $f) { throw ($p.exe + ' is not in the download.') }; $p.path = $f.FullName
 }
-function Run($p, $in, $out, $card) {      # one picture; stopped after two minutes, or as soon as the card is lost
+function Run($p, $in, $out, $card, $limit = 120) {      # a picture or a folder; stopped at the time limit, or as soon as the card is lost
     $a = @('-i', $in, '-o', $out, '-m', $script:models) + $p.more; if ($null -ne $card) { $a += @('-g', "$card") }
     $i = New-Object Diagnostics.ProcessStartInfo; $i.FileName = $p.path; $i.WorkingDirectory = Split-Path -Parent $p.path; $i.UseShellExecute = $false; $i.CreateNoWindow = $true; $i.RedirectStandardError = $true
     $i.Arguments = ($a | ForEach-Object { '"' + $_ + '"' }) -join ' '
     $t = [Diagnostics.Stopwatch]::StartNew(); $r = [Diagnostics.Process]::Start($i); $lines = New-Object System.Collections.ArrayList; $lost = $false; $late = $false; $next = $r.StandardError.ReadLineAsync()
     while ($true) {
         if ($next.Wait(200)) { $l = $next.Result; if ($null -eq $l) { break }; [void]$lines.Add($l); if ($l -match 'failed -4') { $lost = $true; break }; $next = $r.StandardError.ReadLineAsync() }
-        elseif ($t.Elapsed.TotalSeconds -gt 120) { $late = $true; break }
+        elseif ($t.Elapsed.TotalSeconds -gt $limit) { $late = $true; break }
     }
     if (($lost -or $late) -and -not $r.HasExited) { try { $r.Kill() } catch {} }; [void]$r.WaitForExit(10000)
     @{ seconds = $t.Elapsed.TotalSeconds; code = $r.ExitCode; lost = $lost; late = $late; lines = $lines }
@@ -52,7 +52,20 @@ try {
             foreach ($l in $r.lines) { if ($l -match 'failed|error|invalid') { Say ('      ' + (Clean $l)) } }
             if ($r.lost) { $lost++; Start-Sleep -Seconds 8; if ($lost -ge 2) { Say '  the card was lost twice: this program gets no more pictures'; break } }
         }
-        Say ("  $good of " + $pics.Count + ' good'); Start-Sleep -Seconds 3
+        Say ("  $good of " + $pics.Count + ' good')
+        if ($good -eq $pics.Count) {      # one picture may pass where a whole pack loses the card: 200 in a row, as a pack does it
+            Write-Host '  now 200 pictures in a row...'; $many = Join-Path $work 'many'; $done = Join-Path $work ('many-' + $p.name)
+            foreach ($d in @($many, $done)) { if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force }; New-Item -ItemType Directory -Force -Path $d | Out-Null }
+            foreach ($k in 1..20) { foreach ($f in $pics) { Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $many ('{0:00}-{1}' -f $k, $f.Name)) } }
+            $r = Run $p $many $done $card 420; $ok = 0; $bad = 0; $kept = $false
+            foreach ($f in Get-ChildItem -LiteralPath $done -Filter *.png | Sort-Object Name) {
+                $v = try { [Check]::Look((Join-Path $many $f.Name), $f.FullName) } catch { 'cannot be read' }
+                if ($v -like 'good*') { $ok++ } else { $bad++; if (-not $kept) { $kept = $true; Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $o ('row-' + $f.Name)) } }
+            }
+            $end = if ($r.lost) { ', CARD LOST (Vulkan error -4)' } elseif ($r.late) { ', stopped after 7 minutes' } else { '' }
+            Say ('  200 in a row: {0:0.0} s, {1} good, {2} damaged, {3} missing{4}' -f $r.seconds, $ok, $bad, (200 - $ok - $bad), $end)
+        }
+        Start-Sleep -Seconds 3
     }
     Say ''; Say 'Finished.'
 } catch { Say ''; Say ('STOPPED: ' + (Clean $_.Exception.Message)) }
