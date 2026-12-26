@@ -36,7 +36,9 @@ strict = true
 # mmv3.widescreen instruction hook: right after the race overlay's root
 # screen-window builder returns (FRA ENG GER ITA SPA; words differ per language
 # and are checked at registration and at run time).
-mod_instruction_sites = ["0x8004B908", "0x8004B858", "0x8004B8B0", "0x8004BA5C", "0x8004BA4C"]
+mod_instruction_sites = ["0x8004B908", "0x8004B858", "0x8004B8B0", "0x8004BA5C", "0x8004BA4C",
+    # HD shadows (mmv3_shadows.c): after each shadow cell, after the last object, five languages
+    "0x8006D15C", "0x8006C5CC", "0x8006D1F4", "0x8006C664", "0x8006D1A0", "0x8006C610", "0x8006D3EC", "0x8006C85C", "0x8006D374", "0x8006C7E4"]
 
 [runtime]
 window_title = "Micro Machines V3 Recompiled"

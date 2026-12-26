@@ -92,6 +92,7 @@ target_sources(psx-runtime PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_stages.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_ladder.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_cup.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_shadows.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hd_textures.cpp")
 # HD texture pack made from the player's disc: mmv3.hd-textures. It runs
 # tools/assets/mmv3_hdpack.py with the Python that builds the game (found by
