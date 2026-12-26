@@ -183,11 +183,9 @@ Every key can be changed in the launcher's **Controls** page.
   and TEAMS menus, move to the ► arrow and press Cross to add cars, then choose OK.
 - **Your saves** (`card1.mcd`, `card2.mcd`) are inside the kit's folder: in `saves`, or in
   `build-release/saves` if you changed settings in the setup window.
-- **The first menus and races can be slower**: the game compiles them in the background while you
-  play, and keeps the finished parts for the next start. On our Mac with an M1 chip this was not
-  finished after seven minutes. The first race ran at full speed with the kit's own settings; with
-  the High Frame Rate mod on a restaurant track it fell a little below at times, with a few short
-  gaps in the sound, and ran at full speed from the second start.
+- **The first menus can be slower**: the game compiles them in the background while you play, and
+  keeps the finished parts for the next start. The races are ready from the first start: the setup
+  compiles them.
 - **A new version**: unzip it into a new folder, run the setup again with your disc, start the game
   once and quit. Then copy your two old card files over the new ones, in the folder where the new
   version made them. Keep the old folder until you have seen your saves in the new version.
@@ -348,9 +346,8 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - The game boots and plays, from the intro and front end to races, in all five languages.
 - The macOS kit is tested. The Windows and Linux kits are built and checked automatically, but not played yet:
   [reports are welcome](https://github.com/BenGlut/MicroMachinesV3Recomp/issues).
-- In a release kit, the first menus and races can be slower while the game compiles them in the background. Preparing the
-  races during the setup is planned; most of the menus wait for
-  [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
+- A release kit compiles the races during its setup. The first menus can be slower while the game compiles them in the
+  background: most of them wait for [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
 
 ## Contributors and credits
 
@@ -394,9 +391,10 @@ python3 psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . \
 ```
 
 - `generate` checks the disc, writes the game C to `generated/`, then compiles the overlays
-  listed in `aot/overlays.json` ahead of time. Expect from several minutes to a couple of hours
-  on the first run, depending on the machine.
-- On a 16 GB machine keep `PSXRECOMP_AOT_WORKERS` low (2 to 4): each worker can use several GB.
+  listed in `aot/overlays.json` ahead of time. With the build, that takes about five and a half
+  minutes on an Apple M1 with 16 GB.
+- `PSXRECOMP_AOT_WORKERS` sets how many of them are prepared at once. All together, the tools used
+  up to 3.8 GB of memory there.
 - `generated/` stays local (gitignored): never commit it.
 
 ### macOS
@@ -439,7 +437,8 @@ Two things keep races native in a build from this repository: `generate` compile
 race engines (one per language) ahead of time, and the engine's VSync wait loops are skipped instead of spun (`idle_skip_poll_sites` in `game.toml`).
 
 **Release kits** hold no game code: the player's first start generates the game from their own
-disc and builds it. The kits leave out `aot/`: there, the game compiles its overlays in the background while it runs. They are built from the tag of the release, with the framework that commit names.
+disc and builds it, with the boot loader and the five race engines compiled ahead (`aot/overlays.json`). The rest, the menus above all,
+is compiled in the background while the game runs. The kits are built from the tag of the release, with the framework that commit names.
 
 ## Repository layout
 

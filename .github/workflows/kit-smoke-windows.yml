@@ -118,6 +118,21 @@ jobs:
           python psxrecomp/psxrecomp_cli.py ensure-toolchain
           if ($LASTEXITCODE -ne 0) { throw "ensure-toolchain failed ($LASTEXITCODE)" }
 
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+          sparse-checkout: tools
+      - name: Race programs build during the setup (made-up programs, no game data)
+        working-directory: kit
+        run: |
+          # kits before 0.11.5 do not build the races during the setup
+          if (Test-Path aot\overlays.json) {
+            $clang = Get-ChildItem "$env:USERPROFILE\.local\share\retcomm\toolchains\cmake-clang-v1" -Recurse -Filter clang.exe | Select-Object -First 1
+            if (-not $clang) { throw "the portable toolchain has no clang.exe" }
+            python ..\repo\tools\selftest_races.py . $clang.FullName
+            if ($LASTEXITCODE -ne 0) { throw "race programs failed ($LASTEXITCODE)" }
+          } else { "this kit does not build the races during the setup" }
+
       - name: Generate stops cleanly at the missing disc
         working-directory: kit
         run: |
@@ -148,3 +163,10 @@ jobs:
           python3 tools/assets/selftest_hdpack.py
           if grep -q -- --ai tools/assets/selftest_hdpack.py; then python3 tools/assets/selftest_hdpack.py --ai; fi
           if [ -f tools/assets/selftest_launcher.py ]; then python3 tools/assets/selftest_launcher.py; fi
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+          sparse-checkout: tools
+      - name: Race programs build during the setup (made-up programs, no game data)
+        working-directory: kit
+        run: if [ -f aot/overlays.json ]; then python3 ../repo/tools/selftest_races.py . gcc; else echo "this kit does not build the races during the setup"; fi

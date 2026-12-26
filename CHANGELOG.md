@@ -2,6 +2,13 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.11.5 (2026-12-26)
+
+- **The races are ready from the first start.** The setup now compiles the five race programs, one per language. Before, the game compiled them in the background while you played. On an Apple M1, with the High Frame Rate mod on a restaurant track, the first race of a new install ran at 49.6 to 49.7 new pictures a second without a gap in the sound, three runs out of three; 0.11.4 gave 44.9 to 48.3, with 5 to 19 gaps.
+- **The setup takes longer for it**: 5 min 22 s instead of 1 min 42 s on the same Mac, and the finished folder takes 1.7 GB instead of 1.0 GB. All its tools together used up to 3.8 GB of memory. A computer with little memory compiles fewer files at a time.
+- The first menus can still be slower while the game compiles them in the background.
+- How it was checked: a recorded game (start, menus and one minute of the first Challenge race, in English) plays back identically with this setup and with one that compiles everything it can. The automatic kit tests on Windows and Linux now also build made-up race programs, since no game data can be there.
+
 ## 0.11.4 (2026-12-26)
 
 Thanks to Gregware-p, who tests the HD textures on Windows, reported both points and sent the test that shows the second one.

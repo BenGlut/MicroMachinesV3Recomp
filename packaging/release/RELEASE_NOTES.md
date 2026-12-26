@@ -2,6 +2,12 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
+**New in 0.11.5**: races at full speed from the first start
+
+- **The setup now compiles the races**, in all five languages. Before, the game did it while you played, and the first race could slow down with gaps in the sound.
+- **The setup is longer for it**: about 5 and a half minutes instead of 2 on our Mac with an M1 chip. The finished folder takes 1.7 GB instead of 1 GB.
+- The first menus of a new install can still be slower: the game compiles them in the background and keeps the finished parts for the next start.
+
 **New in 0.11.4**: HD menus, and help for graphics cards that fail
 
 - **The menus are now HD**: 331 more pictures, for the language screen and the menus of the five languages. If you already have an HD pack, keep it (see *Updating*): the new kit completes it in about a minute.
@@ -46,6 +52,6 @@ Thanks to Gregware-p, who tested the HD textures on Windows and reported the fir
 **Tested**
 
 - macOS: played. Windows and Linux: built and checked automatically, not played yet. The HD tool is tested there the way the launcher runs it, on made-up textures; the switch itself has not been tried with a real disc. Reports are welcome.
-- The first menus and races of a new install can be slower while the game compiles them in the background; it keeps the finished parts for the next start. On our Mac with an M1 chip, the first race ran at full speed with the kit's own settings. With the High Frame Rate mod on a restaurant track it fell a little below at times, with a few short gaps in the sound, and ran at full speed from the second start. 0.11.3 does the same.
+- On our Mac with an M1 chip, the first race of a new install ran at full speed without a gap in the sound, with the kit's own settings and with the High Frame Rate mod on a restaurant track. The setup time on Windows and Linux with a real disc is not measured.
 
 [Full history](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/CHANGELOG.md)
