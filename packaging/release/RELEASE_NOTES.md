@@ -46,6 +46,6 @@ Thanks to Gregware-p, who tested the HD textures on Windows and reported the fir
 **Tested**
 
 - macOS: played. Windows and Linux: built and checked automatically, not played yet. The HD tool is tested there the way the launcher runs it, on made-up textures; the switch itself has not been tried with a real disc. Reports are welcome.
-- The first menus and the first race of a new install can run a little slower, once.
+- The first menus and races of a new install can be slower, with a few short gaps in the sound, while the game compiles them in the background. On our Mac with an M1 chip this was not finished after seven minutes. The finished parts are kept for the next start. 0.11.3 does the same.
 
 [Full history](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/CHANGELOG.md)

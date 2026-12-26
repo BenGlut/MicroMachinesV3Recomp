@@ -183,8 +183,10 @@ Every key can be changed in the launcher's **Controls** page.
   and TEAMS menus, move to the ► arrow and press Cross to add cars, then choose OK.
 - **Your saves** (`card1.mcd`, `card2.mcd`) are inside the kit's folder: in `saves`, or in
   `build-release/saves` if you changed settings in the setup window.
-- **The first minutes are a little slower**: menus and each new circuit are compiled in the
-  background the first time you see them, then cached.
+- **The first menus and races can be slower**: the game compiles them in the background while you
+  play. On our Mac with an M1 chip this was not finished after seven minutes, and the first race fell
+  a little below full speed at times, with a few short gaps in the sound. The finished parts are kept
+  for the next start.
 - **A new version**: unzip it into a new folder, run the setup again with your disc, start the game
   once and quit. Then copy your two old card files over the new ones, in the folder where the new
   version made them. Keep the old folder until you have seen your saves in the new version.
@@ -345,9 +347,9 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - The game boots and plays, from the intro and front end to races, in all five languages.
 - The macOS kit is tested. The Windows and Linux kits are built and checked automatically, but not played yet:
   [reports are welcome](https://github.com/BenGlut/MicroMachinesV3Recomp/issues).
-- The English, French, Italian and Spanish menus are slower for about two minutes on the first launch, while they are
-  compiled in the background ([psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130)). The
-  German ones are ready from the start.
+- In a release kit, the first menus and races are slower while the game compiles them in the background. Preparing the
+  races during the setup is planned; most of the menus wait for
+  [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
 
 ## Contributors and credits
 
@@ -432,11 +434,11 @@ upstream `master` plus the build tools page of the first-run setup, which upstre
 Upstream pulls shared cores as nested submodules: clone with `--recursive`, or run
 `git submodule update --init --recursive`.
 
-Two things keep races native: the boot loader, the intro and the five race engines (one per language) are compiled ahead
-of time, and the engine's VSync wait loops are skipped instead of spun (`idle_skip_poll_sites` in `game.toml`).
+Two things keep races native in a build from this repository: `generate` compiles the boot loader, the intro and the five
+race engines (one per language) ahead of time, and the engine's VSync wait loops are skipped instead of spun (`idle_skip_poll_sites` in `game.toml`).
 
 **Release kits** hold no game code: the player's first start generates the game from their own
-disc and builds it. They are built from the tag of the release, with the framework that commit names.
+disc and builds it. The kits leave out `aot/`: there, the game compiles its overlays in the background while it runs. They are built from the tag of the release, with the framework that commit names.
 
 ## Repository layout
 
