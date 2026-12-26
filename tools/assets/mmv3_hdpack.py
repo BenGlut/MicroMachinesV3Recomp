@@ -379,14 +379,15 @@ def write_ini(folder, passes, failed=False, gpu=None, card=None):
         if card: f.write('; pass 2 on: %s\n' % card)
 
 def check_old(a):
-    """a finished pass 2 picture of version 3 to 5 -> (its name, 1 good, 2 good and its new outline is in fixed, 0 rightly absent, -1 damaged,
+    """a finished pass 2 picture of version 3 to 6 -> (its name, 1 good, 2 good and its new outline is in fixed, 0 rightly absent, -1 damaged,
     -2 not as expected)"""
-    job, pal, folder, fixed = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(folder, name)
+    job, pal, folder, fixed, version = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(folder, name)
     w, h, px = unpack(job); col = px if pal is None else [pal[v] for v in px]
     if len(set(col)) < 2: return name, 0
     try: W, H, c, b = read_png(p)
     except (OSError, ValueError, zlib.error, struct.error): return name, -2
     if (W, H) != (w * 4, h * 4): return name, -2
+    if version > 5: return name, 1                     # checked when it was made, against what the AI was given; its outline is right too
     big = scale2x(col, w, h, nearness(lambda v: v)); tab = {v: g.c16(v)[:3] for v in set(big)}
     if damaged([b[k::c] for k in range(3)], W, (w * 2, h * 2, 3, b''.join([tab[v] for v in big])), 0, big): return name, -1
     if c != 4: return name, 1
@@ -468,7 +469,7 @@ def upgrade(a, say, tmp, pool):
     known = {(j['crc'], j['mode']) for j in jobs}; new = [j for j in every if (j['crc'], j['mode']) not in known]
     want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}; bad = []; n = 0; fixed = os.path.join(tmp, 'fixed'); os.makedirs(fixed)
     if passes == 2:
-        pairs = [(j, q, images, fixed) for j in jobs for q in (j['pals'] or [None])]
+        pairs = [(j, q, images, fixed, version) for j in jobs for q in (j['pals'] or [None])]
         for name, ok in say.pool(pool.imap_unordered(check_old, pairs), len(pairs), .1, .4, 'Checking the pack'):
             if ok == -2: return None
             if ok: want.add(name); n += 1

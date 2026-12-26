@@ -2,9 +2,10 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
-**New in 0.11.4**: more HD pictures, and help for graphics cards that fail
+**New in 0.11.4**: HD menus, and help for graphics cards that fail
 
-- **331 more HD pictures**: the language screen, the intro and the menus of the five languages. If you already have an HD pack, keep it (see *Updating*): the new kit completes it.
+- **The menus are now HD**: 331 more pictures, for the language screen and the menus of the five languages. If you already have an HD pack, keep it (see *Updating*): the new kit completes it in about a minute.
+- The moving portraits of the characters keep the original picture: they are a film, not textures.
 - **If your graphics card fails while the HD pack is made, another one is tried**, for example the graphics chip of the processor. You can also choose the card yourself: **Mods** page, *Graphics card for pass 2*. A pack that stayed with the first pass is made again once. We could only test this with a program that imitates the failure, not on a real RTX 5090: please tell us what you see.
 
 Thanks to Gregware-p, who tests the HD textures on Windows and sent the test that shows the failure.
