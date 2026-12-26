@@ -172,7 +172,7 @@ state = "Experimental"
 text = "After a new install, the first menus can be slower while the game compiles them in the background."
 
 [[known_issues]]
-text = "With HD textures, the films, the shadows of objects on the tables and about 70 small animation pictures of the menus stay original."
+text = "With HD textures, the films and the shadows of objects on the tables stay original."
 
 [[known_issues]]
 text = "High Frame Rate can leave marks around fast edges and add a little delay to the controls."

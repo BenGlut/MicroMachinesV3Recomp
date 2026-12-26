@@ -240,8 +240,7 @@ passes:
 The result is 4 times larger in each direction. Pass 2 downloads Real-ESRGAN once (about 50 MB) and needs a graphics
 card with Vulkan or Metal. Without it, pass 1 is used alone.
 
-**What stays original for now**: the films (intro and moving portraits), the shadows of objects on the tables, and about
-70 small animation pictures of the menus, such as the walking figures, the dog, the kite and the shining cup. What was counted is in [`docs/hd-coverage.json`](docs/hd-coverage.json).
+**What stays original for now**: the films (intro and moving portraits) and the shadows of objects on the tables. What was counted is in [`docs/hd-coverage.json`](docs/hd-coverage.json).
 
 **For the best picture**, choose an internal resolution of 4x or more. HD textures need the OpenGL renderer.
 

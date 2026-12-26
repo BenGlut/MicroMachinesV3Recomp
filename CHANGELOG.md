@@ -2,6 +2,11 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.11.6 (2026-12-26)
+
+- **The moving figures of the menus are now HD**: the sumo wrestlers, the walking children, the dog, the kite, the shining cup and the other animations, 277 more pictures. The programs of the menus store them as a first picture followed by changes; the tool now rebuilds every picture of the 40 animations, in the five languages. A pack made by an earlier version is completed, not made again.
+- **Still original**: the films (intro and moving portraits) and the shadows of objects on the tables.
+
 ## 0.11.5 (2026-12-26)
 
 - **The races are ready from the first start.** The setup now compiles the five race programs, one per language. Before, the game compiled them in the background while you played. On an Apple M1, with the High Frame Rate mod on a restaurant track, the first race of a new install ran at 49.6 to 49.7 new pictures a second without a gap in the sound, three runs out of three; 0.11.4 gave 44.9 to 48.3, with 5 to 19 gaps.
