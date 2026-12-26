@@ -391,20 +391,21 @@ Rendering is OpenGL on Metal.
 ## Framework
 
 The `psxrecomp` submodule points to
-[BenGlut/psxrecomp, branch `micro-machines-v3-20261224`](https://github.com/BenGlut/psxrecomp/tree/micro-machines-v3-20261224):
-upstream `master` (2026-12-23) plus these commits:
+[BenGlut/psxrecomp, branch `kit-common`](https://github.com/BenGlut/psxrecomp/tree/kit-common), one branch for all our
+games: upstream `master` (2026-12-25) plus these commits:
 
 | Commits | What they do for this game |
 |---|---|
-| Portable toolchain fallback | Linux/macOS: uses the portable toolchain when native build tools are missing (by Taktloss; not yet proposed upstream) |
-| Previous `recomp-image-core` | The newest one does not compile on macOS; fix proposed in [recomp-image-core#12](https://github.com/RetroPortingToolKit/recomp-image-core/pull/12) |
-| HD textures compressed in memory | The whole pack is loaded when the game starts, in less memory (three commits by Gregware-p, merged upstream on 2026-12-25 as [#1180](https://github.com/RetroPortingToolKit/psxrecomp/pull/1180)) |
-| HD titles and HD menu backdrop | With an HD texture pack (none is included): aligned menu titles, and a map that keeps its detail behind the menus (nine commits by Gregware-p) |
 | First-run setup and background overlay compile | Needed by the release kits; upstream retired self-compile kits on 2026-12-05 |
-| Wait loops with High Frame Rate | The runtime skips idle waits again when a mod scales the CPU speed; merged upstream on 2026-12-25 as [#1163](https://github.com/RetroPortingToolKit/psxrecomp/pull/1163) |
-| HD texture fixes | No dark line on the edge of a tile ([#1183](https://github.com/RetroPortingToolKit/psxrecomp/pull/1183)); vehicle skins ([#1184](https://github.com/RetroPortingToolKit/psxrecomp/pull/1184)), the whole ground ([#1187](https://github.com/RetroPortingToolKit/psxrecomp/pull/1187)) and the water of the ponds ([#1188](https://github.com/RetroPortingToolKit/psxrecomp/pull/1188)) are replaced too; same brightness as the original ([#1186](https://github.com/RetroPortingToolKit/psxrecomp/pull/1186)) |
+| One folder for the memory cards | A kit keeps its saves in one place |
+| Portable toolchain fallback | Linux/macOS: uses the portable toolchain when native build tools are missing (by Taktloss; not yet proposed upstream) |
+| Automatic HD pack behind the player's own | *HD Textures (from your disc)* fills in what the chosen pack does not have, and stays on when that folder is refused |
+| HD titles and HD menu backdrop | With an HD texture pack: aligned menu titles, and a map that keeps its detail behind the menus (nine commits by Gregware-p). On only for this game, with `hd_menu_profile` in `game.toml` |
 
-Save states made with an earlier framework do not load with this one. Memory card saves are not affected.
+The other fixes this port needed are upstream now.
+
+Save states made with 0.11.2 or earlier do not load with this one. States made since then can be tried by a later version; the game
+says so when one does not fit. Memory card saves are not affected.
 
 The `recomp-ui` submodule points to
 [BenGlut/recomp-ui, branch `micro-machines-v3-kit`](https://github.com/BenGlut/recomp-ui/tree/micro-machines-v3-kit):
@@ -416,7 +417,7 @@ Two things keep races native: the boot loader, the intro and the five race engin
 of time, and the engine's VSync wait loops are skipped instead of spun (`idle_skip_poll_sites` in `game.toml`).
 
 **Release kits** hold no game code: the player's first start generates the game from their own
-disc and builds it. They are built from the `release` branch, with the same framework as `main`.
+disc and builds it. They are built from the tag of the release, with the framework that commit names.
 
 ## Repository layout
 

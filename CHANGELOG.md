@@ -2,9 +2,15 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
-## Unreleased
+## 0.11.3 (2026-12-26)
 
 - **Cleaner edges in the HD textures.** Some drawings were smoothed on a plain background before that background was cut out, and the AI of pass 2 turned those edges into steps and dashes: the big character names in the menus, the letters of the menu texts, the "Prize Car" sign. The tool now finds that background and gives it to the AI, so these edges come out smooth: 228 of 6010 pictures change. A pack made by an earlier version is not made again: only these pictures are, in less than a minute. The idea comes from Micro Maniacs, which uses the same method.
+- **A newer engine.** The kit moves to the psxrecomp of 25 December 2026, now shared by all our recompiled games. What a player can notice:
+  - Save states made with 0.11.2 or earlier do not load, and the game says so: save on the memory card before updating. A save state made from now on records what it needs, so that a later version can try it.
+  - The kit can be built from a folder whose name has accents or non-Latin letters on Windows.
+  - When a mod stops the game from starting, the launcher says why.
+  - A dead zone for player 1's stick in the in-game menu.
+- With two texture packs in the folder chosen in *HD Texture Packs*, the game cannot choose between them; the automatic pack now stays on. Before, no HD texture was shown at all.
 
 ## 0.11.2 (2026-12-25)
 
