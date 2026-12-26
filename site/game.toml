@@ -169,7 +169,7 @@ area = "Netplay between two copies on one Mac"
 state = "Experimental"
 
 [[known_issues]]
-text = "Menus in English, French, Italian and Spanish are slower for about two minutes on the first start."
+text = "After a new install, the first menus and races can be slower while the game compiles them in the background."
 
 [[known_issues]]
 text = "High Frame Rate can leave marks around fast edges and add a little delay to the controls."
