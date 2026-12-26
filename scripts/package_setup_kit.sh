@@ -4,10 +4,10 @@
 # OpenBIOS; the player's first start generates the game C from their own disc
 # and builds it locally. Nothing disc-derived is packaged.
 #
-# The kit leaves out aot/: compiling this title's overlays ahead of time takes
-# more than an hour and several GB per worker (the front ends, see
-# RetroPortingToolKit/psxrecomp#1130), too much for a first start. The kit's
-# runtime compiles the overlays in the background instead and caches them.
+# The setup also compiles the boot loader and the five race programs listed in
+# aot/overlays.json, so that the first race is ready. The intro and the front
+# ends are not in that list (RetroPortingToolKit/psxrecomp#1130): the kit's
+# runtime compiles them in the background and caches them.
 #
 # Usage (repo root, fresh clone with submodules, no generated/):
 #   scripts/package_setup_kit.sh [linux-x64|windows-x64|macos-arm64]
@@ -60,7 +60,7 @@ args=()
 for f in CMakeLists.txt game.toml game_options.toml VERSION codegen_setup.c \
          codegen_setup.h psx_symbols.h symbols.toml catalog_identity.json \
          disc_probe.json README.md LICENSE .recomp.json assets/psxrecomp.ico \
-         assets/psxrecomp.png; do
+         assets/psxrecomp.png aot/overlays.json; do
   args+=(--project-file "$f")
 done
 # tools/hfr prepares the High Frame Rate sources when the player's build is configured.

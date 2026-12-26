@@ -2,14 +2,9 @@
  "schema": "psxrecomp AOT methods v1",
  "game_id": "SLES-00016",
  "_comment": [
-  "Micro Machines V3 PAL (SLES-00016). SLES_000.16 is a 4 KB loader; the game is a chain of",
-  "PS-X EXEs. BOOT.EXE stays resident at 0x801E0000; INTRO.EXE, FRONTEND.<lang> and",
-  "MICRO.<lang> are loaded in turn at 0x80013A40 (INTRO, FRONTEND and MICRO name the next one as",
-  "MMV3/<DIR>/<NAME>.EXE and the language replaces the extension at run time).",
-  "Each image is the header's t_size bytes at its t_addr; the files are padded with zeros past",
-  "t_size to a fixed length and the padding is never loaded.",
-  "Generic extraction splits each 0x80013A40 image at the boot EXE's text floor (0x80019000):",
-  "1 BOOT record + 11 x 2 = 23 records; FRONTEND.ENG/FRA/ITA/SPA are excluded below (15 records)."
+  "Micro Machines V3 PAL (SLES-00016), the profile the setup uses: BOOT.EXE (resident at 0x801E0000) and the",
+  "five race programs, one for each language. The setup compiles them in a few minutes. The intro and the front ends",
+  "are left to the background compiler of the game; overlays.full.json also has the intro and the German front end."
  ],
  "disc_hashes": {
   "sha256": "40e5f3abe69e3fff1685fd2e3589843a1072829add0390a8ae90371706438887"
@@ -19,8 +14,6 @@
    "method": "psx_exe",
    "files": [
     "MMV3/BOOT.EXE",
-    "MMV3/INTRO/INTRO.EXE",
-    "MMV3/FRONTEND/FRONTEND.GER",
     "MMV3/MICRO/MICRO.ENG",
     "MMV3/MICRO/MICRO.FRA",
     "MMV3/MICRO/MICRO.GER",
@@ -29,17 +22,19 @@
    ]
   }
  ],
- "expected_records": 15,
+ "expected_records": 11,
  "static_output": "generated/overlays_static.c",
  "generic_exclude_files": [
   {
    "files": [
+    "MMV3/INTRO/INTRO.EXE",
     "MMV3/FRONTEND/FRONTEND.ENG",
     "MMV3/FRONTEND/FRONTEND.FRA",
+    "MMV3/FRONTEND/FRONTEND.GER",
     "MMV3/FRONTEND/FRONTEND.ITA",
     "MMV3/FRONTEND/FRONTEND.SPA"
    ],
-   "reason": "Left interpreted for now: psxrecomp-game cannot build these images yet (exact-entry ownership does not converge, then the CFG pass runs out of memory or the generated-C audit fails). See RetroPortingToolKit/psxrecomp#1130. FRONTEND.GER builds."
+   "reason": "Not in the kit profile: compiled in the background while the game runs. See RetroPortingToolKit/psxrecomp#1130 for the front ends."
   }
  ]
 }
