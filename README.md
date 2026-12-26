@@ -184,9 +184,10 @@ Every key can be changed in the launcher's **Controls** page.
 - **Your saves** (`card1.mcd`, `card2.mcd`) are inside the kit's folder: in `saves`, or in
   `build-release/saves` if you changed settings in the setup window.
 - **The first menus and races can be slower**: the game compiles them in the background while you
-  play. On our Mac with an M1 chip this was not finished after seven minutes, and the first race fell
-  a little below full speed at times, with a few short gaps in the sound. The finished parts are kept
-  for the next start.
+  play, and keeps the finished parts for the next start. On our Mac with an M1 chip this was not
+  finished after seven minutes. The first race ran at full speed with the kit's own settings; with
+  the High Frame Rate mod on a restaurant track it fell a little below at times, with a few short
+  gaps in the sound, and ran at full speed from the second start.
 - **A new version**: unzip it into a new folder, run the setup again with your disc, start the game
   once and quit. Then copy your two old card files over the new ones, in the folder where the new
   version made them. Keep the old folder until you have seen your saves in the new version.
@@ -347,7 +348,7 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - The game boots and plays, from the intro and front end to races, in all five languages.
 - The macOS kit is tested. The Windows and Linux kits are built and checked automatically, but not played yet:
   [reports are welcome](https://github.com/BenGlut/MicroMachinesV3Recomp/issues).
-- In a release kit, the first menus and races are slower while the game compiles them in the background. Preparing the
+- In a release kit, the first menus and races can be slower while the game compiles them in the background. Preparing the
   races during the setup is planned; most of the menus wait for
   [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
 
