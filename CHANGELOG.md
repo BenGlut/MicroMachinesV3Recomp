@@ -4,7 +4,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.11.4 (2026-12-26)
 
-Thanks to Gregware-p, who tests the HD textures on Windows, reported the second point and sent the test that shows it.
+Thanks to Gregware-p, who tests the HD textures on Windows, reported both points and sent the test that shows the second one.
 
 - **331 more HD pictures.** The game keeps some pictures inside its programs instead of its data files: the language screen, the intro and most of the menus, once for each of the five languages. The tool now reads them too, so the menus are HD: roads, houses, signs, players and prizes. On the menu screens we went through in each language, 99.5 % of what the game draws finds an HD picture. What stays original: the moving portraits of the characters, which are a film and not textures, and the intro film. A pack made by an earlier version is completed, not made again: about a minute on an Apple M1.
 - **When the graphics card fails during pass 2, another one is tried.** On a GeForce RTX 5090 the AI program lost the card, returned noise and still reported success. The tool now gives each card one small made-up picture first, stops the program at the first such error, and tries one other card, for example the graphics chip of the processor. The Mods page has a new choice, *Graphics card for pass 2*, and `status.txt` names the card that was used. A pack that stayed with pass 1 for this reason is made again once. Tested with a program that imitates the failure, not on a real RTX 5090.

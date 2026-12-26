@@ -161,12 +161,14 @@ A controller works as the original pad. On the keyboard:
 
 | Pad | Key | In the game |
 |:---:|:---:|---|
-| D-pad | Arrow keys | Steer |
+| D-pad left and right | Arrow keys | Steer |
 | Cross | `X` | Accelerate; choose in the menus |
-| Start | `Enter` | Skip the opening film |
-| Select | Right `Shift` | With the mods *Race zoom* and *Hidden stages*: change the distance, or the page |
-| Square, Circle, Triangle | `Z`, `S`, `A` | |
-| L1, R1, L2, R2 | `Q`, `W`, `E`, `R` | |
+| Square | `Z` | Brake, then reverse |
+| Circle or R2 | `S` or `R` | Use the weapon; sound the horn when you have none |
+| L2 | `E` | Drop the weapon |
+| Triangle, L1 or R1 | `A`, `Q` or `W` | Hop |
+| Start | `Enter` | Pause; skip the opening film |
+| Select | Right `Shift` | Only with the mods *Race zoom* (change the distance) and *Hidden stages* (change the page) |
 
 Every key can be changed in the launcher's **Controls** page.
 

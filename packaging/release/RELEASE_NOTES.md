@@ -8,7 +8,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 - The moving portraits of the characters keep the original picture: they are a film, not textures.
 - **If your graphics card fails while the HD pack is made, another one is tried**, for example the graphics chip of the processor. You can also choose the card yourself: **Mods** page, *Graphics card for pass 2*. A pack that stayed with the first pass is made again once. We could only test this with a program that imitates the failure, not on a real RTX 5090: please tell us what you see.
 
-Thanks to Gregware-p, who tests the HD textures on Windows and sent the test that shows the failure.
+Thanks to Gregware-p, who tests the HD textures on Windows, reported the menu pictures that were missing and the failing card, and sent the test that shows it.
 
 **New in 0.11.3**: cleaner HD edges and a newer engine
 
