@@ -29,7 +29,35 @@ description = "Best result; needs a graphics card with Vulkan or Metal. Off, or 
 type = "boolean"
 default = "true"
 
-# Not a file to pick: it tells the preparation step that the option is on.
+[[option]]
+feature = "hd-textures"
+id = "gpu"
+label = "Graphics card for pass 2"
+description = "Automatic: the first card, then another one when that card fails. Choose a number when the result looks wrong or when pass 2 was left out: the pack is then made again on that card."
+type = "choice"
+default = "auto"
+
+[[option.choice]]
+value = "auto"
+label = "Automatic"
+
+[[option.choice]]
+value = "0"
+label = "Card 0"
+
+[[option.choice]]
+value = "1"
+label = "Card 1"
+
+[[option.choice]]
+value = "2"
+label = "Card 2"
+
+[[option.choice]]
+value = "3"
+label = "Card 3"
+
+# Not files to pick: they tell the preparation step what is chosen.
 [[resource]]
 feature = "hd-textures"
 id = "ai"
@@ -39,6 +67,46 @@ required = false
 hidden = true
 input_only = true
 when = { ai = "true" }
+
+[[resource]]
+feature = "hd-textures"
+id = "gpu0"
+label = "Card 0"
+format = "file"
+required = false
+hidden = true
+input_only = true
+when = { gpu = "0" }
+
+[[resource]]
+feature = "hd-textures"
+id = "gpu1"
+label = "Card 1"
+format = "file"
+required = false
+hidden = true
+input_only = true
+when = { gpu = "1" }
+
+[[resource]]
+feature = "hd-textures"
+id = "gpu2"
+label = "Card 2"
+format = "file"
+required = false
+hidden = true
+input_only = true
+when = { gpu = "2" }
+
+[[resource]]
+feature = "hd-textures"
+id = "gpu3"
+label = "Card 3"
+format = "file"
+required = false
+hidden = true
+input_only = true
+when = { gpu = "3" }
 
 # Loads the finished pack. With "HD Texture Packs" on as well, the pack chosen
 # there comes first and this one fills in the textures it does not have.

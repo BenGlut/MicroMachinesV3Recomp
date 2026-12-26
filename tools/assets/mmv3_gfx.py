@@ -16,7 +16,7 @@ VRAM model: 1024x512 halfwords; load_tim() puts the CLUT and image at their own 
 Families in the catalog: track_tiles, track_textures, sprites, font, hud, car_skins, car_palettes,
   frontend (FRONTEND/*.DAT), screens (PRERACE/PRESENT/RESULTS/TROPHY), palettes, other.
 """
-import sys, os, struct, zlib, json, hashlib
+import sys, os, re, struct, zlib, json, hashlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmv3_dat
 
@@ -151,6 +151,18 @@ def iter_sources(mmv3):
         if f.endswith('.DAT'):
             for i, (o, t, tb) in enumerate(scan_tims(open(os.path.join(fe, f), 'rb').read())):
                 yield 'frontend', 'FRONTEND/' + f, 0, i, 'off%d' % o, tb
+
+PROGRAMS = re.compile(r'BOOT\.EXE|INTRO/INTRO\.EXE|FRONTEND/FRONTEND\.(ENG|FRA|GER|ITA|SPA)')
+
+def iter_programs(mmv3):
+    """the same for the pictures inside the game's programs: the language screen, the intro and the menus of each language"""
+    for d in ('', 'FRONTEND', 'INTRO'):
+        folder = os.path.join(mmv3, d)
+        for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
+            rel = d + '/' + f if d else f
+            if not PROGRAMS.fullmatch(rel): continue
+            with open(os.path.join(folder, f), 'rb') as h: b = h.read()
+            for i, (o, t, tb) in enumerate(scan_tims(b)): yield 'programs', rel, 0, i, 'off%d' % o, tb
 
 def cmd_textures(mmv3, out):
     cat = {}; fam_count = {}

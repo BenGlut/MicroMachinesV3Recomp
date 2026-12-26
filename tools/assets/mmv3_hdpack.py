@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mmv3_hdpack.py - make an HD texture pack for Micro Machines V3 (PS1, PAL) from your own disc. Python 3, standard library only.
 
-  mmv3_hdpack.py <disc.cue | disc.bin | MMV3 dir> --out <pack dir> [--ai [<Real-ESRGAN dir>]] [--jobs N]
+  mmv3_hdpack.py <disc.cue | disc.bin | MMV3 dir> --out <pack dir> [--ai [<Real-ESRGAN dir>]] [--gpu N] [--jobs N]
 
 The launcher runs it for you: Mods page, "HD Textures (from your disc)". This is the command line version.
 
@@ -18,12 +18,12 @@ Files read by psxrecomp: Hashes.ini + mmv3-texture-replacements/TTTTTTTT-*.png, 
   T-index.png   red = palette index: one picture follows every palette (paint jobs, fades, highlights). Pass 1 only.
   T-PPPPPPPP.png  colours, for one palette (P = CRC-32 of the palette, 00000000 for a 16 bit picture). It wins over T-index.
 """
-import sys, os, re, struct, zlib, argparse, hashlib, multiprocessing, platform, shutil, subprocess, tempfile, threading, time, zipfile
+import sys, os, re, itertools, struct, zlib, argparse, hashlib, multiprocessing, platform, shutil, subprocess, tempfile, threading, time, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmv3_gfx as g, mmv3_iso as iso
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 6      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 7      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'mmv3-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -239,7 +239,7 @@ def ai_after(a):
     g.png(os.path.join(out, name), w * 4, h * 4, bytes(rgba)); return 1
 
 def read_disc(path, tmp):
-    """copy the .DAT files of the disc image into tmp and return its MMV3 folder"""
+    """copy the files that hold pictures from the disc image into tmp and return its MMV3 folder"""
     if path.lower().endswith('.cue'):
         m = re.search(r'FILE\s+"([^"]+)"', open(path, encoding='utf-8', errors='replace').read())
         if not m: sys.exit('no FILE line in ' + path)
@@ -252,16 +252,18 @@ def read_disc(path, tmp):
         found = None
         for name, lba, size in files:
             parts = name.split('/')
-            if not name.endswith('.DAT') or 'MMV3' not in parts or '..' in parts: continue
+            if 'MMV3' not in parts or '..' in parts: continue
+            if not name.endswith('.DAT') and not g.PROGRAMS.fullmatch('/'.join(parts[parts.index('MMV3') + 1:])): continue
             p = os.path.join(tmp, *parts); os.makedirs(os.path.dirname(p), exist_ok=True); n = (size + 2047) // 2048
             raw = iso.rd(f, lba, n); open(p, 'wb').write(b''.join(raw[i * 2352 + 24:i * 2352 + 2072] for i in range(n))[:size])
             found = os.path.join(tmp, *parts[:parts.index('MMV3') + 1])
     if not found: sys.exit('no MMV3 folder on this disc: is it Micro Machines V3 (Europe)?')
     return found
 
-def collect(mmv3):
+def collect(mmv3, programs=True):
+    """the pictures of the disc, each with its palettes; programs=False: only the .DAT files, as up to version 6"""
     jobs = {}
-    for fam, f, ei, i, lab, tb in g.iter_sources(mmv3):
+    for fam, f, ei, i, lab, tb in itertools.chain(g.iter_sources(mmv3), g.iter_programs(mmv3) if programs else ()):
         t = g.parse_tim(tb)
         if not t or not t['img'] or t['mode'] > 2: continue
         n = {0: 16, 1: 256, 2: 0}[t['mode']]; crc = zlib.crc32(t['img']['data'])
@@ -275,7 +277,7 @@ def collect(mmv3):
 class Report:
     """progress on the terminal, or one "@fraction text" line at a time for the launcher (--launcher), which closes our stdin to cancel"""
     def __init__(self, launcher):
-        self.launcher, self.t0, self.last, self.stop = launcher, time.time(), 0, False
+        self.launcher, self.t0, self.last, self.stop, self.card = launcher, time.time(), 0, False, None
         if launcher:
             self.cancel_fd = 0
             if os.name == 'nt':
@@ -288,8 +290,10 @@ class Report:
     def watch(self):
         while os.read(self.cancel_fd, 64): pass
         self.stop = True
-    def __call__(self, part, text, first=False):
+    def check(self):
         if self.stop: raise KeyboardInterrupt
+    def __call__(self, part, text, first=False):
+        self.check()
         if self.launcher and (first or time.time() - self.last > .25):
             self.last = time.time(); print('@%.3f %s' % (part, text), flush=True)
         elif first: print('%4d s  %s' % (time.time() - self.t0, text), flush=True)
@@ -301,16 +305,21 @@ class Report:
             except StopIteration: return out
             except multiprocessing.TimeoutError: pass
             self(a + (b - a) * len(out) / max(n, 1), '%s: %d of %d' % (text, len(out), n))
-    def run(self, cmd, state, **kw):
-        """run a program, calling state() while it works; it never outlives us"""
-        with tempfile.TemporaryFile() as err:
-            p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err,
-                                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), **kw)
-            try:
-                while p.poll() is None: state(); time.sleep(.2)
-            finally:
-                if p.poll() is None: p.kill(); p.wait()
-            err.seek(0); return p.returncode, err.read().decode(errors='replace')[-600:]
+    def run(self, cmd, state, stop=None, **kw):
+        """run a program, calling state() while it works; it never outlives us, and ends at once when it prints the words stop"""
+        p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), **kw)
+        said = []
+        def listen():
+            for line in p.stderr:
+                said.append(line)
+                if stop and stop in line and p.poll() is None: p.kill()
+        t = threading.Thread(target=listen, daemon=True); t.start()
+        try:
+            while p.poll() is None: state(); time.sleep(.2)
+        finally:
+            if p.poll() is None: p.kill(); p.wait()
+        t.join(5); return p.returncode, b''.join(said).decode(errors='replace')
 
 def find_ai(folder):
     exe = next((os.path.join(os.path.abspath(folder), n) for n in ('realesrgan-ncnn-vulkan', 'realesrgan-ncnn-vulkan.exe') if os.path.isfile(os.path.join(folder, n))), None)
@@ -364,9 +373,10 @@ def untouched(folder):
         return all(re.fullmatch(r'[0-9a-f]{8}-([0-9a-f]{8}|index)\.png', e.name) and e.stat().st_mtime <= t for e in os.scandir(os.path.join(folder, IMAGES)))
     except OSError: return False
 
-def write_ini(folder, passes, failed=False):
+def write_ini(folder, passes, failed=False, gpu=None, card=None):
     with open(os.path.join(folder, 'Hashes.ini'), 'w') as f:
-        f.write('; Micro Machines V3 HD textures, made by mmv3_hdpack.py from your own disc\n; version=%d passes=%d%s\n' % (VERSION, passes, ' ai=failed' if failed else ''))
+        f.write('; Micro Machines V3 HD textures, made by mmv3_hdpack.py from your own disc\n; version=%d passes=%d%s gpu=%s\n' % (VERSION, passes, ' ai=failed' if failed else '', 'auto' if gpu is None else gpu))
+        if card: f.write('; pass 2 on: %s\n' % card)
 
 def check_old(a):
     """a finished pass 2 picture of version 3 to 5 -> (its name, 1 good, 2 good and its new outline is in fixed, 0 rightly absent, -1 damaged,
@@ -386,32 +396,76 @@ def check_old(a):
     if rgba == b: return name, 1
     g.png(os.path.join(fixed, name), W, H, bytes(rgba)); return name, 2
 
-def pass_2(exe, pairs, say, tmp, pool, p0, p1, p2):
-    """the AI on these (texture, palette) pairs -> (pictures, damaged ones, the folder of the good ones, what failed or None)"""
-    src, dst, hd = (os.path.join(tmp, d) for d in ('src', 'dst', 'hd'))
-    for d in (src, dst, hd): os.makedirs(d)
+LOST = b'failed -4'          # what Real-ESRGAN prints when the graphics card stopped (VK_ERROR_DEVICE_LOST); it then returns noise and still ends with 0
+SECOND = re.compile(r'Intel(?!.* Arc\(TM\) [AB]\d)|Radeon(\(TM\))?( Vega \d+| \d+M)? Graphics|llvmpipe|SwiftShader|Microsoft', re.I)     # chips that help a real card
+
+def last(text): return next((v.strip()[-200:] for v in reversed(text.split('\n')) if v.strip()), 'no message')
+
+def ask_ai(exe, card, src, dst, say, state):
+    return say.run([exe, '-i', os.path.abspath(src), '-o', os.path.abspath(dst), '-n', MODEL, '-s', '2', '-f', 'png'] + (['-g', str(card)] if card is not None else []),
+                   state, LOST, cwd=os.path.dirname(exe))
+
+def cards(exe, say, tmp):
+    """the graphics cards that Real-ESRGAN finds, [(number, name)], real cards first; [] when it names none. It is given nothing to do."""
+    src, dst = (os.path.join(tmp, d) for d in ('none', 'none-out')); os.makedirs(src, exist_ok=True); os.makedirs(dst, exist_ok=True)
+    text = ask_ai(exe, None, src, dst, say, lambda: None)[1]
+    found = dict((int(n), name) for n, name in re.findall(r'^\[(\d+) (.+?)\]\s+queueC', text, re.M))
+    return sorted(found.items(), key=lambda c: (bool(SECOND.search(c[1])), c[0]))
+
+def try_card(exe, card, say, tmp):
+    """one small made-up picture first: a card that fails can blank the player's screen, so it must not get thousands. -> None, or what is wrong"""
+    src, dst = (os.path.join(tmp, 'try-%s' % d) for d in ('src', 'dst'))
+    for d in (src, dst): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    n = 288; b = bytearray()
+    for y in range(n):
+        for x in range(n):
+            ring = ((x - 144) ** 2 + (y - 144) ** 2) // 1600
+            b += bytes((230, 60, 40) if ring % 3 == 1 else (40 + x // 3, 170 - y // 4, 90) if ring % 3 else (30, 60, 100 + y // 3)) + b'\xff'
+    g.png(os.path.join(src, 'test.png'), n, n, bytes(b)); out = os.path.join(dst, 'test.png')
+    code, err = ask_ai(exe, card, src, dst, say, lambda: say.check())
+    if LOST.decode() in err: return 'the graphics card stopped (Vulkan error -4)'
+    if code or not os.path.exists(out): return 'Real-ESRGAN failed: ' + last(err)
+    try: W, H, c, p = read_png(out)
+    except (OSError, ValueError, zlib.error, struct.error): return 'the test picture cannot be read'
+    return 'the test picture came back damaged' if (W, H) != (n * 2, n * 2) or damaged([p[k::c] for k in range(3)], W, (n, n, 4, bytes(b))) else None
+
+def pass_2(exe, pairs, say, tmp, pool, p0, p1, p2, gpu=None):
+    """the AI on these (texture, palette) pairs -> (pictures, damaged ones, the folder of the good ones, what failed or None, note about the card
+    or None). gpu: the card the player chose; without it the first card, then once another one. say.card: the one that did the work"""
+    src = os.path.join(tmp, 'src'); os.makedirs(src); what = []
     n = sum(say.pool(pool.imap_unordered(ai_before, [(j, q, src) for j, q in pairs]), len(pairs), p0, p1, 'Preparing pass 2'))
-    done = lambda: len(os.listdir(dst)); say(p1, 'Pass 2: AI', True)
-    code, err = say.run([exe, '-i', os.path.abspath(src), '-o', os.path.abspath(dst), '-n', MODEL, '-s', '2', '-f', 'png'],
-                        lambda: say(p1 + (p2 - p1) * done() / max(n, 1), 'Pass 2: AI: %d of %d' % (done(), n)), cwd=os.path.dirname(exe))
-    if code or done() != n: return n, 0, hd, 'Real-ESRGAN failed (%d of %d pictures); it needs a graphics card with Vulkan or Metal. %s' % (done(), n, err.strip())
-    r = say.pool(pool.imap_unordered(ai_after, [(j, q, src, dst, hd) for j, q in pairs]), len(pairs), p2, .99, 'Finishing')
-    return n, r.count(-1), hd, None
+    say(p1, 'Pass 2: testing the graphics card', True); found = cards(exe, say, tmp)
+    if gpu is not None: todo = [(gpu, dict(found).get(gpu, 'graphics card %d' % gpu))]
+    else: todo = found[:1] + [c for c in found if c[1] != found[0][1]][:1] or [(None, 'the graphics card')]       # not a twin of the first: same driver, same fault
+    for turn, (card, name) in enumerate(todo):
+        if turn: say(p1, 'Pass 2: testing ' + name, True)
+        bad = 0; dst, hd = (os.path.join(tmp, '%s-%d' % (d, turn)) for d in ('dst', 'hd')); os.makedirs(dst); os.makedirs(hd); why = try_card(exe, card, say, tmp)
+        if not why:
+            done = lambda: len(os.listdir(dst)); say(p1, 'Pass 2: AI', True)
+            code, err = ask_ai(exe, card, src, dst, say, lambda: say(p1 + (p2 - p1) * done() / max(n, 1), 'Pass 2: AI: %d of %d' % (done(), n)))
+            if LOST.decode() in err: why = 'the graphics card stopped (Vulkan error -4) after %d of %d pictures' % (done(), n)
+            elif code or done() != n: why = 'Real-ESRGAN failed (%d of %d pictures): %s' % (done(), n, last(err))
+            else:
+                bad = say.pool(pool.imap_unordered(ai_after, [(j, q, src, dst, hd) for j, q in pairs]), len(pairs), p2, .99, 'Finishing').count(-1)
+                if bad * 20 > max(n, 20): why = 'the graphics card returned damaged pictures (%d of %d)' % (bad, n)
+        if not why: say.card = name; return n, bad, hd, None, '%s was used, because %s failed: %s' % (name, todo[0][1], what[0][1]) if turn else None
+        what.append((name, why)); print('pass 2 on %s: %s' % (name, why), file=sys.stderr, flush=True)
+    return n, 0, hd, '. '.join('%s: %s' % w for w in what) + '. Pass 2 needs a graphics card with Vulkan or Metal', None
 
 def on_backdrop(a):
     job, pal = a; w, h, px = unpack(job); return backdrop(px if pal is None else [pal[v] for v in px], w, h) is not None
 
 def upgrade(a, say, tmp, pool):
     """versions 5 and 6 make some pictures of versions 3 to 5 in another way (the outline round see-through colours; drawings smoothed on a
-    plain background) and refuse damaged ones: keep the pack that is there, check it, make those pictures again, and move it to its new
-    folder. Returns (passes, note, False), or None when the pack must be made again."""
-    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (3, 4, 5) and untouched(f)), None)
+    plain background) and refuse damaged ones; version 7 adds the pictures of the game's programs: keep the pack that is there, check it, make
+    those pictures, and move it to its new folder. Returns (passes, note, False), or None when the pack must be made again."""
+    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (3, 4, 5, 6) and untouched(f)), None)
     if not old or (old != a.out and os.path.exists(os.path.join(a.out, IMAGES))): return None
-    passes = info(old)[1]
-    with open(os.path.join(old, 'Hashes.ini')) as f: failed = 'ai=failed' in f.read()
-    if a.ai and passes < 2 and not failed: return None
+    version, passes = info(old)
+    if a.ai and (passes < 2 or a.gpu is not None): return None                  # another graphics card may do pass 2 now
     say(.05, 'Reading the disc', True); images = os.path.join(old, IMAGES)
-    jobs = collect(a.source if os.path.isdir(a.source) else read_disc(a.source, os.path.join(tmp, 'check')))
+    mmv3 = a.source if os.path.isdir(a.source) else read_disc(a.source, os.path.join(tmp, 'check')); jobs = collect(mmv3, False); every = collect(mmv3)
+    known = {(j['crc'], j['mode']) for j in jobs}; new = [j for j in every if (j['crc'], j['mode']) not in known]
     want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}; bad = []; n = 0; fixed = os.path.join(tmp, 'fixed'); os.makedirs(fixed)
     if passes == 2:
         pairs = [(j, q, images, fixed) for j in jobs for q in (j['pals'] or [None])]
@@ -420,13 +474,15 @@ def upgrade(a, say, tmp, pool):
             if ok: want.add(name); n += 1
             if ok < 0: bad.append(name)
     if want != set(os.listdir(images)) or bad and len(bad) * 20 > n: return None
-    if a.ai and passes == 2:                          # without the AI, or when it fails, these pictures stay as they are
-        pairs = [(j, q) for j in jobs for q in (j['pals'] or [None])]
-        pairs = [p for p, b in zip(pairs, say.pool(pool.imap(on_backdrop, pairs), len(pairs), .4, .5, 'Looking for pictures to improve')) if b]
+    for j in new: make_plain((j, fixed))
+    if a.ai and passes == 2:                          # without the AI, or when it fails, these pictures stay as they are, or use pass 1
+        pairs = [(j, q) for j in jobs for q in (j['pals'] or [None])]; had = {(j['crc'], pal_crc(q)) for j, q in pairs}
+        pairs = [p for p, b in zip(pairs, say.pool(pool.imap(on_backdrop, pairs), len(pairs), .4, .5, 'Looking for pictures to improve')) if b] if version < 6 else []
+        pairs += [(j, q) for j in every for q in (j['pals'] or [None]) if (j['crc'], pal_crc(q)) not in had]
         try: exe = find_ai(a.ai) if a.ai != 'download' else get_ai(a.ai_cache or os.path.join(a.out, 'tools'), say)
         except NoAI: exe = None
         if exe and pairs:
-            hd = pass_2(exe, pairs, say, tmp, pool, .5, .6, .9)
+            hd = pass_2(exe, pairs, say, tmp, pool, .5, .6, .9, a.gpu)
             if not hd[3]:
                 for name in os.listdir(hd[2]):
                     if name in bad: bad.remove(name)
@@ -439,7 +495,7 @@ def upgrade(a, say, tmp, pool):
     for name in os.listdir(fixed): os.replace(os.path.join(fixed, name), os.path.join(images, name))
     if passes < 2:
         for j in plain.values(): make_plain((j, images))
-    write_ini(a.out, passes, failed)
+    write_ini(a.out, passes, card=say.card)
     return passes, '%d of %d pictures were damaged by the graphics card and now use pass 1' % (len(bad), n) if bad else None, False
 
 def build(a, say, tmp, pool):
@@ -457,15 +513,17 @@ def build(a, say, tmp, pool):
     if not n: sys.exit('no texture found in ' + mmv3)
     say.pool(pool.imap_unordered(make_plain, [(j, new) for j in jobs]), n, .1, end, 'Pass 1: clean-up')
     if not exe: return 1, why, again
-    n, bad, hd, err = pass_2(exe, [(j, q) for j in jobs for q in (j['pals'] or [None])], say, tmp, pool, end, .45, .85)
+    n, bad, hd, err, other = pass_2(exe, [(j, q) for j in jobs for q in (j['pals'] or [None])], say, tmp, pool, end, .45, .85, a.gpu)
     if err: return 1, err, False
-    if bad * 20 > n: return 1, 'this graphics card returned damaged pictures (%d of %d)' % (bad, n), False
     for f in os.listdir(hd): os.replace(os.path.join(hd, f), os.path.join(new, f))
-    return 2, '%d of %d pictures came back damaged from the graphics card and keep pass 1' % (bad, n) if bad else None, False
+    note = ['%d of %d pictures came back damaged from the graphics card and keep pass 1' % (bad, n)] if bad else []
+    if other: note.insert(0, other)
+    return 2, '. '.join(note) or None, False
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('source'); p.add_argument('--out', required=True); p.add_argument('--ai', nargs='?', const='download')
+    p.add_argument('--gpu', type=int, help='graphics card for pass 2: 0, 1, 2... (default: the first real one, then another one when that one fails)')
     p.add_argument('--ai-cache', help='where the downloaded Real-ESRGAN is kept (default: <pack dir>/tools)')
     p.add_argument('--launcher', action='store_true', help=argparse.SUPPRESS); p.add_argument('--moved-from', help=argparse.SUPPRESS)
     p.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) // 2)); a = p.parse_args(); a.keep_if_no_ai = a.launcher
@@ -482,7 +540,7 @@ def main():
             say(.99, 'Installing the pack', True); new = os.path.join(tmp, 'new')
             if os.path.isdir(out):                    # pictures that the player changed are kept aside
                 os.rename(out, os.path.join(tmp, 'old') if untouched(a.out) else os.path.join(a.out, 'your-pictures-%d' % time.time()))
-            os.rename(new, out); write_ini(a.out, passes, why and passes < 2 and not again)
+            os.rename(new, out); write_ini(a.out, passes, why and passes < 2 and not again, a.gpu, say.card)
     if a.moved_from and passes and os.path.realpath(a.moved_from) != os.path.realpath(a.out):    # up to 0.11.1 the pack was in the player's folder
         old = os.path.join(a.moved_from, IMAGES)      # removed only when it holds nothing that the new pack does not have
         if untouched(a.moved_from) and is_ours(a.moved_from) and set(os.listdir(old)) <= set(os.listdir(out)): shutil.rmtree(old, ignore_errors=True)
@@ -490,8 +548,8 @@ def main():
             for f in ('Hashes.ini', 'status.txt'):
                 try: os.remove(os.path.join(a.moved_from, f))
                 except OSError: pass
-    n = len(os.listdir(out)); text = '%d HD pictures, %s' % (n, 'pass 1 and pass 2 (AI)' if passes == 2 else 'pass 1 only')
-    if why: text += '. ' + why[:140]
+    n = len(os.listdir(out)); text = '%d HD pictures, %s' % (n, 'pass 1 and pass 2 (AI)' + (' on ' + say.card if say.card else '') if passes == 2 else 'pass 1 only')
+    if why: text += '. ' + why[:240]
     with open(os.path.join(a.out, 'status.txt'), 'w') as f: f.write(text + '\n')
     say(1, text, True)
 

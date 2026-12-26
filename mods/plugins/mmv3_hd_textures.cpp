@@ -25,11 +25,12 @@ using namespace PSXRecompV4;
 namespace {
 
 constexpr const char* kTool = "mmv3_hdpack.py";
-constexpr int kToolVersion = 6; /* VERSION in mmv3_hdpack.py */
+constexpr int kToolVersion = 7; /* VERSION in mmv3_hdpack.py */
 
 struct Pack {
     bool present = false, ours = false, ai_failed = false;
     int version = 0, passes = 0;
+    std::string gpu; /* the card chosen for pass 2, or "auto" */
 };
 
 Pack read_pack(const fs::path& dir) {
@@ -45,6 +46,8 @@ Pack read_pack(const fs::path& dir) {
         if (version != std::string::npos) pack.version = std::atoi(line.c_str() + version + 8);
         if (passes != std::string::npos) pack.passes = std::atoi(line.c_str() + passes + 7);
         if (line.find("ai=failed") != std::string::npos) pack.ai_failed = true;
+        const size_t gpu = line.find("gpu=");
+        if (gpu != std::string::npos) pack.gpu = line.substr(gpu + 4, line.find_first_of(" \r", gpu) - gpu - 4);
     }
     return pack;
 }
@@ -57,12 +60,21 @@ const fs::path& set_pack_dir(const ModPrepareContext& context) {
     return pack_dir = context.application_dir / "mods" / "texture-packs" / "SLES-00016-dualpass";
 }
 
+/* The graphics card chosen for pass 2: each choice is a hidden input (see the manifest). */
+std::string wanted_gpu(const ModPrepareContext& context) {
+    for (const char* n : {"0", "1", "2", "3"})
+        if (context.inputs.count(std::string("gpu") + n)) return n;
+    return "auto";
+}
+
 /* 0.10.0 packs have no version line: they are made again once. */
-bool up_to_date(const Pack& pack, bool want_ai) {
+bool up_to_date(const Pack& pack, bool want_ai, const std::string& gpu) {
     if (!pack.present) return false;
     if (!pack.ours) return true; /* the player's own pack: never touched */
     if (pack.version != kToolVersion) return false;
-    return !want_ai || pack.passes == 2 || pack.ai_failed;
+    if (!want_ai) return true;
+    if (pack.gpu == gpu) return pack.passes == 2 || pack.ai_failed;
+    return pack.passes == 2 && gpu == "auto"; /* another card was chosen: make it again there */
 }
 
 fs::path find_tool(const fs::path& app) {
@@ -156,7 +168,8 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
     const fs::path pack = set_pack_dir(context);
     /* The hidden "ai" input exists only while the option is on (see the manifest). */
     const bool want_ai = context.inputs.count("ai") != 0;
-    if (up_to_date(read_pack(pack), want_ai)) return true;
+    const std::string gpu = wanted_gpu(context);
+    if (up_to_date(read_pack(pack), want_ai, gpu)) return true;
     if (!context.progress) { /* netplay, or no launcher: never hold the start without a progress view */
         std::fprintf(stderr, "mmv3.hd-textures: the pack is not ready; start once from the launcher to make it\n");
         return true;
@@ -170,6 +183,7 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
                                      "--out", psx_path::utf8(pack), "--launcher",
                                      "--moved-from", psx_path::utf8(pack.parent_path() / "SLES-00016")};
     if (want_ai) args.insert(args.end(), {"--ai", "--ai-cache", psx_path::utf8(context.cache_root / "mmv3-hd")});
+    if (want_ai && gpu != "auto") args.insert(args.end(), {"--gpu", gpu});
     SDL_Process* process = start_tool(std::move(args));
     if (!process) {
         reason = "Python 3 was not found. Install it, or turn HD Textures off to play without it.";
@@ -181,7 +195,7 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
 }
 
 bool cached(const ModPrepareContext& context, std::map<std::string, fs::path>&, std::string& reason) {
-    if (up_to_date(read_pack(set_pack_dir(context)), context.inputs.count("ai") != 0)) return true;
+    if (up_to_date(read_pack(set_pack_dir(context)), context.inputs.count("ai") != 0, wanted_gpu(context))) return true;
     reason = "the HD pack is not ready";
     return false;
 }

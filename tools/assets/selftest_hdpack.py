@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest_hdpack.py: run mmv3_hdpack.py on a made-up texture (no game data) and check the pack it writes. Used by the kit tests.
 With --ai it also downloads Real-ESRGAN and runs pass 2; a computer without a usable graphics card must fall back to pass 1."""
-import os, random, re, shutil, struct, subprocess, sys, tempfile, time, zlib
+import contextlib, io, multiprocessing.pool, os, random, re, shutil, struct, subprocess, sys, tempfile, time, zlib
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.dont_write_bytecode = True
 import mmv3_hdpack as tool
 cpp = os.path.join(here, '..', '..', 'mods', 'plugins', 'mmv3_hd_textures.cpp')                      # the launcher's copy of the version
@@ -52,6 +52,41 @@ back = tool.backdrop(disc(lambda x, y: (x * 5 + y * 3) % 4 / 4 + .25), 16, 16)
 assert back == 4 | 2 << 5 | 12 << 10, 'the background of a smoothed drawing is not found: %r' % back
 assert tool.backdrop(disc(lambda x, y: 0), 16, 16) is None, 'a drawing with a clean edge has no background'
 assert tool.fill(disc(lambda x, y: 1), 16, 16)[0] == back and 0 not in tool.fill(disc(lambda x, y: 0), 16, 16), 'the empty part is not filled'
+
+# A card that stops, or returns noise: it must not get the other pictures, the next one must do them, and the player's choice is respected.
+# The program that stands in for Real-ESRGAN says what the real one said on a GeForce RTX 5090, with noise and exit code 0.
+FAKE = r"""import os, sys, time
+sys.path.insert(0, HERE); import mmv3_hdpack as tool
+a = sys.argv; card = int(a[a.index('-g') + 1]) if '-g' in a else 0; src, dst = a[a.index('-i') + 1], a[a.index('-o') + 1]; names = sorted(os.listdir(src))
+for k, n in enumerate(NAMES): sys.stderr.write('[%d %s]  queueC=2[8]  queueG=0[16]  queueT=1[2]\n[%d %s]  bugsbn1=0  bugbilz=0\n' % (k, n, k, n))
+sys.stderr.flush(); how = HOW[card]; open(LOG, 'a').write('%d:%d ' % (card, len(names))) if names else 0
+for i, name in enumerate(names):
+    if how == 'late' and name != 'test.png' or how == 'stops':
+        if i == 0: sys.stderr.write('vkWaitForFences failed -4\nvkQueueSubmit failed -4\n'); sys.stderr.flush(); time.sleep(3)
+        how = 'noise'
+    w, h, c, b = tool.read_png(os.path.join(src, name)); big = b''.join(b[(y // 2 * w + x // 2) * c:(y // 2 * w + x // 2) * c + 3] + b'\xff' for y in range(h * 2) for x in range(w * 2))
+    tool.g.png(os.path.join(dst, name), w * 2, h * 2, os.urandom(len(big)) if how == 'noise' else big)
+"""
+class Quiet(tool.Report):
+    def __call__(self, *a): pass
+def test_cards():
+    rtx, intel = 'NVIDIA GeForce RTX 5090', 'Intel(R) UHD Graphics 770'; pal = tuple([0] + [0x8000 | k * 2114 for k in range(1, 16)]); pairs = []
+    for k in range(3):
+        d = bytes((x * 7 + y * 3 + k) & 255 for y in range(16) for x in range(8)); pairs.append((dict(crc=zlib.crc32(d), mode=0, img=dict(w=4, h=16, data=d), pals=[pal]), pal))
+    for names, how, gpu, used, asked in (((rtx, intel), ('good', 'good'), None, rtx, '0:1 0:3'), ((intel, rtx), ('good', 'good'), None, rtx, '1:1 1:3'),
+            ((rtx, intel), ('stops', 'good'), None, intel, '0:1 1:1 1:3'), ((rtx, intel), ('noise', 'good'), None, intel, '0:1 1:1 1:3'),
+            ((rtx, intel), ('late', 'good'), None, intel, '0:1 0:3 1:1 1:3'), ((rtx, intel), ('stops', 'noise'), None, None, '0:1 1:1'),
+            ((rtx, rtx), ('stops', 'good'), None, None, '0:1'), ((rtx, intel), ('good', 'stops'), 1, None, '1:1'), ((rtx, intel), ('stops', 'good'), 1, intel, '1:1 1:3')):
+        with multiprocessing.pool.ThreadPool(2) as pool, tempfile.TemporaryDirectory() as t:
+            fake, log = os.path.join(t, 'fake.py'), os.path.join(t, 'log')
+            with open(fake, 'w', encoding='utf-8') as f: f.write(FAKE.replace('HERE', repr(here)).replace('NAMES', repr(names)).replace('HOW', repr(how)).replace('LOG', repr(log)))
+            say = Quiet(False); real = say.run; say.run = lambda cmd, *a, **kw: real([sys.executable, '-B', fake] + cmd[1:], *a, **kw)
+            with contextlib.redirect_stderr(io.StringIO()): n, bad, hd, why, note = tool.pass_2(os.path.join(t, 'ai'), pairs, say, t, pool, 0, 0, 0, gpu)
+            case = names, how, gpu; assert open(log).read().split() == asked.split(), ('pictures sent', open(log).read(), case)
+            assert say.card == used and (why is None) == (used is not None) and bad == 0, (say.card, why, case)
+            assert used is None or len(os.listdir(hd)) == 3, ('pictures', case)
+            assert bool(note) == (len({x[0] for x in asked.split()}) > 1 and used is not None), (note, case)
+test_cards()
 
 def test_launcher(source, out, expected):
     # The launcher keeps stdin open until the user cancels. communicate() would
