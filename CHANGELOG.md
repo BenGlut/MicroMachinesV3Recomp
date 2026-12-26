@@ -4,7 +4,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.11.6 (2026-12-26)
 
-- **The moving figures of the menus are now HD**: the sumo wrestlers, the walking children, the dog, the kite, the shining cup and the other animations, 277 more pictures. The programs of the menus store them as a first picture followed by changes; the tool now rebuilds every picture of the 40 animations, in the five languages. A pack made by an earlier version is completed, not made again.
+- **The moving figures of the menus are now HD**: the sumo wrestlers, the walking children, the dog, the kite, the shining cup and the other animations, 277 more pictures. The programs of the menus store them as a first picture followed by changes; the tool now rebuilds every picture of the 40 animations, in the five languages. A pack made by an earlier version is completed, not made again: 27 seconds for a 0.11.5 pack on an Apple M1, with the same result as a new pack. With the two sumo wrestlers moving, every picture drawn is HD (97.9 % before); in the menus of the five languages, 99.9 %.
 - **Still original**: the films (intro and moving portraits) and the shadows of objects on the tables.
 
 ## 0.11.5 (2026-12-26)

@@ -240,6 +240,12 @@ passes:
 The result is 4 times larger in each direction. Pass 2 downloads Real-ESRGAN once (about 50 MB) and needs a graphics
 card with Vulkan or Metal. Without it, pass 1 is used alone.
 
+<p align="center">
+  <img src="docs/hd/menu-animation.png" alt="A moving sumo wrestler of the menus, the same moment of the game: the original picture on the left, DualPass HD on the right" width="760">
+</p>
+
+The moving figures of the menus are HD too, since 0.11.6. The same moment of the game, 4x resolution: original on the left, HD on the right.
+
 **What stays original for now**: the films (intro and moving portraits) and the shadows of objects on the tables. What was counted is in [`docs/hd-coverage.json`](docs/hd-coverage.json).
 
 **For the best picture**, choose an internal resolution of 4x or more. HD textures need the OpenGL renderer.

@@ -4,7 +4,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **New in 0.11.6**: the moving figures of the menus in HD
 
-- **277 more HD pictures**: the sumo wrestlers, the walking children, the dog, the kite, the shining cup and the other animations of the menus, in all five languages. If you already have an HD pack, keep it (see *Updating*): the new kit completes it.
+- **277 more HD pictures**: the sumo wrestlers, the walking children, the dog, the kite, the shining cup and the other animations of the menus, in all five languages. If you already have an HD pack, keep it (see *Updating*): the new kit completes it, in about half a minute on our Mac with an M1 chip.
 - **Still original**: the films (intro and moving portraits) and the shadows of objects on the tables.
 
 **New in 0.11.5**: races at full speed from the first start
