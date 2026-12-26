@@ -1,30 +1,30 @@
 {
- "version": "0.11.5",
- "where": "macOS (Apple M1), OpenGL 4x. Menus counted with the 0.11.4 pack tool, which is the same in 0.11.5; start and races with the 0.11.5 kit. Each race: 30 s, engine counters, difference between start and end.",
+ "version": "0.11.6",
+ "where": "macOS (Apple M1), OpenGL 4x. Menus counted with the 0.11.6 pack, in the 0.11.4 game program; start and races with the 0.11.5 kit and its pack (0.11.6 only adds pictures of the menus). Each race: 30 s, engine counters, difference between start and end.",
  "scenes": {
   "start and intro": [
    13048,
    13048
   ],
   "menus en": [
-   910026,
-   915026
+   911236,
+   911980
   ],
   "menus fr": [
-   818184,
-   822382
+   851082,
+   851634
   ],
   "menus de": [
-   891594,
-   895914
+   899118,
+   899764
   ],
   "menus it": [
-   774276,
-   778500
+   854680,
+   855232
   ],
   "menus es": [
-   871016,
-   875452
+   877486,
+   878228
   ],
   "race, breakfast table": [
    301414,
@@ -62,7 +62,6 @@
  },
  "left_out": [
   "shadows of the objects on the tables (forks, glasses, napkins, pens): not stored as normal pictures in the files, their source is not found yet; in the restaurant, 28 of the 36 pictures without a source in the pack are such shadows",
-  "intro film and the moving portraits of the characters (84 .STR files): films, not textures",
-  "about 70 small animation pictures of the menus (walking figures, dog, kite, shining cup): stored as animations in FRONTEND.ENG, .FRA, .GER, .ITA, .SPA; the tool only reads the first picture of each; planned for the next version"
+  "intro film and the moving portraits of the characters (84 .STR files): films, not textures"
  ]
 }
