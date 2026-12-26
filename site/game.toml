@@ -27,9 +27,9 @@ windows = []
 linux = ["cmake", "ninja", "python3 (3.11 or newer)", "gcc/g++ or clang"]
 
 [build]
-time = "about 2 minutes"
-memory = ""
-measured_on = "Apple Silicon Mac"
+time = "about 5 and a half minutes"
+memory = "up to 3.8 GB"
+measured_on = "Apple M1"
 
 [systems]
 macos = "played"

@@ -139,7 +139,8 @@ brew install cmake ninja
    - **PlayStation BIOS**: leave it as it is. The free OpenBIOS is included; no BIOS file needed.
    - **Disc image**: click **Browse Disc** and choose your `.cue` file.
    - Click **Generate & rebuild…**
-3. Wait while the game is built: about **2 minutes** on an Apple Silicon Mac. The launcher then
+3. Wait while the game and its races are built: about **5 and a half minutes** on an Apple M1. The
+   finished folder takes 1.7 GB, and the setup uses up to 3.8 GB of memory. The launcher then
    restarts by itself.
 4. Click **▶ PLAY**. Enjoy!
 
