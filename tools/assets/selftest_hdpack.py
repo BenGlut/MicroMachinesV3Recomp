@@ -3,7 +3,7 @@
 With --ai it also downloads Real-ESRGAN and runs pass 2; a computer without a usable graphics card must fall back to pass 1."""
 import contextlib, io, multiprocessing.pool, os, random, re, shutil, struct, subprocess, sys, tempfile, time, zlib
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.dont_write_bytecode = True
-import mmv3_hdpack as tool
+import mmv3_hdpack as tool, mmv3_gfx as g
 cpp = os.path.join(here, '..', '..', 'mods', 'plugins', 'mmv3_hd_textures.cpp')                      # the launcher's copy of the version
 if os.path.isfile(cpp):
     v = int(re.search(r'kToolVersion = (\d+)', open(cpp, encoding='utf-8').read()).group(1))
@@ -120,11 +120,19 @@ with tempfile.TemporaryDirectory() as t:
     pal = struct.pack('<16H', *[0] + [0x8000 | k * 2114 for k in range(1, 16)])
     tim = struct.pack('<II', 0x10, 8) + struct.pack('<IHHHH', 44, 0, 480, 16, 1) + pal + struct.pack('<IHHHH', 12 + len(img), 640, 0, 4, 16) + img
     open(os.path.join(t, 'MMV3', 'FRONTEND', 'TEST.DAT'), 'wb').write(tim)
+    whole = bytes(255 - v if v != 0 else 1 for v in img); step = bytearray(whole); step[40:43] = b'\x12\x34\x56'                   # an animation: a whole picture, then two changes
+    body = b''; where = []; last = bytearray(step); last[3] = 0x77
+    for kind, d in ((0, whole), (2, b'\xff\x25\x12\x34\x56'), (1, b''), (2, b'\xff\x00\x77')):
+        where.append(16 + len(body)); body += struct.pack('<II', kind, len(d)) + d + bytes(-len(d) % 4)
+    moving = struct.pack('<IHHI8x4H', 44 + len(body), 3, 4, 0, 640, 0, 4, 16) + struct.pack('<4I', *where) + body
+    assert g.animation(moving + bytes(8), 0) == (640, 0, 4, 16, [whole, bytes(step), bytes(step), bytes(last)]), 'the animation is not read back'
+    open(os.path.join(t, 'MMV3', 'FRONTEND', 'FRONTEND.ENG'), 'wb').write(tim + moving + bytes(64))
     out = os.path.join(t, 'pack'); ai = sys.argv[1:] + (['--ai-cache', os.path.join(t, 'ai')] if '--ai' in sys.argv else [])        # beside the pack, as the launcher does
     subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', out, '--jobs', '2'] + ai, check=True)
     p = os.path.join(out, 'mmv3-texture-replacements', '%08x-index.png' % zlib.crc32(img)); b = open(p, 'rb').read()
     assert struct.unpack('>II', b[16:24]) == (64, 64), 'the picture is not 4 times larger'
     assert os.path.isfile(os.path.join(out, 'Hashes.ini')), 'Hashes.ini is missing'
+    for d in (whole, step, last): assert os.path.isfile(os.path.join(os.path.dirname(p), '%08x-index.png' % zlib.crc32(d))), 'a picture of the animation is missing'
     status = open(os.path.join(out, 'status.txt')).read().strip(); print(status)
     if '--ai' in sys.argv: assert 'pass 2 (AI)' in status or 'Real-ESRGAN failed' in status, 'Real-ESRGAN was not downloaded'
     else: test_launcher(os.path.join(t, 'MMV3'), os.path.join(t, 'launcher-pack'), p)
@@ -139,7 +147,11 @@ with tempfile.TemporaryDirectory() as t:
     # that this tool did not make, stays as it is and a new pack is made.
     def old_pack(name, version=3):
         d = os.path.join(t, name); shutil.copytree(out, d); os.makedirs(os.path.join(d, 'replacements')); ini = os.path.join(d, 'Hashes.ini')
-        text = open(ini).read(); open(ini, 'w').write(text.replace('version=%d' % tool.VERSION, 'version=%d' % version)); return d
+        text = open(ini).read(); open(ini, 'w').write(text.replace('version=%d' % tool.VERSION, 'version=%d' % version))
+        for x in (whole, step, last):                                                                # the animations are new in version 8
+            for f in [f for f in os.listdir(os.path.join(d, 'mmv3-texture-replacements')) if f.startswith('%08x-' % zlib.crc32(x))]:
+                os.remove(os.path.join(d, 'mmv3-texture-replacements', f))
+        os.utime(ini); return d
     def move(old, new):
         subprocess.run([sys.executable, os.path.join(here, 'mmv3_hdpack.py'), os.path.join(t, 'MMV3'), '--out', os.path.join(t, new), '--jobs', '2', '--moved-from', old] + ai, check=True, stdout=subprocess.DEVNULL)
         made = os.path.join(t, new, 'mmv3-texture-replacements'); assert sorted(os.listdir(made)) == sorted(os.listdir(os.path.dirname(p))), 'the moved pack is not complete'

@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmv3_gfx as g, mmv3_iso as iso
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 7      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 8      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'mmv3-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -260,10 +260,11 @@ def read_disc(path, tmp):
     if not found: sys.exit('no MMV3 folder on this disc: is it Micro Machines V3 (Europe)?')
     return found
 
-def collect(mmv3, programs=True):
-    """the pictures of the disc, each with its palettes; programs=False: only the .DAT files, as up to version 6"""
+def collect(mmv3, version=VERSION):
+    """the pictures of the disc, each with its palettes, as in that version of the pack: up to 6 only the .DAT files, 7 also the pictures in the
+    game's programs, 8 also the animations of the menus"""
     jobs = {}
-    for fam, f, ei, i, lab, tb in itertools.chain(g.iter_sources(mmv3), g.iter_programs(mmv3) if programs else ()):
+    for fam, f, ei, i, lab, tb in itertools.chain(g.iter_sources(mmv3), g.iter_programs(mmv3) if version > 6 else (), g.iter_animations(mmv3) if version > 7 else ()):
         t = g.parse_tim(tb)
         if not t or not t['img'] or t['mode'] > 2: continue
         n = {0: 16, 1: 256, 2: 0}[t['mode']]; crc = zlib.crc32(t['img']['data'])
@@ -379,7 +380,7 @@ def write_ini(folder, passes, failed=False, gpu=None, card=None):
         if card: f.write('; pass 2 on: %s\n' % card)
 
 def check_old(a):
-    """a finished pass 2 picture of version 3 to 6 -> (its name, 1 good, 2 good and its new outline is in fixed, 0 rightly absent, -1 damaged,
+    """a finished pass 2 picture of version 3 to 7 -> (its name, 1 good, 2 good and its new outline is in fixed, 0 rightly absent, -1 damaged,
     -2 not as expected)"""
     job, pal, folder, fixed, version = a; name = '%08x-%08x.png' % (job['crc'], pal_crc(pal)); p = os.path.join(folder, name)
     w, h, px = unpack(job); col = px if pal is None else [pal[v] for v in px]
@@ -458,14 +459,14 @@ def on_backdrop(a):
 
 def upgrade(a, say, tmp, pool):
     """versions 5 and 6 make some pictures of versions 3 to 5 in another way (the outline round see-through colours; drawings smoothed on a
-    plain background) and refuse damaged ones; version 7 adds the pictures of the game's programs: keep the pack that is there, check it, make
-    those pictures, and move it to its new folder. Returns (passes, note, False), or None when the pack must be made again."""
-    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (3, 4, 5, 6) and untouched(f)), None)
+    plain background) and refuse damaged ones; version 7 adds the pictures of the game's programs, version 8 the animations of the menus: keep the pack
+    that is there, check it, make those pictures, and move it to its new folder. Returns (passes, note, False), or None when the pack must be made again."""
+    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (3, 4, 5, 6, 7) and untouched(f)), None)
     if not old or (old != a.out and os.path.exists(os.path.join(a.out, IMAGES))): return None
     version, passes = info(old)
     if a.ai and (passes < 2 or a.gpu is not None): return None                  # another graphics card may do pass 2 now
     say(.05, 'Reading the disc', True); images = os.path.join(old, IMAGES)
-    mmv3 = a.source if os.path.isdir(a.source) else read_disc(a.source, os.path.join(tmp, 'check')); jobs = collect(mmv3, False); every = collect(mmv3)
+    mmv3 = a.source if os.path.isdir(a.source) else read_disc(a.source, os.path.join(tmp, 'check')); jobs = collect(mmv3, version); every = collect(mmv3)
     known = {(j['crc'], j['mode']) for j in jobs}; new = [j for j in every if (j['crc'], j['mode']) not in known]
     want = {'%08x-%s.png' % (j['crc'], 'index' if j['pals'] else '00000000') for j in jobs}; bad = []; n = 0; fixed = os.path.join(tmp, 'fixed'); os.makedirs(fixed)
     if passes == 2:
