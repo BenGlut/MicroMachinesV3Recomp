@@ -2,6 +2,13 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
+**New in 0.11.3**: cleaner HD edges and a newer engine
+
+- **HD names and menu letters now have smooth edges**, without steps or dashes. If you already have an HD pack, keep it (see *Updating*): the new kit corrects it in less than a minute.
+- **Save states made with 0.11.2 or earlier do not load in this version**: save on the memory card before you update. Save states made from now on record what they need, so later versions can try them; when one does not fit, the game tells you.
+- **Windows: the kit can be built in a folder with accents or non-Latin letters** in its name.
+- Two texture packs in one folder no longer turn all HD textures off: the automatic pack stays on.
+
 **New in 0.11.2**: four corrections of the HD textures
 
 - **Your own pack and the automatic one no longer hide each other.** *HD Textures (from your disc)* alone shows the pack made from your disc. With *HD Texture Packs* on as well, your pack comes first and the automatic one fills in the rest.
@@ -25,8 +32,8 @@ Thanks to Gregware-p, who tested the HD textures on Windows and reported the fir
 **Updating**
 
 - Your memory cards, `card1.mcd` and `card2.mcd`, are in the old kit's `saves` folder, or in `build-release/saves` if you changed settings in the setup window. After the setup of the new kit, start the game once and quit, then copy them over the new ones, in the folder where the new kit made them. Keep the old folder until you have seen your saves.
-- The HD pack: copy the old kit's `build-release/mods/texture-packs/SLES-00016` too, and the new kit corrects it in less than a minute. Without it, the pack is made again in a few minutes.
-- Save states made before 0.9.0 do not load: save on the memory card first.
+- The HD pack: also copy the old kit's `build-release/mods/texture-packs/SLES-00016-dualpass` (up to 0.11.1: `SLES-00016`) to the same place in the new kit. Open the launcher with *HD Textures (from your disc)* on: it corrects the pack by itself, in less than a minute. Without it, the pack is made again in a few minutes.
+- Save states made with an older version do not load: save on the memory card first.
 
 **Tested**
 
