@@ -19,13 +19,13 @@
 #include "mod_plugins.h"
 #include "mmv3_shadows.h"
 
-enum { GP_BIT = 3240, SP_U0 = 120, SP_U1 = 124, SP_V1 = 48, AGREE_MIN = 900 };
+enum { SP_U0 = 120, SP_U1 = 124, SP_V1 = 48, AGREE_MIN = 900 };
 
 /* MICRO.<language>: after a cell has been uploaded; after the last object. */
 static const struct { uint32_t cell, end; } k_sites[] = {
     {0x8006D15Cu, 0x8006C5CCu}, {0x8006D1F4u, 0x8006C664u}, {0x8006D1A0u, 0x8006C610u},
     {0x8006D3ECu, 0x8006C85Cu}, {0x8006D374u, 0x8006C7E4u}};
-enum { CELL_WORD = 0x3BC20001, END_WORD = 0x26E40070 };
+enum { CELL_WORD = 0x3BC20001, END_WORD = 0x26E40070, LOAD_BIT = 0x8F83 };
 
 static ShadowPicture s_pic;
 static uint32_t *s_argb;
@@ -46,18 +46,21 @@ static void give(void) {
 }
 
 static void on_cell(CPUState *cpu, uint32_t address) {
-    (void)address;
     if (s_off || !gpu_hd_textures_replacements_enabled()) return;
+    /* The next instruction loads the number of the bit, from an address of its own in each language. */
+    const uint32_t load = psx_mod_read_word(address + 4u);
+    if (load >> 16 != LOAD_BIT) return;
     const Uint64 t0 = SDL_GetTicksNS();
     const uint32_t sp = cpu->gpr[29], src = cpu->gpr[16];
-    const int bit = (int)(psx_mod_read_word(cpu->gpr[28] + GP_BIT) & 3u);
+    const int bit = (int)(psx_mod_read_word(cpu->gpr[28] + (uint32_t)(int16_t)load) & 3u);
     const int u0 = psx_mod_read_byte(sp + SP_U0), u1 = psx_mod_read_byte(sp + SP_U1);
     const int v0 = (int)(cpu->gpr[23] & 255u), v1 = psx_mod_read_byte(sp + SP_V1);
     ++s_n.cells;
     if (bit == 0) give();
     for (int i = 0; i < SH_WORDS; ++i) s_pic.words[i] = psx_mod_read_half(src + (uint32_t)i * 2u);
-    /* Bits still to come hold what was in video memory before: keep them as the game has them. */
-    shadow_native_bits(&s_pic, bit == 0 ? 15u : (15u << bit) & 15u);
+    /* Bits still to come hold what was in video memory before: keep them as the game has them. The same for
+     * the bits before this one when the picture was begun without us (HD turned on while the race loads). */
+    shadow_native_bits(&s_pic, s_pic.cells ? (15u << bit) & 15u : 15u);
     ++s_pic.cells;
     if (u1 > u0 && v1 > v0) {
         int ow = 0, oh = 0;

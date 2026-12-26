@@ -36,16 +36,27 @@ static inline void shadow_hd_bit(ShadowPicture *s, int bit, const uint32_t *argb
     }
 }
 
-/* Share of the game's own 64x64 pixels that the HD silhouette shows alike, in thousandths. */
+/* How much of the shadow, in thousandths, the game's picture and the drawing share for one bit. The game thins its
+ * drawing by dropping pixels, so an edge may be one pixel off: only shadow with none of the other's within one pixel
+ * counts against it. 1000 when both are empty, 0 when one of them has lost the shadow. */
 static inline int shadow_agree(const ShadowPicture *s, int bit) {
-    int same = 0;
+    uint8_t game[SH_CELL + 2][SH_CELL + 2] = {{0}}, some[SH_CELL + 2][SH_CELL + 2] = {{0}}, most[SH_CELL + 2][SH_CELL + 2] = {{0}};
+    const int k = SH_HD / SH_CELL;
+    int alone = 0, either = 0;
     for (int v = 0; v < SH_CELL; ++v)
         for (int u = 0; u < SH_CELL; ++u) {
-            const int k = SH_HD / SH_CELL, n = (s->words[v * 16 + u / 4] >> ((u & 3) * 4 + bit)) & 1;
             int on = 0;
             for (int j = 0; j < k; ++j) for (int i = 0; i < k; ++i) on += (s->px[(v * k + j) * SH_HD + u * k + i] >> bit) & 1;
-            same += (on * 2 >= k * k) == n;
+            game[v + 1][u + 1] = (uint8_t)((s->words[v * 16 + u / 4] >> ((u & 3) * 4 + bit)) & 1);
+            some[v + 1][u + 1] = on > 0; most[v + 1][u + 1] = on * 2 >= k * k;
         }
-    return same * 1000 / (SH_CELL * SH_CELL);
+    for (int v = 1; v <= SH_CELL; ++v)
+        for (int u = 1; u <= SH_CELL; ++u) {
+            int by_game = 0, by_drawing = 0;
+            for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) { by_game |= game[v + j][u + i]; by_drawing |= some[v + j][u + i]; }
+            alone += (game[v][u] && !by_drawing) || (most[v][u] && !by_game);
+            either += game[v][u] || most[v][u];
+        }
+    return either ? 1000 - alone * 1000 / either : 1000;
 }
 #endif
