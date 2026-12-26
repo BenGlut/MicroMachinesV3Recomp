@@ -1,0 +1,32 @@
+name: Graphics card test
+on:
+  push:
+    branches: [nvidia-test]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: The real programs, on a machine without a graphics card
+        shell: cmd
+        run: |
+          mkdir "%RUNNER_TEMP%\a folder (1)"
+          xcopy /e /i /q tools\nvidia-test "%RUNNER_TEMP%\a folder (1)\t"
+          call "%RUNNER_TEMP%\a folder (1)\t\START-TEST.bat"
+      - name: Programs that stand in for a card that works, one that is lost, and one that returns noise
+        shell: powershell
+        run: |
+          $t = "$env:RUNNER_TEMP\a folder (1)\t"; $src = Get-Content -Raw tools\nvidia-test\selftest\Fake.cs
+          foreach ($round in @(@('good', 'noise'), @('lost', 'good'))) {
+            foreach ($p in @(@('old', 'realesrgan-ncnn-vulkan', $round[0]), @('new', 'upscayl-bin', $round[1]))) {
+              $d = "$t\work\$($p[0])"; if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force }; mkdir $d | Out-Null
+              Add-Type -TypeDefinition ($src.Replace('MODE', $p[2]).Replace('class Fake', "class Fake$($p[2])$($p[0])$($round[0])")) -OutputAssembly "$env:RUNNER_TEMP\f.exe" -OutputType ConsoleApplication -ReferencedAssemblies System.Drawing
+              Move-Item "$env:RUNNER_TEMP\f.exe" -Destination ([Management.Automation.WildcardPattern]::Escape("$d\$($p[1]).exe")) -Force
+            }
+            & "$t\START-TEST.bat"
+            python tools\nvidia-test\selftest\same.py "$t" $round[0] $round[1]; if ($LASTEXITCODE) { exit 1 }
+          }
+          exit 0
