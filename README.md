@@ -35,6 +35,8 @@
 
 **Languages in the game:** 🇬🇧 English · 🇫🇷 French · 🇩🇪 German · 🇪🇸 Spanish · 🇮🇹 Italian
 
+**The disc you need:** `Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC)`, reference SLES-00016. The reference is printed on the disc and on its box.
+
 </div>
 
 <p align="center">
