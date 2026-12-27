@@ -1,6 +1,6 @@
 {
- "version": "0.11.6",
- "where": "macOS (Apple M1), OpenGL 4x. Menus counted with the 0.11.6 pack, in the 0.11.4 game program; start and races with the 0.11.5 kit and its pack (0.11.6 only adds pictures of the menus). Each race: 30 s, engine counters, difference between start and end.",
+ "version": "0.11.7",
+ "where": "macOS (Apple M1), OpenGL 4x. Menus counted with the 0.11.6 pack, in the 0.11.4 game program; start with the 0.11.5 kit and its pack; races with the 0.11.7 game and the 0.11.6 pack. Each race: 30 s, engine counters, difference between start and end.",
  "scenes": {
   "start and intro": [
    13048,
@@ -27,32 +27,32 @@
    878228
   ],
   "race, breakfast table": [
-   301414,
-   319016
+   318966,
+   321966
   ],
   "race, garden": [
-   259806,
-   262806
+   254850,
+   257850
   ],
   "race, pool table": [
-   252685,
-   258389
+   284612,
+   287612
   ],
   "race, laboratory": [
-   220878,
-   233396
+   251905,
+   254905
   ],
   "race, beach": [
-   269165,
-   273517
+   293219,
+   296219
   ],
   "race, restaurant": [
-   177576,
-   224710
+   220651,
+   222711
   ],
   "race, school desk": [
-   181403,
-   191383
+   196296,
+   199296
   ]
  },
  "files": {
@@ -61,7 +61,7 @@
   "read_by_the_tool": 66
  },
  "left_out": [
-  "shadows of the objects on the tables (forks, glasses, napkins, pens): not stored as normal pictures in the files, their source is not found yet; in the restaurant, 28 of the 36 pictures without a source in the pack are such shadows",
   "intro film and the moving portraits of the characters (84 .STR files): films, not textures"
- ]
+ ],
+ "made_while_loading": "the shadows of the objects on the tables: not in the files; the game draws them, and the port reads their outline before the game shrinks it"
 }

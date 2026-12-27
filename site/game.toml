@@ -172,7 +172,10 @@ state = "Experimental"
 text = "After a new install, the first menus can be slower while the game compiles them in the background."
 
 [[known_issues]]
-text = "With HD textures, the films and the shadows of objects on the tables stay original."
+text = "With HD textures, the films stay original. The shadows of objects on the tables are HD with the OpenGL renderer only."
+
+[[known_issues]]
+text = "A save state made in the middle of a race and loaded after a restart shows the original shadows until the next race loads."
 
 [[known_issues]]
 text = "High Frame Rate can leave marks around fast edges and add a little delay to the controls."

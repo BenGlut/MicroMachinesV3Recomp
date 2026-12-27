@@ -246,7 +246,13 @@ card with Vulkan or Metal. Without it, pass 1 is used alone.
 
 The moving figures of the menus are HD too, since 0.11.6. The same moment of the game, 4x resolution: original on the left, HD on the right.
 
-**What stays original for now**: the films (intro and moving portraits) and the shadows of objects on the tables. What was counted is in [`docs/hd-coverage.json`](docs/hd-coverage.json).
+<p align="center">
+  <img src="docs/hd/shadows.png" alt="The same moment of a race on the restaurant table: original shadows on the left, HD shadows on the right" width="760">
+</p>
+
+The shadows of objects on the tables are HD too, since 0.11.7. They are not enlarged pictures: the game draws the outline of each object, then shrinks it to 64 x 64 pixels. The port reads the outline before it is shrunk. They come with *HD Textures (from your disc)*, with the OpenGL renderer; with another renderer the original shadows stay. After a restart, a save state made in the middle of a race shows the original shadows until the next race.
+
+**What stays original for now**: the films (intro and moving portraits). An HD session over many tracks used up to 1.3 GB of memory on our Mac. What was counted is in [`docs/hd-coverage.json`](docs/hd-coverage.json).
 
 **For the best picture**, choose an internal resolution of 4x or more. HD textures need the OpenGL renderer.
 

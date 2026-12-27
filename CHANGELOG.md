@@ -2,6 +2,16 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.11.7 (2026-12-27)
+
+- **The shadows of objects on the tables are now HD.** The game draws the outline of each object, then shrinks it to 64 x 64 pixels. The port reads the outline before it is shrunk, so the shadow has its true shape; nothing is guessed. Shadows come with *HD Textures (from your disc)* and need the OpenGL renderer; with another renderer the original shadows stay. The HD pack does not change.
+- In the restaurant, 99.1 % of what the game draws now finds an HD picture, instead of 79 %; in the seven places counted, at least 98.5 %. `docs/hd-coverage.json` gives what was counted.
+- An HD session over many tracks used up to 1.3 GB of memory on an Apple M1.
+- The framework writes smaller lists for the game's programs, which take less memory to compile, and can take an HD picture made while the game runs.
+- **Replays are no longer recorded unless you turn them on**: *Playable Replays* in Mods is now off by default. A choice you already made is kept. You can delete the files in `saves/replays` if you do not want them.
+- Known limit: after a restart, a save state made in the middle of a race shows the original shadows until the next race.
+- **Still original**: the films (intro and moving portraits).
+
 ## 0.11.6 (2026-12-26)
 
 - **The moving figures of the menus are now HD**: the sumo wrestlers, the walking children, the dog, the kite, the shining cup and the other animations, 277 more pictures. The programs of the menus store them as a first picture followed by changes; the tool now rebuilds every picture of the 40 animations, in the five languages. A pack made by an earlier version is completed, not made again: 27 seconds for a 0.11.5 pack on an Apple M1, with the same result as a new pack. With the two sumo wrestlers moving, every picture drawn is HD (97.9 % before); in the menus of the five languages, 99.9 %.
