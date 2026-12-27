@@ -229,9 +229,6 @@ widescreen choice applies to every player.
 Turn on **HD Textures (from your disc)** in the **Mods** page. The launcher makes the pack right away, with
 a progress bar and a Cancel button. It takes a few minutes, once. Then press **PLAY**.
 
-If **Play** answers "Mod catalog or saved selections changed after loading", close the launcher and open it again: the pack
-is ready, and **Play** then works. This happens once, just after the pack is made.
-
 **How it works.** A PlayStation texture is tiny: a small letter can be six pixels wide. An AI that enlarges it directly has to
 guess, and it often breaks thin letters and wipes out faint patterns. Our method, **DualPass HD**, does the work in two
 passes:
@@ -255,7 +252,7 @@ The moving figures of the menus are HD too, since 0.11.6. The same moment of the
 
 The shadows of objects on the tables are HD too, since 0.11.7. They are not enlarged pictures: the game draws the outline of each object, then shrinks it to 64 x 64 pixels. The port reads the outline before it is shrunk. They come with *HD Textures (from your disc)*, with the OpenGL renderer; with another renderer the original shadows stay. After a restart, a save state made in the middle of a race shows the original shadows until the next race.
 
-**What stays original for now**: the films (intro and moving portraits). An HD session over many tracks used up to 1.3 GB of memory on our Mac. What was counted is in [`docs/hd-coverage.json`](docs/hd-coverage.json).
+**What stays original for now**: the films (intro and moving portraits). An HD session over seven tracks used up to 880 MB of memory on our Mac. What was counted is in [`docs/hd-coverage.json`](docs/hd-coverage.json).
 
 **For the best picture**, choose an internal resolution of 4x or more. HD textures need the OpenGL renderer.
 
@@ -364,10 +361,14 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - The game boots and plays, from the intro and front end to races, in all five languages.
 - The macOS kit is tested. The Windows and Linux kits are built and checked automatically, but not played yet:
   [reports are welcome](https://github.com/BenGlut/MicroMachinesV3Recomp/issues).
-- One Rack 'n Roll race (track 9) was measured too slow on an Apple M1 with HD textures at 4x: about 36 steps a second
-  instead of 50, with gaps in the sound. The restaurant race kept full speed in the same session. The other races are being
-  measured, and the cause is being looked for.
+- On an Apple M1 with HD textures at 4x, the 29 races of the Challenge keep their full speed (50 steps a second), with no
+  gap in the sound: ten seconds measured in each.
 - With HD textures, loading a save state during a race brings back the original shadows until the next race loads.
+- The first time High Frame Rate (with interpolation) and HD textures are used together, the first race can be slow while
+  the game compiles parts in the background: 36 to 42 steps a second and gaps in the sound on an Apple M1. The next races
+  and the next starts kept full speed.
+- In one restaurant race, the shadow of the pepper mill is missing with the original textures at an internal resolution
+  above the console's own. It is there with HD textures. This is not new in 0.11.8.
 - A release kit compiles the races during its setup. The first menus can be slower while the game compiles them in the
   background: most of them wait for [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
 

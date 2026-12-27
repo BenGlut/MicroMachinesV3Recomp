@@ -169,12 +169,6 @@ area = "Netplay between two copies on one Mac"
 state = "Experimental"
 
 [[known_issues]]
-text = "Just after the HD pack is made, the launcher can refuse to play (\"Mod catalog or saved selections changed\"). Close it and open it again: the pack is ready."
-
-[[known_issues]]
-text = "One Rack 'n Roll race (track 9) was measured too slow on an Apple M1 with HD textures at 4x: about 36 steps a second instead of 50, with gaps in the sound. The other races are being measured."
-
-[[known_issues]]
 text = "After a new install, the first menus can be slower while the game compiles them in the background."
 
 [[known_issues]]
@@ -182,6 +176,12 @@ text = "With HD textures, the films stay original. The shadows of objects on the
 
 [[known_issues]]
 text = "Loading a save state during a race brings back the original shadows until the next race loads."
+
+[[known_issues]]
+text = "In one restaurant race, the shadow of the pepper mill is missing with the original textures at an internal resolution above the console's own. It is there with HD textures."
+
+[[known_issues]]
+text = "The first time High Frame Rate and HD textures are used together, the first race can be slow while the game compiles parts in the background. The next races kept full speed."
 
 [[known_issues]]
 text = "High Frame Rate can leave marks around fast edges and add a little delay to the controls."

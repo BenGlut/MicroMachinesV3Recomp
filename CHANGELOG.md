@@ -4,7 +4,8 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.11.8 (2026-12-27)
 
-- **A slow race repaired.** Until now the game kept a record for developers: after every frame it read the whole video memory back from the graphics chip, and waited for it. With HD textures at 4x, that was too much for the Rack 'n Roll race of track 9 on an Apple M1: about 36 steps a second instead of 50, with gaps in the sound. The game that the setup builds no longer has this record, nor the other ones made for developers.
+- **A slow race repaired.** Until now the game kept a record for developers: after every frame it read the whole video memory back from the graphics chip, and waited for it. With HD textures at 4x, that could be too much for the Rack 'n Roll race of track 9 on an Apple M1: down to 32 steps a second instead of 50, with gaps in the sound. The game that the setup builds no longer has this record, nor the other ones made for developers.
+- **Every Challenge race measured.** On the same Mac, with HD textures at 4x, the 29 races of the Challenge ran at 49.7 to 49.9 steps a second (the console: 49.75), with no gap in the sound, ten seconds each. The highest memory use of a session over seven tracks fell from 1.3 GB to 880 MB.
 - **Play works just after the HD pack is made.** The launcher no longer takes the new pictures for a change in the mods.
 
 ## 0.11.7 (2026-12-27)
@@ -24,7 +25,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.11.5 (2026-12-26)
 
-- **The races are ready from the first start.** The setup now compiles the five race programs, one per language. Before, the game compiled them in the background while you played. On an Apple M1, with the High Frame Rate mod on a restaurant track, the first race of a new install ran at 49.6 to 49.7 new pictures a second without a gap in the sound, three runs out of three; 0.11.4 gave 44.9 to 48.3, with 5 to 19 gaps.
+- **The races are ready from the first start.** The setup now compiles the five race programs, one per language. Before, the game compiled them in the background while you played. On an Apple M1, with the High Frame Rate mod on a restaurant track, the first race of a new install ran at 49.7 new pictures a second without a gap in the sound, in two runs; 0.11.4 gave 44.9 to 48.3, with 5 to 19 gaps.
 - **The setup takes longer for it**: 5 min 22 s instead of 1 min 42 s on the same Mac, and the finished folder takes 1.7 GB instead of 1.0 GB. All its tools together used up to 3.8 GB of memory. A computer with little memory compiles fewer files at a time.
 - The first menus can still be slower while the game compiles them in the background.
 - **Not HD yet**: the shadows of objects on the tables, and about 70 small animation pictures of the menus, such as the walking figures, the dog, the kite and the shining cup. In one race of each of the seven places, 94.5 to 98.9 % of what the game draws finds an HD picture, but only 79 % in the restaurant, where most of the pictures without HD are shadows. The program of the menus stores them as animations, not as separate pictures, so the tool only reads the first one of each. The notes of 0.11.4 only named the films. `docs/hd-coverage.json` now gives what was counted.
@@ -88,7 +89,7 @@ The first two points were reported by Gregware-p, who tested the HD textures on 
   - *50 FPS in all races*: full speed everywhere, with up to 8 local players.
   - *50 FPS + interpolation*: the same, plus extra frames drawn in between, in races, menus or both. The default target is 100 FPS; the other targets go from 150 to 1000. OpenGL only.
   - Offline play only: the mod is switched off by itself in netplay. Each timing keeps its own save states. Interpolation can leave artifacts around fast-moving edges and may add latency.
-- The mod is still under development, and its author has not finished checking this version. If something looks wrong, switch it off in the Mods page and open an issue. Tested in game (macOS): a restaurant track in all three modes, 8 cars in 16:9, a cup, save states, and an 8-player TEAMS race. With interpolation, races and the cup stay at full speed; about 60 to 100 frames per second were drawn on a busy Mac. In the first races of a new install the speed can drop while overlays compile.
+- The mod is still under development, and its author has not finished checking this version. If something looks wrong, switch it off in the Mods page and open an issue. Tested in game (macOS): a restaurant track in all three modes, 8 cars in 16:9, a cup, save states, and an 8-player TEAMS race. With interpolation, races and the cup stay at full speed. In the first races of a new install the speed can drop while overlays compile.
 - **HD texture packs** (fixes by Gregware-p): when a pack replaces them, menu titles keep their letters aligned and the map keeps its detail when a menu opens over it (OpenGL). No pack is included; without one, nothing changes.
 - The kits now use the current psxrecomp framework, the same one as the repository's `main` branch.
 - psxrecomp: idle waits were no longer skipped when a mod scales the CPU speed, which slowed High Frame Rate races down; fixed here and proposed as #1163.
