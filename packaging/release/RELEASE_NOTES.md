@@ -22,7 +22,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **Tested**
 
-- macOS: played by scripts on an Apple M1, seven races in English and one in each other language. An HD session over many tracks used up to 1.3 GB of memory.
+- macOS: played by scripts on an Apple M1, at full speed in the restaurant, seven races in English and one in each other language. An HD session over many tracks used up to 1.3 GB of memory.
 - Windows and Linux: built and checked automatically, not played yet. Reports are welcome.
 
 [Full history](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/CHANGELOG.md)

@@ -6,7 +6,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 - **The shadows of objects on the tables are now HD.** The game draws the outline of each object, then shrinks it to 64 x 64 pixels. The port reads the outline before it is shrunk, so the shadow has its true shape; nothing is guessed. Shadows come with *HD Textures (from your disc)* and need the OpenGL renderer; with another renderer the original shadows stay. The HD pack does not change.
 - In the restaurant, 99.1 % of what the game draws now finds an HD picture, instead of 79 %; in the seven places counted, at least 98.5 %. `docs/hd-coverage.json` gives what was counted.
-- An HD session over many tracks used up to 1.3 GB of memory on an Apple M1.
+- On an Apple M1, the restaurant race keeps its full speed with HD shadows: no frame lost in four runs of 20 seconds. An HD session over many tracks used up to 1.3 GB of memory.
 - The framework writes smaller lists for the game's programs, which take less memory to compile, and can take an HD picture made while the game runs.
 - **Replays are no longer recorded unless you turn them on**: *Playable Replays* in Mods is now off by default. A choice you already made is kept. You can delete the files in `saves/replays` if you do not want them.
 - Known limit: after a restart, a save state made in the middle of a race shows the original shadows until the next race.
