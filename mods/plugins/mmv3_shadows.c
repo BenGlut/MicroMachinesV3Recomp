@@ -19,6 +19,9 @@
 #include "mod_plugins.h"
 #include "mmv3_shadows.h"
 
+/* AGREE_MIN is only a safety net: a drawing under it is refused, but a wrong one of nearly the same shape can score
+ * more (909 to 984 seen, right ones start at 917). What proves a language is the right address in the game's code
+ * and the pictures compared with English and looked at. */
 enum { SP_U0 = 120, SP_U1 = 124, SP_V1 = 48, AGREE_MIN = 900 };
 
 /* MICRO.<language>: after a cell has been uploaded; after the last object. */
