@@ -169,6 +169,9 @@ area = "Netplay between two copies on one Mac"
 state = "Experimental"
 
 [[known_issues]]
+text = "Just after the HD pack is made, the launcher can refuse to play (\"Mod catalog or saved selections changed\"). Close it and open it again: the pack is ready."
+
+[[known_issues]]
 text = "One Rack 'n Roll race (track 9) was measured too slow on an Apple M1 with HD textures at 4x: about 36 steps a second instead of 50, with gaps in the sound. The other races are being measured."
 
 [[known_issues]]

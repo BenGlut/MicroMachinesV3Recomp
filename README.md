@@ -229,6 +229,9 @@ widescreen choice applies to every player.
 Turn on **HD Textures (from your disc)** in the **Mods** page. The launcher makes the pack right away, with
 a progress bar and a Cancel button. It takes a few minutes, once. Then press **PLAY**.
 
+If **Play** answers "Mod catalog or saved selections changed after loading", close the launcher and open it again: the pack
+is ready, and **Play** then works. This happens once, just after the pack is made.
+
 **How it works.** A PlayStation texture is tiny: a small letter can be six pixels wide. An AI that enlarges it directly has to
 guess, and it often breaks thin letters and wipes out faint patterns. Our method, **DualPass HD**, does the work in two
 passes:
