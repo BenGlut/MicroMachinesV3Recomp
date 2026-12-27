@@ -55,6 +55,16 @@
    199296
   ]
  },
+ "counter": "matched_draws",
+ "compared": {
+  "menus en": [911236, 911236],
+  "menus fr": [851082, 851082],
+  "menus de": [899118, 899118],
+  "menus it": [854680, 854680],
+  "menus es": [877486, 877486],
+  "start, menus and the seven races in one run (0.11.7)": [4088541, 4088541],
+  "race 04:01 (0.11.8)": [79548, 79548]
+ },
  "files": {
   "looked_at": 219,
   "with_pictures": 66,
