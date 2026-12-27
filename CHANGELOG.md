@@ -9,7 +9,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 - On an Apple M1, the restaurant race keeps its full speed with HD shadows: no frame lost in four runs of 20 seconds. An HD session over many tracks used up to 1.3 GB of memory.
 - The framework writes smaller lists for the game's programs, which take less memory to compile, and can take an HD picture made while the game runs.
 - **Replays are no longer recorded unless you turn them on**: *Playable Replays* in Mods is now off by default. A choice you already made is kept. You can delete the files in `saves/replays` if you do not want them.
-- Known limit: after a restart, a save state made in the middle of a race shows the original shadows until the next race.
+- Known limit: loading a save state during a race brings back the original shadows until the next race loads.
 - **Still original**: the films (intro and moving portraits).
 
 ## 0.11.6 (2026-12-26)

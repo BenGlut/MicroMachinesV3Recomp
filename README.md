@@ -364,6 +364,7 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - One Rack 'n Roll race (track 9) was measured too slow on an Apple M1 with HD textures at 4x: about 36 steps a second
   instead of 50, with gaps in the sound. The restaurant race kept full speed in the same session. The other races are being
   measured, and the cause is being looked for.
+- With HD textures, loading a save state during a race brings back the original shadows until the next race loads.
 - A release kit compiles the races during its setup. The first menus can be slower while the game compiles them in the
   background: most of them wait for [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
 
