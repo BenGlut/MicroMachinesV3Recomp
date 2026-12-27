@@ -1,6 +1,6 @@
 {
- "version": "0.11.7",
- "where": "macOS (Apple M1), OpenGL 4x. Menus counted with the 0.11.6 pack, in the 0.11.4 game program; start with the 0.11.5 kit and its pack; races with the 0.11.7 game and the 0.11.6 pack. Each race: 30 s, engine counters, difference between start and end.",
+ "version": "0.11.8",
+ "where": "macOS (Apple M1), OpenGL 4x. Menus counted with the 0.11.6 pack, in the 0.11.4 game program; start with the 0.11.5 kit and its pack; races with the 0.11.7 game and the 0.11.6 pack. Each race: 30 s, engine counters, difference between start and end. Not counted again for 0.11.8: its HD pack, made by its own kit, is the same file for file as the one of 0.11.7, and the change of engine is only in the mod catalog.",
  "scenes": {
   "start and intro": [
    13048,
