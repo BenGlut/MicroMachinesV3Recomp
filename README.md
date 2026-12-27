@@ -63,7 +63,7 @@ launcher's **Mods** and **Settings** pages.
 | <img src="docs/readme/i-widescreen.svg" width="24" height="24" alt=""> | **Widescreen 16:9** | See more of the table at the sides, with no stretching |
 | <img src="docs/readme/i-resolution.svg" width="24" height="24" alt=""> | **High resolution** | Up to 4K and beyond, with anti-aliasing and texture filtering |
 | <img src="docs/readme/i-hd.svg" width="24" height="24" alt=""> | **[HD textures](#hd-textures)** | Textures 4 times larger, made on your computer from your own disc |
-| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **High Frame Rate** | Every race at full speed, with extra frames in between for smoother motion |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **High Frame Rate** | Extra frames in between for smoother motion |
 | <img src="docs/readme/i-players.svg" width="24" height="24" alt=""> | **Up to 8 players** | Eight controllers on one computer |
 | <img src="docs/readme/i-mods.svg" width="24" height="24" alt=""> | **More cars** | Challenge races with up to 8 cars instead of 5 |
 | <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Golden Grommet cup** | Challenge groups raced as a points cup |
@@ -361,6 +361,9 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - The game boots and plays, from the intro and front end to races, in all five languages.
 - The macOS kit is tested. The Windows and Linux kits are built and checked automatically, but not played yet:
   [reports are welcome](https://github.com/BenGlut/MicroMachinesV3Recomp/issues).
+- One Rack 'n Roll race (track 9) was measured too slow on an Apple M1 with HD textures at 4x: about 36 steps a second
+  instead of 50, with gaps in the sound. The restaurant race kept full speed in the same session. The other races are being
+  measured, and the cause is being looked for.
 - A release kit compiles the races during its setup. The first menus can be slower while the game compiles them in the
   background: most of them wait for [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
 

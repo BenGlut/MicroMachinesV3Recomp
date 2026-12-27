@@ -55,7 +55,7 @@ text = "Up to 8 players with eight controllers on one computer"
 
 [[adds]]
 id = "hfr"
-text = "Every race at full speed, with extra pictures in between for smoother motion"
+text = "Extra pictures in between for smoother motion"
 
 [[adds]]
 id = "hd"
@@ -167,6 +167,9 @@ state = "Works, tested by a contributor"
 [[status]]
 area = "Netplay between two copies on one Mac"
 state = "Experimental"
+
+[[known_issues]]
+text = "One Rack 'n Roll race (track 9) was measured too slow on an Apple M1 with HD textures at 4x: about 36 steps a second instead of 50, with gaps in the sound. The other races are being measured."
 
 [[known_issues]]
 text = "After a new install, the first menus can be slower while the game compiles them in the background."
