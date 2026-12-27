@@ -1,0 +1,76 @@
+# The DirectML way of pass 2 (dualpass_dml.py) on a clean Windows machine: pinned packages, graph, tiles, against a numpy reference.
+#
+# What this can prove: the packages install without pip and start with nothing else; ONNX Runtime accepts the graph; the pictures
+# are right, on the processor (step "Processor"). That step does not use DirectML.
+#
+# What it probably cannot prove: DirectML itself. GitHub's usual Windows machines have no graphics card, only the software adapter (Microsoft Basic
+# Render Driver, WARP). Direct3D 12 and DirectML can run on it, but the sources of ONNX Runtime 1.24.4 (core/providers/dml/dml_provider_factory.cc) refuse it:
+#   - with device_id, CreateFromProviderOptions passes skip_software_device_check = false, and CreateD3D12Device then ends with
+#     ERROR_GRAPHICS_INVALID_DISPLAY_ADAPTER for vendor 1414, device 008c;
+#   - without device_id, the list of adapters keeps hardware only.
+# The one door left is in C (an own DML device and command queue, OrtSessionOptionsAppendExecutionProviderEx_DML), not in Python. It is not used here:
+# it would test another start than the one players get. So the step "DirectML" is expected to say NOT PROVED (exit code 3), which is no error here;
+# a wrong picture (1) is. On a machine with an NVIDIA card (runner: a label of your own) the same step takes that card, and then it is a proof.
+name: DirectML way (Windows)
+
+on:
+  push:
+    branches: [hd-directml-test]
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Machine: windows-2022, or the label of one with an NVIDIA card"
+        required: false
+        default: "windows-2022"
+
+permissions:
+  contents: read
+
+jobs:
+  directml:
+    runs-on: ${{ inputs.runner || 'windows-2022' }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          architecture: x64
+
+      - name: Self-tests that need no package
+        run: |
+          python selftest_dualpass.py; if ($LASTEXITCODE) { exit 1 }
+          python selftest_dml.py; if ($LASTEXITCODE) { exit 1 }
+
+      - name: Graphics cards that Windows names
+        run: python dualpass_dml.py --cards
+
+      - name: Install the pinned packages into a private folder, and the model
+        run: |
+          $dir = python dualpass_dml.py --install "$env:RUNNER_TEMP\ai" | Select-Object -Last 1
+          if ($LASTEXITCODE) { exit 1 }
+          $exe = python -c "import sys, dualpass as d; print(d.get_ai(sys.argv[1], d.Report(False)))" "$env:RUNNER_TEMP\ai" | Select-Object -Last 1
+          if ($LASTEXITCODE) { exit 1 }
+          "PACKAGES=$dir" >> $env:GITHUB_ENV
+          "MODELS=$(Split-Path $exe)\models" >> $env:GITHUB_ENV
+
+      - name: Self-tests with numpy
+        run: |
+          $env:PYTHONPATH = $env:PACKAGES; $env:DUALPASS_MODELS = $env:MODELS
+          python selftest_dml.py; if ($LASTEXITCODE) { exit 1 }
+
+      # -I -S: only the private folder, as on a player's computer
+      - name: Processor (same graph, same packages, no DirectML)
+        run: python -I -S ci/compare.py "$env:PACKAGES" "$env:MODELS" "$env:RUNNER_TEMP\pictures" --on cpu
+
+      - name: DirectML (NVIDIA card, else the software adapter)
+        run: |
+          $said = @(python -I -S ci/compare.py "$env:PACKAGES" "$env:MODELS" "$env:RUNNER_TEMP\pictures" --on auto 2>&1 | ForEach-Object { "$_" })
+          $code = $LASTEXITCODE; $said
+          if ($code -eq 3) { "::warning::DirectML is NOT PROVED by this run: $($said[-1])" }
+          (@("DirectML: exit code $code", '```') + $said + '```') >> $env:GITHUB_STEP_SUMMARY
+          if ($code -and $code -ne 3) { exit 1 }
+          exit 0
