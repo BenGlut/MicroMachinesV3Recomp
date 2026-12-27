@@ -1,5 +1,6 @@
 """Disc-free checks. Run with python -B tools/hfr/test_hfr.py."""
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -87,6 +88,24 @@ class HighFrameRate(unittest.TestCase):
                     (item["expected_sha256"], item["sha256"]),
                 )
             self.assertFalse(expected)
+
+    def test_setup_profile_matches_package(self):
+        """aot/hfr is what the setup compiles: it must be the package of today."""
+        prepare_package(self.folder, ".words")
+        committed = GAME / "aot/hfr"
+
+        def read(folder):
+            files = {p.name: p.read_bytes() for p in folder.iterdir()}
+            files["manifest.toml"] = files["manifest.toml"].replace(b"\r\n", b"\n")
+            return files
+
+        self.assertEqual(read(committed), read(self.folder), "run tools/hfr/aot.py again")
+        text = (committed / "manifest.toml").read_bytes().replace(b"\r\n", b"\n")
+        for name in ("overlays.json", "overlays.full.json"):
+            profile = json.loads((GAME / "aot" / name).read_text(encoding="utf-8"))
+            self.assertEqual(profile["mod_packages"][0]["manifest_sha256"], hashlib.sha256(text).hexdigest())
+            extents = [e for i in profile["images"] for e in i.get("extents", [])]
+            self.assertEqual(len(extents), 2 * len(LAYOUTS))
 
     def test_unknown_framework_context(self):
         diff = "--- a/test\n+++ b/test\n@@ -1,1 +1,1 @@\n-before\n+after\n"

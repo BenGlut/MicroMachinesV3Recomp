@@ -114,7 +114,7 @@ def _segments(lang):
         yield offset, _words(before), _words(after)
 
 
-def prepare_package(folder):
+def prepare_package(folder, suffix=".bin"):
     """Generate just the replacement instructions. No player disc is read."""
     text = (HERE / "package.toml").read_text(encoding="utf-8")
     target = 'game_id = "SLES-00016"'
@@ -125,7 +125,7 @@ def prepare_package(folder):
         for i, (offset, before, after) in enumerate(_segments(lang)):
             if len(before) != len(after):
                 raise ValueError(f"PAL overlay changes size in {lang} at {offset}")
-            filename = f"{lang}-{offset}.bin"
+            filename = f"{lang}-{offset}{suffix}"
             write(folder / filename, after)
             # The restaurant table is common. Only the full modes change
             # the active-car limit and the wait loop.
