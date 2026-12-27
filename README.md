@@ -33,6 +33,8 @@
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | **16:9** | **HD textures** | **High Frame Rate** | **8 players** | **13 hidden stages** | **Race zoom** |
 
+**Languages in the game:** 🇬🇧 English · 🇫🇷 French · 🇩🇪 German · 🇪🇸 Spanish · 🇮🇹 Italian
+
 </div>
 
 <p align="center">
