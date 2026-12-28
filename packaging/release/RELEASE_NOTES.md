@@ -2,14 +2,15 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
-**New in 0.11.8**: a slow race repaired
+**New in 0.11.9**: missing shadows repaired
 
-- **Full speed in the 29 Challenge races** with HD textures at 4x, measured on an Apple M1. One Rack 'n Roll race could fall to 32 steps a second instead of 50, with gaps in the sound.
-- **Less memory**: 880 MB at most in an HD session over seven tracks, 1.3 GB before.
-- **Play works just after the HD pack is made.** Before, the launcher could refuse to start and had to be opened again.
+- **Some shadows were missing on Macs** with the original textures and OpenGL: a few on an M1, such as the pepper mill's in a restaurant race, more on an M4 or M6. The cause was our High Frame Rate option, even when it was off.
+- With High Frame Rate, the setup also compiles the two race parts that the mod changes, so the first race no longer has to.
+- A short gap in the sound during the first play on macOS is repaired.
+- A new kit unzipped over an old folder asks for the rebuild instead of starting the old game.
 - Your HD pack does not change: keep it (see *Updating*).
 
-**In the versions before**: 0.11.7 made the shadows of objects on the tables HD (OpenGL, 4x or more) and stopped recording replays by default, 0.11.6 made the moving figures of the menus HD, 0.11.5 made the races ready from the first start, 0.11.4 made the menus HD and tries another graphics card when one fails.
+**In the versions before**: 0.11.8 gave the 29 Challenge races their full speed with HD textures at 4x and used less memory, 0.11.7 made the shadows of objects on the tables HD (OpenGL, 4x or more), 0.11.6 made the moving figures of the menus HD, 0.11.5 made the races ready from the first start.
 
 **Updating**
 
@@ -20,7 +21,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **Tested**
 
-- macOS: played by scripts on an Apple M1: every Challenge race, the HD pack made and played at once, and an update that keeps the HD pack of 0.11.7 and a memory card of 0.11.2.
-- Windows and Linux: built and checked automatically, not played yet. Reports are welcome.
+- macOS: the repaired shadows in the game on an Apple M1 and M6, and from a recording of the drawing on an M1, M4 and M6. The speed of every Challenge race was measured with 0.11.8, not again.
+- Windows and Linux: built and checked automatically, not played. The Linux kit of 0.11.8 installed on a fresh Ubuntu 24.04 and started. Reports are welcome.
 
 [Full history](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/CHANGELOG.md)

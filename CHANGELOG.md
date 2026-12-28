@@ -2,9 +2,13 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
-## 0.11.9 (not released)
+## 0.11.9 (2026-12-28)
 
 - **Missing shadows repaired.** Shadows of objects were missing on Macs with the original textures and OpenGL: a few on an M1, such as the pepper mill's in a restaurant race, and more on an M6. The cause was our High Frame Rate option, even when it was off: a few lines it added to the engine's drawing program made the Mac's compiler draw the shadows black. The option now has a drawing program of its own, and the engine's is no longer changed.
+- **High Frame Rate: the setup compiles its two race parts too.** The mod changes two parts of each race program; the setup now compiles them, in the five languages, so the game no longer has to do it during your first race.
+- **A new kit over an old folder.** It now asks for the rebuild instead of starting the old game, and compiles everything again whatever the dates of the files are.
+- **A newer engine**, with the repair of a short gap in the sound during the first play on macOS.
+- The README lists every package that Linux needs.
 
 ## 0.11.8 (2026-12-27)
 
