@@ -126,7 +126,9 @@ only once.
 |---|---|
 | **macOS** | Open **Terminal** and run the two lines below. The first one opens an Apple installer: click *Install*. The second needs [Homebrew](https://brew.sh). |
 | **Windows** | Nothing: on the first start, the setup offers to download a portable toolchain (CMake, Clang, Python) for you. |
-| **Linux** | Install `cmake`, `ninja`, `python3` and `gcc`/`g++` (or `clang`) from your package manager. |
+| **Linux** | Install the packages below. The command is for Ubuntu 24.04; other systems have the same packages under other names. |
+
+macOS:
 
 ```bash
 xcode-select --install
@@ -134,6 +136,15 @@ xcode-select --install
 
 ```bash
 brew install cmake ninja
+```
+
+Ubuntu 24.04:
+
+```bash
+sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev \
+  libgl1-mesa-dev libopengl0 libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+  libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev \
+  wayland-protocols libdecor-0-dev libasound2-dev libpulse-dev libudev-dev
 ```
 
 ### 4. Start the game and let it build itself
@@ -281,8 +292,8 @@ The pack made from your disc is for your own use: do not share it. The same tool
 <summary><b>"Native build tools are missing"</b></summary>
 
 Step 3 is not done yet, or a tool is not found. On macOS run both commands of step 3, then
-check the tools again from the setup. On Linux check that `cmake`, `ninja`, `python3` and a
-C/C++ compiler work in a terminal.
+check the tools again from the setup. On Linux install all the packages of
+step 3: the build also needs the development files of the screen, sound and input libraries.
 </details>
 
 <details>
@@ -363,8 +374,11 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 | Languages | English, French, German, Italian, Spanish |
 
 - The game boots and plays, from the intro and front end to races, in all five languages.
-- The macOS kit is tested. The Windows and Linux kits are built and checked automatically, but not played yet:
-  [reports are welcome](https://github.com/BenGlut/MicroMachinesV3Recomp/issues).
+- The macOS kit is tested.
+- The Linux kit was installed on a fresh Ubuntu 24.04 with the packages of step 3; the game starts. Speed, sound and a
+  graphics card were not tested there.
+- The Windows kit is built and starts on a clean Windows, but was not played.
+  [Reports are welcome](https://github.com/BenGlut/MicroMachinesV3Recomp/issues) for both.
 - On an Apple M1 with HD textures at 4x, the 29 races of the Challenge keep their full speed (50 steps a second), with no
   gap in the sound: ten seconds measured in each.
 - With HD textures, loading a save state during a race brings back the original shadows until the next race loads.
