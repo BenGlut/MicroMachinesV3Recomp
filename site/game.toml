@@ -62,7 +62,7 @@ id = "hd"
 text = "HD textures made from your own disc"
 
 [[adds]]
-id = "stages"
+id = "disc"
 text = "13 tracks that the single-player Challenge never shows"
 
 [[mods]]
