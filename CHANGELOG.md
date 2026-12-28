@@ -2,6 +2,10 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.11.9 (not released)
+
+- **Missing shadows repaired.** Some shadows were missing on M4 and M6 Macs with the original textures and OpenGL. The cause was our High Frame Rate option, even when it was off: a few lines it added to the engine's drawing program made the Mac's compiler draw the shadows black. The option now has a drawing program of its own, and the engine's is no longer changed.
+
 ## 0.11.8 (2026-12-27)
 
 - **A slow race repaired.** Until now the game kept a record for developers: after every frame it read the whole video memory back from the graphics chip, and waited for it. With HD textures at 4x, that could be too much for the Rack 'n Roll race of track 9 on an Apple M1: down to 32 steps a second instead of 50, with gaps in the sound. The game that the setup builds no longer has this record, nor the other ones made for developers.

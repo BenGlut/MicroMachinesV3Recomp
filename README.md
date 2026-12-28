@@ -385,8 +385,6 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - The first time High Frame Rate (with interpolation) and HD textures are used together, the first race can be slow while
   the game compiles parts in the background: 36 to 42 steps a second and gaps in the sound on an Apple M1. The next races
   and the next starts kept full speed.
-- In one restaurant race, the shadow of the pepper mill is missing with the original textures and the OpenGL
-  renderer, at any resolution. It is there with HD textures. This is not new in 0.11.8.
 - A release kit compiles the races during its setup. The first menus can be slower while the game compiles them in the
   background: most of them wait for [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
 
