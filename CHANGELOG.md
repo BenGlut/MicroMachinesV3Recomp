@@ -4,7 +4,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.11.9 (not released)
 
-- **Missing shadows repaired.** Some shadows were missing on M4 and M6 Macs with the original textures and OpenGL. The cause was our High Frame Rate option, even when it was off: a few lines it added to the engine's drawing program made the Mac's compiler draw the shadows black. The option now has a drawing program of its own, and the engine's is no longer changed.
+- **Missing shadows repaired.** Shadows of objects were missing on Macs with the original textures and OpenGL: a few on an M1, such as the pepper mill's in a restaurant race, and more on an M6. The cause was our High Frame Rate option, even when it was off: a few lines it added to the engine's drawing program made the Mac's compiler draw the shadows black. The option now has a drawing program of its own, and the engine's is no longer changed.
 
 ## 0.11.8 (2026-12-27)
 
