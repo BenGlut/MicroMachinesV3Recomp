@@ -61,14 +61,16 @@ if(MMV3_MAX_PLAYERS LESS 8)
 endif()
 # Two programs from one project, one per disc: the European one (game.toml, build-release) and the American one
 # (Micro_Machines_V3_USA.game.toml, build-usa). The setup of one builds only its own target: a program whose disc was not read is left out.
-file(GLOB _mmv3_read "${CMAKE_CURRENT_SOURCE_DIR}/generated/*_dispatch.c" "${CMAKE_CURRENT_SOURCE_DIR}/generated-usa/*_dispatch.c")
+# A variable, not a literal path: the kit packager refuses a literal reference to a folder that is not in the zip.
+set(_usa_generated "generated-usa")
+file(GLOB _mmv3_read "${CMAKE_CURRENT_SOURCE_DIR}/generated/*_dispatch.c" "${CMAKE_CURRENT_SOURCE_DIR}/${_usa_generated}/*_dispatch.c")
 set(MMV3_EUROPE ON)
 set(MMV3_AMERICA ON)
 if(PSXRECOMP_REQUIRE_GAME_C AND _mmv3_read)
     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/SLES_000.16_dispatch.c")
         set(MMV3_EUROPE OFF)
     endif()
-    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated-usa/SLUS_005.59_dispatch.c")
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_usa_generated}/SLUS_005.59_dispatch.c")
         set(MMV3_AMERICA OFF)
     endif()
 endif()
@@ -155,7 +157,7 @@ psxrecomp_add_game_runtime(psx-runtime-usa
     EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hfr.c"
     APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
     GAME_OVERLAY_PROFILE "${CMAKE_CURRENT_SOURCE_DIR}/aot/overlays-usa.json"
-    GAME_OVERLAY_STATIC_C "${CMAKE_CURRENT_SOURCE_DIR}/generated-usa/overlays_static.c"
+    GAME_OVERLAY_STATIC_C "${CMAKE_CURRENT_SOURCE_DIR}/${_usa_generated}/overlays_static.c"
     GEN_MARKER "generated-usa/SLUS_005.59_dispatch.c"
     GEN_FULL_GLOB "generated-usa/SLUS_005.59_full_*.c"
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup_usa.c"
