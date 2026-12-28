@@ -2,15 +2,13 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
-**New in 0.11.9**: missing shadows repaired
+**New in 0.11.10**: the other European disc is accepted
 
-- **Some shadows were missing on Macs** with the original textures and OpenGL: a few on an M1, such as the pepper mill's in a restaurant race, more on an M4 or M6. The cause was our High Frame Rate option, even when it was off.
-- With High Frame Rate and HD textures, the first race after the setup keeps full speed: the setup now compiles the two race parts that the mod changes.
-- A short gap in the sound during the first play on macOS is repaired.
-- A new kit unzipped over an old folder asks for the rebuild instead of starting the old game.
-- Your HD pack does not change: keep it (see *Updating*).
+- **`Micro Machines V3 (Europe) (En,Fr,De,Es,It)` without `(EDC)` works.** It holds the same game, and the setup refused it.
+- A newer engine.
+- Your HD pack does not change: keep it (see *Updating*). If you play with 0.11.9 and your disc is accepted, you gain nothing new.
 
-**In the versions before**: 0.11.8 gave the 29 Challenge races their full speed with HD textures at 4x and used less memory, 0.11.7 made the shadows of objects on the tables HD (OpenGL, 4x or more), 0.11.6 made the moving figures of the menus HD, 0.11.5 made the races ready from the first start.
+**In the versions before**: 0.11.9 repaired missing shadows on Macs, 0.11.8 gave the 29 Challenge races their full speed with HD textures at 4x and used less memory, 0.11.7 made the shadows of objects on the tables HD (OpenGL, 4x or more), 0.11.6 made the moving figures of the menus HD.
 
 **Updating**
 

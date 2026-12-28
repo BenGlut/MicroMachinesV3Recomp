@@ -35,7 +35,7 @@
 
 **Languages in the game:** 🇬🇧 English · 🇫🇷 French · 🇩🇪 German · 🇪🇸 Spanish · 🇮🇹 Italian
 
-**The disc you need:** `Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC)`, reference SLES-00016. The reference is printed on the disc and on its box.
+**The disc you need:** the European disc, reference SLES-00016. Both pressings work: `Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC)` and the same name without `(EDC)`. The reference is printed on the disc and on its box.
 
 </div>
 
@@ -113,6 +113,8 @@ You need the **European (PAL) disc, SLES-00016**, as a **CUE + BIN** image (a `.
 Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).cue
 Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).bin
 ```
+
+The other European pressing, the same names without `(EDC)`, works too.
 
 To make one from your own disc, use [redumper](https://github.com/superg/redumper) with a CD
 drive. Keep the `.cue` and the `.bin` side by side.
@@ -369,7 +371,7 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 | | |
 |---|---|
 | Game | Micro Machines V3, Codemasters, 1997 |
-| Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC)` |
+| Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It)`, with or without `(EDC)` |
 | Languages | English, French, German, Italian, Spanish |
 
 - The game boots and plays, from the intro and front end to races, in all five languages.

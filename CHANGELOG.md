@@ -2,6 +2,11 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.11.10 (2026-12-28)
+
+- **The other European pressing is accepted.** `Micro Machines V3 (Europe) (En,Fr,De,Es,It)` without `(EDC)` has the same game on it, and the setup refused it.
+- **A newer engine.**
+
 ## 0.11.9 (2026-12-28)
 
 - **Missing shadows repaired.** Shadows of objects were missing on Macs with the original textures and OpenGL: a few on an M1, such as the pepper mill's in a restaurant race, and more on an M6. The cause was our High Frame Rate option, even when it was off: a few lines it added to the engine's drawing program made the Mac's compiler draw the shadows black. The option now has a drawing program of its own, and the engine's is no longer changed.

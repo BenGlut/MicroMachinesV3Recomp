@@ -18,6 +18,8 @@ out_dir = "disc"
 bin_name = "Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).bin"
 cue_name = "Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).cue"
 boot_exe = "SLES_000.16"
+# another pressing of the disc with the same game program is accepted
+known_boot_sha256 = ["db52c981f55bf0c7809fdf3b9afde5c610e4ec3784a0a04ee92d8afcc445fa77"]
 known_sizes = [674461872]
 known_md5 = [
   "e7d75f2477ab7f976f665fce7dea3f66",
