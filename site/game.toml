@@ -14,7 +14,7 @@ after_build = ["PLAY"]
 cue = 1
 bin = 1
 chd = true
-note = "That is the European disc. For the American one (SLUS-00559) open Micro_Machines_V3_USA in step 4: it plays at 60 Hz, without the mods yet. One disc is enough."
+note = "That is the European disc. For the American one (SLUS-00559) open Micro_Machines_V3_USA in step 4: it plays at 60 Hz, with every mod but High Frame Rate. One disc is enough."
 
 [exe]
 macos = "Micro_Machines_V3"

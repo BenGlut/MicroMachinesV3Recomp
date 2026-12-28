@@ -35,7 +35,7 @@
 
 **Languages in the game:** 🇬🇧 English · 🇫🇷 French · 🇩🇪 German · 🇪🇸 Spanish · 🇮🇹 Italian
 
-**The disc you need:** the European disc (SLES-00016, with or without `(EDC)` in its name), or the American disc (SLUS-00559). The reference is printed on the disc and on its box. The [mods](#the-mods) are for the European disc only: see [the American disc](#the-american-disc).
+**The disc you need:** the European disc (SLES-00016, with or without `(EDC)` in its name), or the American disc (SLUS-00559). The reference is printed on the disc and on its box. All [mods](#the-mods) but High Frame Rate work with both: see [the American disc](#the-american-disc).
 
 </div>
 
@@ -198,8 +198,9 @@ it is. When both games are in one folder, they use the same memory cards in `sav
 PlayStation memory card: each keeps its own saves. Just after you set up one game, the setup window of the second
 one may say that running Generate again will loop: it is a false alarm, press **Generate & rebuild**.
 
-It is new. The mods of this project (16:9, HD textures, High Frame Rate, more cars, the cup, the hidden stages, the
-race zoom) are not available with it yet. The launcher's picture settings (resolution, anti-aliasing) are.
+It has the same [mods](#the-mods) as the European game: 16:9, HD textures, more cars, the cup, the hidden stages and
+the race zoom. **High Frame Rate and online play are not available with it yet.** Its HD pack is made from your
+American disc and kept apart (`build-usa/mods/texture-packs/SLUS-00559-dualpass`).
 
 ## Once it is installed
 

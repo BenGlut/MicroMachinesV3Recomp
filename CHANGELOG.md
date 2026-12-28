@@ -2,6 +2,10 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.13.0 (not released yet)
+
+- **The mods on the American disc.** `Micro_Machines_V3_USA` now has 16:9, HD textures (with their HD shadows), up to 8 cars in Challenge, the cup, the hidden stages and the race zoom. High Frame Rate and online play stay European only.
+
 ## 0.12.1 (2026-12-28)
 
 - **Updating, or running the setup again, with a `.chd`.** The second **Generate & rebuild** in a folder failed with "the static overlay shard is built from the disc's raw sectors", so the game could not be updated. It now works.
