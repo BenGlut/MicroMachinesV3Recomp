@@ -3,8 +3,8 @@ id = "micro-machines-v3"
 name = "Micro Machines V3 Recompiled"
 original = "Micro Machines V3"
 year = 1997
-serial = "SLES-00016"
-region = "Europe (PAL)"
+serial = "SLES-00016 / SLUS-00559"
+region = "Europe (PAL), USA"
 languages = ["en", "fr", "de", "es", "it"]
 summary = "Tiny cars on dinner tables and billiard tables, in widescreen, for up to 8 players."
 saves = "saves` / `build-release/saves"
@@ -14,7 +14,7 @@ after_build = ["PLAY"]
 cue = 1
 bin = 1
 chd = true
-note = ""
+note = "That is the European disc. For the American one (SLUS-00559) open Micro_Machines_V3_USA in step 4: it plays at 60 Hz, without the mods yet. One disc is enough."
 
 [exe]
 macos = "Micro_Machines_V3"

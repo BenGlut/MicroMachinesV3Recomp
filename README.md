@@ -195,7 +195,8 @@ Every key can be changed in the launcher's **Controls** page.
 `Micro_Machines_V3_USA` builds the American game (SLUS-00559, 60 Hz) from your own American disc. It is a
 program of its own: it builds into the `build-usa` folder, with its own settings, and leaves the European game as
 it is. When both games are in one folder, they use the same memory cards in `saves`, like two games on one
-PlayStation memory card: each keeps its own save.
+PlayStation memory card: each keeps its own saves. Just after you set up one game, the setup window of the second
+one may say that running Generate again will loop: it is a false alarm, press **Generate & rebuild**.
 
 It is new. The mods of this project (16:9, HD textures, High Frame Rate, more cars, the cup, the hidden stages, the
 race zoom) are not available with it yet. The launcher's picture settings (resolution, anti-aliasing) are.
@@ -313,7 +314,8 @@ step 3: the build also needs the development files of the screen, sound and inpu
 Each program accepts its own disc: `Micro_Machines_V3` the European one (SLES-00016),
 `Micro_Machines_V3_USA` the American one (SLUS-00559). Choose the `.cue` file (not the
 `.bin`), keep it next to its `.bin`, and use an unmodified image (Redump format). The
-Japanese disc is not supported.
+Japanese disc is not supported. With both games in one folder, a program may offer the other
+game's disc: choose its own with **Browse Disc**.
 </details>
 
 <details>
