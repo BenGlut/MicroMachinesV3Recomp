@@ -6,28 +6,36 @@
   *
   * ARCHITECTURE (v2 — GPU-authoritative VRAM)
   * -------------------------------------------
-@@ -2197,4 +2198,5 @@
+@@ -2197,4 +2198,7 @@
      "uniform usampler2D u_palette;\n"
      "uniform int u_semipass;  /* 0=all texels, 1=STP=0 only, 2=STP=1 only */\n"
++    "\n#ifdef HFR_CAPTURE\n"
 +    "uniform vec2 u_hfr_footprint;\n"
++    "\n#endif\n"
      "uniform int u_semimode;  /* PS1 blend mode; drives dual-source factors */\n"
      "uniform int u_maskset;   /* GP0(E6h) set-mask: OR bit15 into output */\n"
-@@ -2380,4 +2382,5 @@
+@@ -2380,4 +2384,7 @@
      "  vec2 uv = (v_persp != 0) ? v_uv_p : v_uv;\n"
      "  vec2 dx=dFdx(uv), dy=dFdy(uv);\n"
-+    "  if (u_semipass == 3) { vec2 fp=(v_filter & 32)!=0 ? vec2(0.) : u_hfr_footprint; uv -= (dx+dy)*fp.y; dx *= fp.x; dy *= fp.x; }\n"
++    "\n#ifdef HFR_CAPTURE\n"
++    "  vec2 fp=(v_filter & 32)!=0 ? vec2(0.) : u_hfr_footprint; uv -= (dx+dy)*fp.y; dx *= fp.x; dy *= fp.x;\n"
++    "\n#endif\n"
      "  /* The pixels a widened edge adds repeat the triangle's own edge texel.\n"
      "   * v_limits is not enough: it can include the end texel no pixel of the\n"
-@@ -2486,4 +2489,9 @@
+@@ -2486,4 +2493,8 @@
      "  if (u_semipass == 1 && stp == 1) discard;\n"
      "  if (u_semipass == 2 && stp == 0) discard;\n"
-+    "  if (u_semipass == 3) {\n"
-+    "    frag = vec4(rgb, (v_semi != 0 && stp != 0) ? 0.5 : 1.0);\n"
-+    "    blend_factor = vec4(0.0);\n"
-+    "    return;\n"
-+    "  }\n"
++    "\n#ifdef HFR_CAPTURE\n"
++    "  frag = vec4(rgb, (v_semi != 0 && stp != 0) ? 0.5 : 1.0);\n"
++    "  blend_factor = vec4(0.0);\n"
++    "\n#else\n"
      "  if (v_raw == 0) rgb = clamp(rgb * (v_cp != 0 ? v_col_p : v_col.rgb) * (255.0 / 128.0), 0.0, 1.0);\n"
      "  rgb = psx_dither(rgb, v_npos, v_dith);\n"
+@@ -2496,3 +2507,4 @@
+     "  frag = vec4(rgb, (stp == 1 || u_maskset == 1) ? 1.0 : 0.0);\n"
+     "  blend_factor = vec4(0.0, 0.0, 0.0, dst_factor);\n"
++    "\n#endif\n"
+     "}\n";
 @@ -3891,7 +3899,9 @@
 +static void hd_reset_scenes(void);
  void gl_renderer_clear_hd_texture_cache(void) {
@@ -259,7 +267,7 @@
 @@ -6716,4 +6793,5 @@
      s_uRaw   = p_glGetUniformLocation(s_tex_prog, "u_raw");
      s_uSemipass = p_glGetUniformLocation(s_tex_prog, "u_semipass");
-+    hd_footprint = p_glGetUniformLocation(s_tex_prog, "u_hfr_footprint");
++    hd_make_capture();
      s_uSemimode = p_glGetUniformLocation(s_tex_prog, "u_semimode");
      s_uMaskset  = p_glGetUniformLocation(s_tex_prog, "u_maskset");
 @@ -7200,8 +7278,14 @@

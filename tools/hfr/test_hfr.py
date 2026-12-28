@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -152,7 +153,13 @@ class HighFrameRate(unittest.TestCase):
             with self.subTest(call=call):
                 self.assertEqual(renderer.count(call), 1)
         self.assertIn("hd_source_rect(xs, ys, clut_x, clut_y, semi, title_dy,", renderer)
-        self.assertIn("if (u_semipass == 3)", renderer)
+        self.assertIn("#ifdef HFR_CAPTURE", renderer)
+        # The game's own drawing program is the framework's, text for text.
+        def shader(source):
+            text = source.split("static const char *TEX_FS =", 1)[1].split(";\n\n", 1)[0]
+            return re.sub(r'    "\\n#ifdef HFR_CAPTURE\\n"\n.*?(?:    "\\n#else\\n"\n|    "\\n#endif\\n"\n)', "", text, flags=re.S).replace('    "\\n#endif\\n"\n', "")
+        original = (GAME / "psxrecomp/runtime/src/gpu_gl_renderer.c").read_text(encoding="utf-8")
+        self.assertEqual(shader(renderer), shader(original))
         self.assertLess(renderer.index("hd_flush_canvases();"),
                         renderer.index("tex_batch_draw_passes(nverts, semi);"))
         self.assertNotIn("hd_cache_canvas(", renderer)
