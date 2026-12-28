@@ -178,9 +178,6 @@ text = "With HD textures, the films stay original. The shadows of objects on the
 text = "Loading a save state during a race brings back the original shadows until the next race loads."
 
 [[known_issues]]
-text = "The first time High Frame Rate and HD textures are used together, the first race can be slow while the game compiles parts in the background. The next races kept full speed."
-
-[[known_issues]]
 text = "High Frame Rate can leave marks around fast edges and add a little delay to the controls."
 
 [[known_issues]]

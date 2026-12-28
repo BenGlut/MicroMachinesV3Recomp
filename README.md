@@ -202,9 +202,8 @@ Every key can be changed in the launcher's **Controls** page.
 - **The first menus can be slower**: the game compiles them in the background while you play, and
   keeps the finished parts for the next start. The races are ready from the first start: the setup
   compiles them.
-- **A new version**: unzip it into a new folder, run the setup again with your disc, start the game
-  once and quit. Then copy your two old card files over the new ones, in the folder where the new
-  version made them. Keep the old folder until you have seen your saves in the new version.
+- **A new version**: unzip it over your old folder, open it and click **Generate & rebuild**. Your
+  saves, save states, settings, mods and HD pack stay (tested on macOS, from 0.11.8).
 
 ## The mods
 
@@ -382,9 +381,6 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - On an Apple M1 with HD textures at 4x, the 29 races of the Challenge keep their full speed (50 steps a second), with no
   gap in the sound: ten seconds measured in each.
 - With HD textures, loading a save state during a race brings back the original shadows until the next race loads.
-- The first time High Frame Rate (with interpolation) and HD textures are used together, the first race can be slow while
-  the game compiles parts in the background: 36 to 42 steps a second and gaps in the sound on an Apple M1. The next races
-  and the next starts kept full speed.
 - A release kit compiles the races during its setup. The first menus can be slower while the game compiles them in the
   background: most of them wait for [psxrecomp#1130](https://github.com/RetroPortingToolKit/psxrecomp/issues/1130).
 
