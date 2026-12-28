@@ -53,6 +53,20 @@ jobs:
           "exit code: $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { throw "setup host exited with $($p.ExitCode)" }
 
+      - name: Both setup programs answer their self-check (European and American disc)
+        working-directory: kit
+        run: |
+          foreach ($e in "Micro_Machines_V3", "Micro_Machines_V3_USA") {
+            if (-not (Test-Path ".\$e.exe")) { if ($e -like "*_USA") { "$e is not in this kit (before 0.12.0)"; continue }; throw "$e.exe missing from the kit" }
+            $p = Start-Process -FilePath ".\$e.exe" -ArgumentList "--setup-selfcheck" `
+                 -NoNewWindow -PassThru -RedirectStandardOutput "$e.json" -RedirectStandardError "$e-err.txt"
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "$e did not exit within 120 s" }
+            Get-Content "$e.json", "$e-err.txt"
+            "${e}: exit code $($p.ExitCode)"
+            if (@(-1073741515, -1073741511, -1073741701) -contains $p.ExitCode) { throw "$e cannot start ($($p.ExitCode))" }
+            if (-not (Select-String -Path "$e.json" -Pattern '"display_name"' -Quiet)) { throw "$e printed no self-check" }
+          }
+
       - name: Emitters run (the ones generate and rebuild use)
         working-directory: kit
         run: |

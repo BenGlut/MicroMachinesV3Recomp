@@ -103,7 +103,7 @@ original 50 Hz. The framework that does this is [psxrecomp](https://github.com/R
 | **Tested** | Built and checked automatically, not yet played | Built and checked automatically, not yet played |
 
 All three are on the **[latest release page](https://github.com/BenGlut/MicroMachinesV3Recomp/releases/latest)**
-(about 55 MB). Unzip it into a folder of its own, for example `Documents/Micro Machines V3`.
+(about 65 MB). Unzip it into a folder of its own, for example `Documents/Micro Machines V3`.
 
 ### 2. Have your disc image ready
 
