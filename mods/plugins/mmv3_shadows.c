@@ -24,11 +24,21 @@
  * and the pictures compared with English and looked at. */
 enum { SP_U0 = 120, SP_U1 = 124, SP_V1 = 48, AGREE_MIN = 900 };
 
-/* MICRO.<language>: after a cell has been uploaded; after the last object. */
-static const struct { uint32_t cell, end; } k_sites[] = {
-    {0x8006D15Cu, 0x8006C5CCu}, {0x8006D1F4u, 0x8006C664u}, {0x8006D1A0u, 0x8006C610u},
-    {0x8006D3ECu, 0x8006C85Cu}, {0x8006D374u, 0x8006C7E4u}};
 enum { CELL_WORD = 0x3BC20001, END_WORD = 0x26E40070, LOAD_BIT = 0x8F83 };
+
+/* MICRO.<language>, in the order ENG FRA GER ITA SPA: where a cell has been uploaded (with the word found there) and
+ * where the last object is done. Each disc has its own program, so its own build of this file and its own table.
+ * American ENG to ITA load the bit number first and compare after: there the site is the load itself. */
+static const struct { uint32_t cell, word, end; } k_sites[] = {
+#ifdef MMV3_AMERICAN_DISC
+    {0x8006E148u, 0x8F830CACu, 0x8006D564u}, {0x8006DEBCu, 0x8F830C80u, 0x8006D2D8u},
+    {0x8006DE10u, 0x8F830C6Cu, 0x8006D22Cu}, {0x8006E058u, 0x8F830C4Cu, 0x8006D474u},
+    {0x8006D354u, CELL_WORD, 0x8006C7C4u}};
+#else
+    {0x8006D15Cu, CELL_WORD, 0x8006C5CCu}, {0x8006D1F4u, CELL_WORD, 0x8006C664u},
+    {0x8006D1A0u, CELL_WORD, 0x8006C610u}, {0x8006D3ECu, CELL_WORD, 0x8006C85Cu},
+    {0x8006D374u, CELL_WORD, 0x8006C7E4u}};
+#endif
 
 static ShadowPicture s_pic;
 static uint32_t *s_argb;
@@ -50,8 +60,9 @@ static void give(void) {
 
 static void on_cell(CPUState *cpu, uint32_t address) {
     if (s_off || !gpu_hd_textures_replacements_enabled()) return;
-    /* The next instruction loads the number of the bit, from an address of its own in each language. */
-    const uint32_t load = psx_mod_read_word(address + 4u);
+    /* The instruction here or the next one loads the number of the bit, from an address of its own in each language. */
+    uint32_t load = psx_mod_read_word(address);
+    if (load >> 16 != LOAD_BIT) load = psx_mod_read_word(address + 4u);
     if (load >> 16 != LOAD_BIT) return;
     const Uint64 t0 = SDL_GetTicksNS();
     const uint32_t sp = cpu->gpr[29], src = cpu->gpr[16];
@@ -93,7 +104,7 @@ static int shadow_stats(const char *args, char *out, int cap) {
 
 PSX_MOD_CONSTRUCTOR(mmv3_register_shadows) {
     for (size_t i = 0; i < sizeof k_sites / sizeof *k_sites; ++i) {
-        psx_mod_register_instruction_plugin("mmv3.hd-textures", k_sites[i].cell, CELL_WORD, on_cell);
+        psx_mod_register_instruction_plugin("mmv3.hd-textures", k_sites[i].cell, k_sites[i].word, on_cell);
         psx_mod_register_instruction_plugin("mmv3.hd-textures", k_sites[i].end, END_WORD, on_end);
     }
     psx_mod_register_command("mmv3_shadow_stats", shadow_stats);

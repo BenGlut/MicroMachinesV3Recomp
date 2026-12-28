@@ -75,12 +75,25 @@ if(PSXRECOMP_REQUIRE_GAME_C AND _mmv3_read)
     endif()
 endif()
 
-# The American disc. No title mod yet: the plugins hold the addresses of the European program.
+# HD texture pack made from the player's disc: mmv3.hd-textures, in both programs. It runs tools/assets/mmv3_hdpack.py with the
+# Python that builds the game (found by tools/hfr/HighFrameRate.cmake).
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hd_textures.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "MMV3_PYTHON=\"${Python3_EXECUTABLE}\";MMV3_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
+
+# The American disc. Of the mods of this project it has HD Textures only, so far: the other plugins hold the addresses of the
+# European program.
 # Declared first on purpose: a build that holds both programs (the setup kit) stages their mods into one mods/ folder, one program
 # after the other in the order declared, each wiping mods/bundled; the European one, which has the mods of this project, must be last.
 if(MMV3_AMERICA)
+# Its catalog: the European manifests that work on this disc, rewritten for its game id (one source of truth).
+set(_usa_mods "${CMAKE_CURRENT_BINARY_DIR}/mods-usa")
+set(_usa_hd "packages/mmv3.hd-textures/1.0.0/manifest.toml")
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded/${_usa_hd}" _usa_manifest)
+string(REPLACE "SLES-00016" "SLUS-00559" _usa_manifest "${_usa_manifest}")
+file(CONFIGURE OUTPUT "${_usa_mods}/${_usa_hd}" CONTENT "${_usa_manifest}" @ONLY)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded/${_usa_hd}")
 psxrecomp_add_game_runtime(psx-runtime-usa
-    PRELOADED_MODS_DIR NONE
+    PRELOADED_MODS_DIR "${_usa_mods}"
     ENABLE_SETUP_WIZARD
     TCP_DEBUG_RELEASE
     WINDOW_TITLE "Micro Machines V3 (USA)"
@@ -97,6 +110,10 @@ psxrecomp_add_game_runtime(psx-runtime-usa
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup_usa.c"
 )
 mmv3_hfr_attach_scheduler(psx-runtime-usa)
+target_sources(psx-runtime-usa PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_shadows.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hd_textures.cpp")
+target_compile_definitions(psx-runtime-usa PRIVATE MMV3_AMERICAN_DISC=1)
 foreach(_PSX_RUNTIME_CONFIG Micro_Machines_V3_USA.game.toml game_options.toml)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")
         add_custom_command(TARGET psx-runtime-usa POST_BUILD
@@ -153,12 +170,6 @@ target_sources(psx-runtime PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_cup.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_shadows.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hd_textures.cpp")
-# HD texture pack made from the player's disc: mmv3.hd-textures. It runs
-# tools/assets/mmv3_hdpack.py with the Python that builds the game (found by
-# tools/hfr/HighFrameRate.cmake).
-set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hd_textures.cpp" PROPERTIES
-    COMPILE_DEFINITIONS "MMV3_PYTHON=\"${Python3_EXECUTABLE}\";MMV3_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
-
 mmv3_hfr_attach_scheduler(psx-runtime)
 if(TARGET psx-runtime-pgxp)
     mmv3_hfr_attach_scheduler(psx-runtime-pgxp)

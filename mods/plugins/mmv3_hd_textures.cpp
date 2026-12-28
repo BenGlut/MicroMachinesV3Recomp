@@ -57,7 +57,9 @@ Pack read_pack(const fs::path& dir) {
  * Kept for activate(), which gets no context. */
 fs::path pack_dir;
 const fs::path& set_pack_dir(const ModPrepareContext& context) {
-    return pack_dir = context.application_dir / "mods" / "texture-packs" / "SLES-00016-dualpass";
+    /* <game id>-dualpass: the manifest of each program names one game. */
+    return pack_dir = context.application_dir / "mods" / "texture-packs" /
+                      (context.package.targets.front().game_id + "-dualpass");
 }
 
 /* The graphics card chosen for pass 2: each choice is a hidden input (see the manifest). */
@@ -180,8 +182,10 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
         return false;
     }
     std::vector<std::string> args = {"", "-I", "-B", psx_path::utf8(tool), psx_path::utf8(context.disc_path),
-                                     "--out", psx_path::utf8(pack), "--launcher",
-                                     "--moved-from", psx_path::utf8(pack.parent_path() / "SLES-00016")};
+                                     "--out", psx_path::utf8(pack), "--launcher"};
+    /* Up to 0.11.1 the European pack was in the player's own folder. */
+    if (context.package.targets.front().game_id == "SLES-00016")
+        args.insert(args.end(), {"--moved-from", psx_path::utf8(pack.parent_path() / "SLES-00016")});
     if (want_ai) args.insert(args.end(), {"--ai", "--ai-cache", psx_path::utf8(context.cache_root / "mmv3-hd")});
     if (want_ai && gpu != "auto") args.insert(args.end(), {"--gpu", gpu});
     SDL_Process* process = start_tool(std::move(args));

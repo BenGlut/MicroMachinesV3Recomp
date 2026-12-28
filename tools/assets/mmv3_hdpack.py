@@ -5,7 +5,7 @@
 
 The launcher runs it for you: Mods page, "HD Textures (from your disc)". This is the command line version.
 
-Every texture is made 4 times larger. The pack goes into the game's texture pack folder (mods/texture-packs/SLES-00016-dualpass).
+Every texture is made 4 times larger. The pack goes into the game's texture pack folder (mods/texture-packs/<game id>-dualpass).
 Keep it on your machine: it is made from the game's artwork. This tool contains no game data.
 
 Pass 1 (always): Scale2x with a colour tolerance. It rounds the outlines and only moves existing colours.
@@ -274,7 +274,7 @@ def read_disc(path, tmp):
             raw = iso.rd(f, lba, n); open(p, 'wb').write(b''.join(raw[i * 2352 + 24:i * 2352 + 2072] for i in range(n))[:size])
             found = os.path.join(tmp, *parts[:parts.index('MMV3') + 1])
     if os.path.isfile(os.path.join(tmp, 'data-track.bin')): os.remove(os.path.join(tmp, 'data-track.bin'))
-    if not found: sys.exit('no MMV3 folder on this disc: is it Micro Machines V3 (Europe)?')
+    if not found: sys.exit('no MMV3 folder on this disc: is it Micro Machines V3 (Europe or USA)?')
     return found
 
 def collect(mmv3, version=VERSION):
