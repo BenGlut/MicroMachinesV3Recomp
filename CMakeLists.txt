@@ -173,3 +173,9 @@ foreach(_PSX_RUNTIME_CONFIG Micro_Machines_V3_USA.game.toml game_options.toml)
     endif()
 endforeach()
 endif() # MMV3_AMERICA
+
+# A build that holds both programs (the setup kit) stages their mods into one mods/ folder, and each stage wipes mods/bundled first.
+# The European one, which has the mods of this project, runs after the American one.
+if(TARGET psx-runtime_mod_catalog_stage AND TARGET psx-runtime-usa_mod_catalog_stage)
+    add_dependencies(psx-runtime_mod_catalog_stage psx-runtime-usa_mod_catalog_stage)
+endif()

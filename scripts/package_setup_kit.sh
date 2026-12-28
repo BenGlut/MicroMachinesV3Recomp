@@ -100,3 +100,8 @@ for f in "${EXE2}" "${EXE2}.game.toml" seeds/usa_funcs.txt aot/overlays.json aot
   if [[ "$f" == "${EXE2}" ]] && ! unzip -Z1 "${ZIP}" "$f" >/dev/null 2>&1; then f="${EXE2}.exe"; fi
   unzip -Z1 "${ZIP}" "${f}" >/dev/null 2>&1 || { echo "error: ${f} is not in the kit" >&2; exit 1; }
 done
+# The European setup program's mods. A second program built into the same folder once wiped them (mods/bundled is staged per program).
+for f in mods/preloaded/packages/mmv3.*/ ; do id="$(basename "$f")"
+  unzip -Z1 "${ZIP}" "mods/bundled/${id}/*" >/dev/null 2>&1 || { echo "error: mods/bundled/${id} is not in the kit" >&2; exit 1; }
+done
+unzip -Z1 "${ZIP}" "mods/bundled/mmv3.high-frame-rate/*" >/dev/null 2>&1 || { echo "error: mods/bundled/mmv3.high-frame-rate is not in the kit" >&2; exit 1; }
