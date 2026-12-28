@@ -2,6 +2,10 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.12.1 (2026-12-28)
+
+- **HD Textures with a `.chd` disc image.** The game could be set up and played from a `.chd`, but the HD Textures tool could not read it. It now does.
+
 ## 0.12.0 (2026-12-28)
 
 - **The American disc.** A second program, `Micro_Machines_V3_USA`, builds the American game (SLUS-00559) from your own disc. It has its own build folder and settings. The mods of this project are not available with it yet.
