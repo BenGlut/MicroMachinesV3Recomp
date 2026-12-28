@@ -155,6 +155,26 @@ static void force_setup_if_outdated(const PsxrecompCodegenHostConfig* cfg) {
     setenv(cfg->force_setup_env, "update", 1);
 #endif
 }
+
+#if defined(MMV3_AMERICAN_DISC)
+/* The engine takes the first build folder that exists, and build-release/ is one it tries: a folder that already holds the European
+ * game would get the American one built into it, where it reads the European disc path and will not start. Name our own folder before
+ * the engine looks. A variable the player has set stays. */
+static void keep_own_build_folder(const PsxrecompCodegenHostConfig* cfg) {
+    char root[1100], build[1200];
+    const char* env = getenv(cfg->build_dir_env);
+    if (env && env[0]) return;
+    env = getenv(cfg->project_root_env);
+    if (env && env[0]) snprintf(root, sizeof(root), "%s", env);
+    else if (!self_folder(root, sizeof(root))) return;
+    snprintf(build, sizeof(build), "%s/%s", root, cfg->build_dir_name);
+#if defined(_WIN32)
+    _putenv_s(cfg->build_dir_env, build);
+#else
+    setenv(cfg->build_dir_env, build, 1);
+#endif
+}
+#endif
 #endif
 
 void psx_game_codegen_setup_apply(RecompLauncherCGameInfo* gi) {
@@ -178,6 +198,9 @@ void psx_game_codegen_forward_if_built(int argc, char** argv) {
 #endif
     }
 #else
+#if defined(MMV3_AMERICAN_DISC)
+    keep_own_build_folder(&kCodegenConfig);
+#endif
     force_setup_if_outdated(&kCodegenConfig);
 #endif
     psxrecomp_codegen_host_forward_if_built(&kCodegenConfig, argc, argv);

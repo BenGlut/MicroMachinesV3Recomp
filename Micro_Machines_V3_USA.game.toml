@@ -1,5 +1,6 @@
 # Micro Machines V3, American disc (SLUS-00559, NTSC): the second program of this project.
-# Its own build folder (build-usa): its settings, saves and mods never touch the European program's.
+# Its own build folder (build-usa): its settings and mods never touch the European program's. In one folder the two
+# share the memory cards, under different save names (BASLUS-00559, BESLES-00016).
 
 [game]
 name = "Micro Machines V3"

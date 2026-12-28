@@ -193,8 +193,9 @@ Every key can be changed in the launcher's **Controls** page.
 ## The American disc
 
 `Micro_Machines_V3_USA` builds the American game (SLUS-00559, 60 Hz) from your own American disc. It is a
-program of its own: it builds into the `build-usa` folder, with its own settings and memory cards, and leaves the
-European game as it is.
+program of its own: it builds into the `build-usa` folder, with its own settings, and leaves the European game as
+it is. When both games are in one folder, they use the same memory cards in `saves`, like two games on one
+PlayStation memory card: each keeps its own save.
 
 It is new. The mods of this project (16:9, HD textures, High Frame Rate, more cars, the cup, the hidden stages, the
 race zoom) are not available with it yet. The launcher's picture settings (resolution, anti-aliasing) are.

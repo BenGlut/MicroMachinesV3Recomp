@@ -4,7 +4,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.12.0 (unreleased)
 
-- **The American disc.** A second program, `Micro_Machines_V3_USA`, builds the American game (SLUS-00559) from your own disc. It has its own folder, settings and memory cards. The mods of this project are not available with it yet.
+- **The American disc.** A second program, `Micro_Machines_V3_USA`, builds the American game (SLUS-00559) from your own disc. It has its own build folder and settings. The mods of this project are not available with it yet.
 - **A newer engine.**
 
 ## 0.11.10 (2026-12-28)
