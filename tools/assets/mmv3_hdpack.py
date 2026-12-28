@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mmv3_hdpack.py - make an HD texture pack for Micro Machines V3 (PS1, PAL) from your own disc. Python 3, standard library only.
 
-  mmv3_hdpack.py <disc.cue | disc.bin | MMV3 dir> --out <pack dir> [--ai [<Real-ESRGAN dir>]] [--gpu N] [--jobs N]
+  mmv3_hdpack.py <disc.cue | disc.bin | disc.chd | MMV3 dir> --out <pack dir> [--ai [<Real-ESRGAN dir>]] [--gpu N] [--jobs N]
 
 The launcher runs it for you: Mods page, "HD Textures (from your disc)". This is the command line version.
 
@@ -18,7 +18,7 @@ Files read by psxrecomp: Hashes.ini + mmv3-texture-replacements/TTTTTTTT-*.png, 
   T-index.png   red = palette index: one picture follows every palette (paint jobs, fades, highlights). Pass 1 only.
   T-PPPPPPPP.png  colours, for one palette (P = CRC-32 of the palette, 00000000 for a 16 bit picture). It wins over T-index.
 """
-import sys, os, re, itertools, struct, zlib, argparse, hashlib, multiprocessing, platform, shutil, subprocess, tempfile, threading, time, zipfile
+import sys, os, re, itertools, struct, zlib, argparse, hashlib, multiprocessing, platform, shutil, subprocess, tempfile, threading, time, zipfile, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmv3_gfx as g, mmv3_iso as iso
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
@@ -238,9 +238,25 @@ def ai_after(a):
         if not v: rgba[i * 4:i * 4 + 4] = b'\0\0\0\0'
     g.png(os.path.join(out, name), w * 4, h * 4, bytes(rgba)); return 1
 
+def chd_data_track(path, tmp):
+    """write the data track of a .chd into tmp as a raw .bin, with the reader of the engine (libchdr, built by the set-up)"""
+    root = pathlib.Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(root / 'psxrecomp' / 'tools'))
+    try:
+        import psx_chd
+        lib = psx_chd.find_libchdr(root, root / 'psxrecomp')
+        if lib is None: sys.exit('this .chd cannot be read yet: press Generate & rebuild with it once, or choose a .cue')
+        os.makedirs(tmp, exist_ok=True); out = os.path.join(tmp, 'data-track.bin')
+        with psx_chd.ChdDisc(pathlib.Path(path), psx_chd.LibChdr(lib)) as chd, open(out, 'wb') as f:
+            for chunk in chd.iter_track_chunks(chd.tracks[0]): f.write(chunk)
+    except ImportError: sys.exit('the .chd reader is missing from this folder: choose a .cue')
+    except psx_chd.ChdError as e: sys.exit('cannot read the .chd: %s' % e)
+    return out
+
 def read_disc(path, tmp):
     """copy the files that hold pictures from the disc image into tmp and return its MMV3 folder"""
-    if path.lower().endswith('.cue'):
+    if path.lower().endswith('.chd'): path = chd_data_track(path, tmp)
+    elif path.lower().endswith('.cue'):
         m = re.search(r'FILE\s+"([^"]+)"', open(path, encoding='utf-8', errors='replace').read())
         if not m: sys.exit('no FILE line in ' + path)
         path = os.path.join(os.path.dirname(os.path.abspath(path)), m.group(1))
@@ -257,6 +273,7 @@ def read_disc(path, tmp):
             p = os.path.join(tmp, *parts); os.makedirs(os.path.dirname(p), exist_ok=True); n = (size + 2047) // 2048
             raw = iso.rd(f, lba, n); open(p, 'wb').write(b''.join(raw[i * 2352 + 24:i * 2352 + 2072] for i in range(n))[:size])
             found = os.path.join(tmp, *parts[:parts.index('MMV3') + 1])
+    if os.path.isfile(os.path.join(tmp, 'data-track.bin')): os.remove(os.path.join(tmp, 'data-track.bin'))
     if not found: sys.exit('no MMV3 folder on this disc: is it Micro Machines V3 (Europe)?')
     return found
 
