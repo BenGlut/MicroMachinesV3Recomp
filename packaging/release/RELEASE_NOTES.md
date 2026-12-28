@@ -18,7 +18,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **Tested**
 
-- macOS: the repaired shadows in the game on an Apple M1 and M6, and from a recording of the drawing on an M1, M4 and M6. An update over 0.11.8 that keeps saves, save states, settings and the HD pack on an M1. With High Frame Rate and HD textures on an M4: the first two races after a fresh setup, and 22 races of one minute, at full speed with no gap in the sound; 0.11.8 and 0.11.9 ran the two heaviest ones at the same speed. On an M1 busy with other programs, those two ran at 48 steps a second instead of 50 with 3 short gaps a minute; they were not measured on a quiet M1. The speed of every Challenge race was measured with 0.11.8, not again.
+- macOS: set up on an M4 from the disc without `(EDC)`, races compiled during the setup, then about 40 minutes of races with High Frame Rate and HD textures (15 races of 100 seconds measured) at full speed with no gap in the sound. An update over 0.11.9 by **Generate & rebuild** on an M1 keeps saves, save states, settings and the HD pack. The speed of every Challenge race was measured with 0.11.8, not again.
 - Windows and Linux: built and checked automatically, not played. The Linux kit of 0.11.8 installed on a fresh Ubuntu 24.04 and started. Reports are welcome.
 
 [Full history](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/CHANGELOG.md)
