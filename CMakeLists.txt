@@ -59,6 +59,21 @@ if(MMV3_MAX_PLAYERS LESS 8)
     message(STATUS "MMV3_MAX_PLAYERS limits this build to ${MMV3_MAX_PLAYERS} players. "
                    "Reconfigure with -DMMV3_MAX_PLAYERS=8 for two multitaps.")
 endif()
+# Two programs from one project, one per disc: the European one (game.toml, build-release) and the American one
+# (Micro_Machines_V3_USA.game.toml, build-usa). The setup of one builds only its own target: a program whose disc was not read is left out.
+file(GLOB _mmv3_read "${CMAKE_CURRENT_SOURCE_DIR}/generated/*_dispatch.c" "${CMAKE_CURRENT_SOURCE_DIR}/generated-usa/*_dispatch.c")
+set(MMV3_EUROPE ON)
+set(MMV3_AMERICA ON)
+if(PSXRECOMP_REQUIRE_GAME_C AND _mmv3_read)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/SLES_000.16_dispatch.c")
+        set(MMV3_EUROPE OFF)
+    endif()
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated-usa/SLUS_005.59_dispatch.c")
+        set(MMV3_AMERICA OFF)
+    endif()
+endif()
+
+if(MMV3_EUROPE)
 psxrecomp_add_game_runtime(psx-runtime
     PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
     ENABLE_NETPLAY_IF_PRESENT
@@ -124,3 +139,35 @@ foreach(_PSX_RUNTIME_CONFIG game.toml game_options.toml)
             VERBATIM)
     endif()
 endforeach()
+endif() # MMV3_EUROPE
+
+# The American disc. No title mod yet: the plugins hold the addresses of the European program.
+if(MMV3_AMERICA)
+psxrecomp_add_game_runtime(psx-runtime-usa
+    PRELOADED_MODS_DIR NONE
+    ENABLE_SETUP_WIZARD
+    TCP_DEBUG_RELEASE
+    WINDOW_TITLE "Micro Machines V3 (USA)"
+    EXE_NAME "Micro_Machines_V3_USA"
+    DEFAULT_GAME_CONFIG_PATH "Micro_Machines_V3_USA.game.toml"
+    MAX_PLAYERS ${MMV3_MAX_PLAYERS}
+    # HighFrameRate.cmake changes engine sources for every program, so both link its state; without the mod package it stays off.
+    EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hfr.c"
+    APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
+    GAME_OVERLAY_PROFILE "${CMAKE_CURRENT_SOURCE_DIR}/aot/overlays-usa.json"
+    GAME_OVERLAY_STATIC_C "${CMAKE_CURRENT_SOURCE_DIR}/generated-usa/overlays_static.c"
+    GEN_MARKER "generated-usa/SLUS_005.59_dispatch.c"
+    GEN_FULL_GLOB "generated-usa/SLUS_005.59_full_*.c"
+    CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup_usa.c"
+)
+mmv3_hfr_attach_scheduler(psx-runtime-usa)
+foreach(_PSX_RUNTIME_CONFIG Micro_Machines_V3_USA.game.toml game_options.toml)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")
+        add_custom_command(TARGET psx-runtime-usa POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}"
+                "$<TARGET_FILE_DIR:psx-runtime-usa>/${_PSX_RUNTIME_CONFIG}"
+            VERBATIM)
+    endif()
+endforeach()
+endif() # MMV3_AMERICA

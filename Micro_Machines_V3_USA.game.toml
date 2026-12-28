@@ -1,0 +1,58 @@
+# Micro Machines V3, American disc (SLUS-00559, NTSC): the second program of this project.
+# Its own build folder (build-usa): its settings, saves and mods never touch the European program's.
+
+[game]
+name = "Micro Machines V3"
+id = "SLUS-00559"
+players = 8
+exe = "disc-usa/SLUS_005.59"
+disc = "disc-usa/game.cue"  # placeholder; the setup wizard stores the player's own disc in user settings
+load_address = "0x80018000"
+entry_pc = "0x80018028"
+text_size = "0x00001000"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01.
+[prepare_disc]
+out_dir = "disc-usa"
+bin_name = "Micro Machines V3 (USA).bin"
+cue_name = "Micro Machines V3 (USA).cue"
+boot_exe = "SLUS_005.59"
+known_boot_sha256 = ["75715b38df072a7032fbc44a1a9cf5c4abb528e14cd704d4780d0edec73678d4"]
+known_sizes = [703967712]
+known_md5 = [
+  "95a085d3bafbc0b6749b77276a53685b",
+]
+known_sha1 = [
+  "dfc2cff879d279bcec1c27bf1abdb69e2bb6777e",
+]
+known_crc32 = [
+  "c1f879b9",
+]
+
+[recompiler]
+seeds = "seeds/usa_funcs.txt"
+out_dir = "generated-usa"
+aot_profile = "aot/overlays-usa.json"
+strict = true
+
+[runtime]
+window_title = "Micro Machines V3 (USA) Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+multitap = false
+multitap_analog = false
+default_mode = "digital"
+
+# Online mount gate: digests + track count + TOC fingerprint (see docs/NETPLAY.md).
+[netplay]
+content_negotiation = true
+require_cue = true
+required_tracks = 1
+required_disc_fp = "3d17dd83cec88e51e67e00d787b64a08263a88cbefb7d56b6c4f05fb86aa0e4e"

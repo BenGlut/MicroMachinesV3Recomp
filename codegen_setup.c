@@ -18,29 +18,48 @@
 #include <unistd.h>
 #endif
 
+/* Two programs, one per disc (CMakeLists.txt): codegen_setup_usa.c sets MMV3_AMERICAN_DISC and includes this file. */
+#if defined(MMV3_AMERICAN_DISC)
+#define MMV3_BUILD_DIR "build-usa"
+#else
+#define MMV3_BUILD_DIR "build-release"
+#endif
 static const PsxrecompCodegenHostConfig kCodegenConfig = {
+#if defined(MMV3_AMERICAN_DISC)
+    .display_name = "Micro Machines V3 (USA)",
+    .project_root_env = "MICRO_MACHINES_V3_PROJECT_ROOT",
+    .build_dir_env = "MICRO_MACHINES_V3_USA_BUILD_DIR",
+    .force_setup_env = "MICRO_MACHINES_V3_FORCE_SETUP",
+    .seed_cfg_relpath = "Micro_Machines_V3_USA.game.toml",
+    .game_toml_relpath = "Micro_Machines_V3_USA.game.toml",
+    .gen_marker_relpath = "generated-usa/SLUS_005.59_dispatch.c",
+    .build_dir_name = MMV3_BUILD_DIR,
+    .cmake_target = "psx-runtime-usa",
+    .exe_basename = "Micro_Machines_V3_USA",
+#else
     .display_name = "Micro Machines V3",
     .project_root_env = "MICRO_MACHINES_V3_PROJECT_ROOT",
     .build_dir_env = "MICRO_MACHINES_V3_BUILD_DIR",
     .force_setup_env = "MICRO_MACHINES_V3_FORCE_SETUP",
-    .psxrecomp_cli_relpath = "psxrecomp/psxrecomp_cli.py",
     .seed_cfg_relpath = "game.toml",
     .game_toml_relpath = "game.toml",
     .gen_marker_relpath = "generated/SLES_000.16_dispatch.c",
-    .build_dir_name = "build-release",
+    .build_dir_name = MMV3_BUILD_DIR,
     .cmake_target = "psx-runtime",
     .exe_basename = "Micro_Machines_V3",
+#endif
+    .psxrecomp_cli_relpath = "psxrecomp/psxrecomp_cli.py",
     .prepare_note =
         "Uses your legal disc with the local psxrecomp SDK to generate "
         "BIOS + game C, then cmake --build. The product lives under "
-        "build-release/; reopening this setup exe forwards there.",
+        MMV3_BUILD_DIR "/; reopening this setup exe forwards there.",
     .prepare_note_windows =
         "Uses your legal disc with the local psxrecomp SDK to generate "
         "BIOS + game C, then quits and rebuilds via a helper. Afterward, "
-        "this setup exe forwards to build-release/ (bios, mods, settings).",
+        "this setup exe forwards to " MMV3_BUILD_DIR "/ (bios, mods, settings).",
     .prepare_note_no_cmake =
         "Uses your legal disc with the local psxrecomp SDK to generate "
-        "BIOS + game C. Rebuild into build-release/, then relaunch this "
+        "BIOS + game C. Rebuild into " MMV3_BUILD_DIR "/, then relaunch this "
         "setup exe (it forwards to the product build).",
 };
 
