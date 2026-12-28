@@ -80,14 +80,14 @@ endif()
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hd_textures.cpp" PROPERTIES
     COMPILE_DEFINITIONS "MMV3_PYTHON=\"${Python3_EXECUTABLE}\";MMV3_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
 
-# The American disc. Of the mods of this project it has HD Textures, Widescreen and Zoom so far: the other plugins hold the
-# addresses of the European program.
+# The American disc. It has the game mods of the European program: each plugin holds the American addresses under
+# MMV3_AMERICAN_DISC, and the manifests are the European ones rewritten for SLUS-00559. Netplay is European only so far.
 # Declared first on purpose: a build that holds both programs (the setup kit) stages their mods into one mods/ folder, one program
 # after the other in the order declared, each wiping mods/bundled; the European one, which has the mods of this project, must be last.
 if(MMV3_AMERICA)
 # Its catalog: the European manifests that work on this disc, rewritten for its game id (one source of truth).
 set(_usa_mods "${CMAKE_CURRENT_BINARY_DIR}/mods-usa")
-foreach(_usa_package mmv3.hd-textures mmv3.widescreen mmv3.zoom)
+foreach(_usa_package mmv3.hd-textures mmv3.widescreen mmv3.zoom mmv3.challenge mmv3.ladder mmv3.stages mmv3.cup)
     set(_usa_path "packages/${_usa_package}/1.0.0/manifest.toml")
     file(READ "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded/${_usa_path}" _usa_manifest)
     string(REPLACE "SLES-00016" "SLUS-00559" _usa_manifest "${_usa_manifest}")
@@ -116,6 +116,10 @@ mmv3_hfr_attach_scheduler(psx-runtime-usa)
 target_sources(psx-runtime-usa PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_widescreen.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_zoom.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_challenge.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_stages.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_ladder.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_cup.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_shadows.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hd_textures.cpp")
 target_compile_definitions(psx-runtime-usa PRIVATE MMV3_AMERICAN_DISC=1)
