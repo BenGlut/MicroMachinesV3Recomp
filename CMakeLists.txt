@@ -75,6 +75,39 @@ if(PSXRECOMP_REQUIRE_GAME_C AND _mmv3_read)
     endif()
 endif()
 
+# The American disc. No title mod yet: the plugins hold the addresses of the European program.
+# Declared first on purpose: a build that holds both programs (the setup kit) stages their mods into one mods/ folder, one program
+# after the other in the order declared, each wiping mods/bundled; the European one, which has the mods of this project, must be last.
+if(MMV3_AMERICA)
+psxrecomp_add_game_runtime(psx-runtime-usa
+    PRELOADED_MODS_DIR NONE
+    ENABLE_SETUP_WIZARD
+    TCP_DEBUG_RELEASE
+    WINDOW_TITLE "Micro Machines V3 (USA)"
+    EXE_NAME "Micro_Machines_V3_USA"
+    DEFAULT_GAME_CONFIG_PATH "Micro_Machines_V3_USA.game.toml"
+    MAX_PLAYERS ${MMV3_MAX_PLAYERS}
+    # HighFrameRate.cmake changes engine sources for every program, so both link its state; without the mod package it stays off.
+    EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hfr.c"
+    APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
+    GAME_OVERLAY_PROFILE "${CMAKE_CURRENT_SOURCE_DIR}/aot/overlays-usa.json"
+    GAME_OVERLAY_STATIC_C "${CMAKE_CURRENT_SOURCE_DIR}/${_usa_generated}/overlays_static.c"
+    GEN_MARKER "generated-usa/SLUS_005.59_dispatch.c"
+    GEN_FULL_GLOB "generated-usa/SLUS_005.59_full_*.c"
+    CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup_usa.c"
+)
+mmv3_hfr_attach_scheduler(psx-runtime-usa)
+foreach(_PSX_RUNTIME_CONFIG Micro_Machines_V3_USA.game.toml game_options.toml)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")
+        add_custom_command(TARGET psx-runtime-usa POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}"
+                "$<TARGET_FILE_DIR:psx-runtime-usa>/${_PSX_RUNTIME_CONFIG}"
+            VERBATIM)
+    endif()
+endforeach()
+endif() # MMV3_AMERICA
+
 if(MMV3_EUROPE)
 psxrecomp_add_game_runtime(psx-runtime
     PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
@@ -142,40 +175,3 @@ foreach(_PSX_RUNTIME_CONFIG game.toml game_options.toml)
     endif()
 endforeach()
 endif() # MMV3_EUROPE
-
-# The American disc. No title mod yet: the plugins hold the addresses of the European program.
-if(MMV3_AMERICA)
-psxrecomp_add_game_runtime(psx-runtime-usa
-    PRELOADED_MODS_DIR NONE
-    ENABLE_SETUP_WIZARD
-    TCP_DEBUG_RELEASE
-    WINDOW_TITLE "Micro Machines V3 (USA)"
-    EXE_NAME "Micro_Machines_V3_USA"
-    DEFAULT_GAME_CONFIG_PATH "Micro_Machines_V3_USA.game.toml"
-    MAX_PLAYERS ${MMV3_MAX_PLAYERS}
-    # HighFrameRate.cmake changes engine sources for every program, so both link its state; without the mod package it stays off.
-    EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/mmv3_hfr.c"
-    APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
-    GAME_OVERLAY_PROFILE "${CMAKE_CURRENT_SOURCE_DIR}/aot/overlays-usa.json"
-    GAME_OVERLAY_STATIC_C "${CMAKE_CURRENT_SOURCE_DIR}/${_usa_generated}/overlays_static.c"
-    GEN_MARKER "generated-usa/SLUS_005.59_dispatch.c"
-    GEN_FULL_GLOB "generated-usa/SLUS_005.59_full_*.c"
-    CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup_usa.c"
-)
-mmv3_hfr_attach_scheduler(psx-runtime-usa)
-foreach(_PSX_RUNTIME_CONFIG Micro_Machines_V3_USA.game.toml game_options.toml)
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")
-        add_custom_command(TARGET psx-runtime-usa POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}"
-                "$<TARGET_FILE_DIR:psx-runtime-usa>/${_PSX_RUNTIME_CONFIG}"
-            VERBATIM)
-    endif()
-endforeach()
-endif() # MMV3_AMERICA
-
-# A build that holds both programs (the setup kit) stages their mods into one mods/ folder, and each stage wipes mods/bundled first.
-# The European one, which has the mods of this project, runs after the American one.
-if(TARGET psx-runtime_mod_catalog_stage AND TARGET psx-runtime-usa_mod_catalog_stage)
-    add_dependencies(psx-runtime_mod_catalog_stage psx-runtime-usa_mod_catalog_stage)
-endif()
