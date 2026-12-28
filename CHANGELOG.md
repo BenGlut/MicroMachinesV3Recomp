@@ -4,6 +4,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.12.1 (2026-12-28)
 
+- **Updating, or running the setup again, with a `.chd` or a `.bin`.** The second **Generate & rebuild** in a folder failed with "the static overlay shard is built from the disc's raw sectors", so the game could not be updated. It now works.
 - **HD Textures with a `.chd` disc image.** The game could be set up and played from a `.chd`, but the HD Textures tool could not read it. It now does.
 
 ## 0.12.0 (2026-12-28)
