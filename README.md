@@ -35,7 +35,7 @@
 
 **Languages in the game:** 🇬🇧 English · 🇫🇷 French · 🇩🇪 German · 🇪🇸 Spanish · 🇮🇹 Italian
 
-**The disc you need:** the European disc, reference SLES-00016. Both pressings work: `Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC)` and the same name without `(EDC)`. The reference is printed on the disc and on its box.
+**The disc you need:** the European disc (SLES-00016, with or without `(EDC)` in its name), or the American disc (SLUS-00559). The reference is printed on the disc and on its box. The [mods](#the-mods) are for the European disc only: see [the American disc](#the-american-disc).
 
 </div>
 
@@ -107,14 +107,14 @@ All three are on the **[latest release page](https://github.com/BenGlut/MicroMac
 
 ### 2. Have your disc image ready
 
-You need the **European (PAL) disc, SLES-00016**, as a **CUE + BIN** image (a `.chd` works too):
+You need the **European (PAL) disc, SLES-00016**, or the **American (NTSC) disc, SLUS-00559**, as a **CUE + BIN** image (a `.chd` works too). The European one:
 
 ```
 Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).cue
 Micro Machines V3 (Europe) (En,Fr,De,Es,It) (EDC).bin
 ```
 
-The other European pressing, the same names without `(EDC)`, works too.
+The other European pressing, the same names without `(EDC)`, works too. The American one is `Micro Machines V3 (USA).cue` and `.bin`.
 
 To make one from your own disc, use [redumper](https://github.com/superg/redumper) with a CD
 drive. Keep the `.cue` and the `.bin` side by side.
@@ -151,7 +151,7 @@ sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev
 
 ### 4. Start the game and let it build itself
 
-1. In the folder you unzipped, open **`Micro_Machines_V3`** (`Micro_Machines_V3.exe` on Windows).
+1. In the folder you unzipped, open **`Micro_Machines_V3`** (`Micro_Machines_V3.exe` on Windows). With the American disc, open **`Micro_Machines_V3_USA`** instead.
 2. The **First-run setup** opens:
    - **PlayStation BIOS**: leave it as it is. The free OpenBIOS is included; no BIOS file needed.
    - **Disc image**: click **Browse Disc** and choose your `.cue` file.
@@ -189,6 +189,15 @@ A controller works as the original pad. On the keyboard:
 | Select | Right `Shift` | Only with the mods *Race zoom* (change the distance) and *Hidden stages* (change the page) |
 
 Every key can be changed in the launcher's **Controls** page.
+
+## The American disc
+
+`Micro_Machines_V3_USA` builds the American game (SLUS-00559, 60 Hz) from your own American disc. It is a
+program of its own: it builds into the `build-usa` folder, with its own settings and memory cards, and leaves the
+European game as it is.
+
+It is new. The mods of this project (16:9, HD textures, High Frame Rate, more cars, the cup, the hidden stages, the
+race zoom) are not available with it yet. The launcher's picture settings (resolution, anti-aliasing) are.
 
 ## Once it is installed
 
@@ -300,9 +309,10 @@ step 3: the build also needs the development files of the screen, sound and inpu
 <details>
 <summary><b>The setup does not accept my disc</b></summary>
 
-The game is checked against the European disc SLES-00016. Choose the `.cue` file (not the
-`.bin`), keep it next to its `.bin`, and use an unmodified image (Redump format). Other
-regions (US, Japan) are not supported.
+Each program accepts its own disc: `Micro_Machines_V3` the European one (SLES-00016),
+`Micro_Machines_V3_USA` the American one (SLUS-00559). Choose the `.cue` file (not the
+`.bin`), keep it next to its `.bin`, and use an unmodified image (Redump format). The
+Japanese disc is not supported.
 </details>
 
 <details>
@@ -371,7 +381,7 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 | | |
 |---|---|
 | Game | Micro Machines V3, Codemasters, 1997 |
-| Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It)`, with or without `(EDC)` |
+| Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It)`, with or without `(EDC)`; USA (NTSC), SLUS-00559, `Micro Machines V3 (USA)` |
 | Languages | English, French, German, Italian, Spanish |
 
 - The game boots and plays, from the intro and front end to races, in all five languages.
