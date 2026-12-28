@@ -65,7 +65,9 @@ for f in CMakeLists.txt game.toml game_options.toml VERSION codegen_setup.c \
 done
 # tools/hfr prepares the High Frame Rate sources when the player's build is configured.
 # tools/assets makes an HD texture pack from the player's disc (mmv3_hdpack.py).
-args+=(--project-dir seeds --project-dir tools/hfr --project-dir tools/assets)
+# aot/hfr is the High Frame Rate package that aot/overlays.json names: without
+# it the setup stops at "generate".
+args+=(--project-dir seeds --project-dir tools/hfr --project-dir tools/assets --project-dir aot/hfr)
 MMV3_RELEASE_VERSION="$(cat VERSION)" psxrecomp/tools/package_setup_host.sh \
   --build-dir build-ci --artifact "${ARTIFACT}" \
   --zip-prefix MicroMachinesV3Recomp --exe-name "${EXE}" \
@@ -89,3 +91,7 @@ if (( ${#present[@]} )); then
   zip -q -d "${ZIP}" "${present[@]}"
   echo "removed from the kit: ${present[*]}"
 fi
+# The setup reads these from the player's folder, and no disc is there to test it in CI.
+for f in aot/overlays.json aot/hfr/*; do
+  unzip -Z1 "${ZIP}" "${f}" >/dev/null 2>&1 || { echo "error: ${f} is not in the kit" >&2; exit 1; }
+done
