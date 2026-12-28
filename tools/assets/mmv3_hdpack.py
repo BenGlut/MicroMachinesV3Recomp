@@ -245,7 +245,7 @@ def chd_data_track(path, tmp):
     try:
         import psx_chd
         lib = psx_chd.find_libchdr(root, root / 'psxrecomp')
-        if lib is None: sys.exit('this .chd cannot be read yet: press Generate & rebuild with it once, or choose a .cue')
+        if lib is None: sys.exit('this .chd cannot be read by the HD tool in this folder: choose a .cue, or set up a new folder with the .chd')
         os.makedirs(tmp, exist_ok=True); out = os.path.join(tmp, 'data-track.bin')
         with psx_chd.ChdDisc(pathlib.Path(path), psx_chd.LibChdr(lib)) as chd, open(out, 'wb') as f:
             for chunk in chd.iter_track_chunks(chd.tracks[0]): f.write(chunk)
