@@ -11,9 +11,10 @@
   "Generic extraction splits each 0x80013A40 image at the boot EXE's text floor (0x80019000):",
   "1 BOOT record + 11 x 2 = 23 records; FRONTEND.ENG/FRA/ITA/SPA are excluded below (15 records)."
  ],
- "disc_hashes": {
-  "sha256": "40e5f3abe69e3fff1685fd2e3589843a1072829add0390a8ae90371706438887"
- },
+ "disc_set": [
+  {"name": "Europe (EDC)", "disc_hashes": {"sha256": "40e5f3abe69e3fff1685fd2e3589843a1072829add0390a8ae90371706438887"}},
+  {"name": "Europe", "disc_hashes": {"sha256": "b165c844493a4ef10e491e24dfe195324e46c68b6b60d793e372476450e519cd"}}
+ ],
  "images": [
   {
    "method": "psx_exe",
@@ -173,7 +174,7 @@
   {
    "name": "high-frame-rate",
    "manifest": "aot/hfr/manifest.toml",
-   "manifest_sha256": "3cd9e49dc43ae8b3e9ddfa6c1ca049e151cb3c72da107d2233e31bb4b0c4f63e",
+   "manifest_sha256": "43e38072c4b5fcba5f9f2853920e12d8e067f90f00303d5939e1e47d53016d9e",
    "id": "mmv3.high-frame-rate",
    "version": "1.0.0",
    "features": {

@@ -11,6 +11,10 @@ resolver = "declarative"
 game_id = "SLES-00016"
 disc_sha256 = "40e5f3abe69e3fff1685fd2e3589843a1072829add0390a8ae90371706438887"
 
+[[target]]
+game_id = "SLES-00016"
+disc_sha256 = "b165c844493a4ef10e491e24dfe195324e46c68b6b60d793e372476450e519cd"
+
 [[feature]]
 id = "high-frame-rate"
 name = "High Frame Rate"

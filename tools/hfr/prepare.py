@@ -11,7 +11,12 @@ HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[1]
 HFR = GAME / "mods/plugins/hfr"
 PACKAGE = "mmv3.high-frame-rate/1.0.0"
-DISC = "40e5f3abe69e3fff1685fd2e3589843a1072829add0390a8ae90371706438887"
+# The two European pressings of SLES-00016: with and without the error codes of
+# their Form 2 sectors. The game data is the same, so the same bytes are replaced.
+DISCS = (
+    "40e5f3abe69e3fff1685fd2e3589843a1072829add0390a8ae90371706438887",
+    "b165c844493a4ef10e491e24dfe195324e46c68b6b60d793e372476450e519cd",
+)
 
 
 def write(path, data):
@@ -120,7 +125,9 @@ def prepare_package(folder, suffix=".bin"):
     target = 'game_id = "SLES-00016"'
     if text.count(target) != 1 or "disc_sha256" in text:
         raise ValueError("Expected one unbound PAL target in package.toml")
-    text = text.replace(target, f'{target}\ndisc_sha256 = "{DISC}"')
+    text = text.replace(
+        target, "\n\n[[target]]\n".join(f'{target}\ndisc_sha256 = "{disc}"' for disc in DISCS)
+    )
     for lang in LAYOUTS:
         for i, (offset, before, after) in enumerate(_segments(lang)):
             if len(before) != len(after):

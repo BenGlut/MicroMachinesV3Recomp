@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from prepare import (
-    DISC,
+    DISCS,
     GAME,
     HERE,
     HFR,
@@ -39,7 +39,7 @@ class HighFrameRate(unittest.TestCase):
             (self.folder / "manifest.toml").read_text(encoding="utf-8")
         )
         self.assertEqual(
-            manifest["target"], [{"game_id": "SLES-00016", "disc_sha256": DISC}]
+            manifest["target"], [{"game_id": "SLES-00016", "disc_sha256": disc} for disc in DISCS]
         )
         (feature,) = manifest["feature"]
         self.assertFalse(feature["default_enabled"])

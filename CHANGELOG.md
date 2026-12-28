@@ -4,7 +4,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.11.10 (2026-12-28)
 
-- **The other European pressing is accepted.** `Micro Machines V3 (Europe) (En,Fr,De,Es,It)` without `(EDC)` has the same game on it, and the setup refused it.
+- **The other European pressing is accepted.** `Micro Machines V3 (Europe) (En,Fr,De,Es,It)` without `(EDC)` has the same game on it, and the setup refused it. It gets the same compiled races and the same High Frame Rate.
 - **A newer engine.**
 
 ## 0.11.9 (2026-12-28)
