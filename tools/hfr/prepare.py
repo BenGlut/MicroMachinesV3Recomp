@@ -224,6 +224,8 @@ def prepare(runtime, build):
         "gte.cpp",
         "mod_runtime.cpp",
         "gpu_gl_renderer.c",
+        "gpu_render.c",
+        "render_thread.c",
         "interrupts.c",
     ):
         source = (runtime / filename).read_text(encoding="utf-8")

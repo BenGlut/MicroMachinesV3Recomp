@@ -181,7 +181,7 @@ text = "With HD textures, a small graphics chip can be too slow in the town menu
 text = "Loading a save state during a race brings back the original shadows until the next race loads."
 
 [[known_issues]]
-text = "High Frame Rate can leave marks around fast edges and add a little delay to the controls."
+text = "High Frame Rate can leave marks around fast edges and add a little delay to the controls. It skips extra pictures under load to protect the sound and the original frames."
 
 [[known_issues]]
 text = "For more than two players, turn on Multitap in Settings > General > Input."
