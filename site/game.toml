@@ -175,6 +175,9 @@ text = "After a new install, the first menus can be slower while the game compil
 text = "With HD textures, the films stay original. The shadows of objects on the tables are HD with the OpenGL renderer only."
 
 [[known_issues]]
+text = "With HD textures, a small graphics chip can be too slow in the town menu: 70 % of normal speed on an Intel HD Graphics 530. The start of a race stayed at full speed there."
+
+[[known_issues]]
 text = "Loading a save state during a race brings back the original shadows until the next race loads."
 
 [[known_issues]]
