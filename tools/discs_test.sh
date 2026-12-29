@@ -54,6 +54,8 @@ ours() { local i; OWN=; for i in $(seq 1 120); do
 # the Generate & rebuild button. 0: built. 1: refused or failed (see setup-*.png)
 setup() {
   cd "$A"; printf '%s\n' "$DISC" > disc.cfg; local t0=$(date +%s) i y=796 pre= bounds=1920x1080
+  # once a program has run, settings.toml also keeps its disc, which the other program refuses: Browse Disc rewrites it, so do the same
+  find . -name settings.toml -exec sed -i '' "/^\[disc\]/,/^\[/ s|^path *=.*|path = \"$DISC\"|" {} +
   # the warning about a .bin pushes the button down. After a set-up the launcher shows the .cue beside it instead, so no warning on an update then
   # A lone .bin (no .cue beside it) has two warnings: the button is below the fold, a player scrolls; the script has no scroll, so the window is made tall
   case $DISC in *.bin) if [ ! -f "${DISC%.bin}.cue" ]; then y=1015 pre="size:1100x1300;wait:120;" bounds=1920x1600; [ -z "$UPD" ] || y=965; elif [ -z "$UPD" ]; then y=834; fi ;; esac
