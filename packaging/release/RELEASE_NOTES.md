@@ -2,8 +2,9 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
-**New in 0.13.0**: the mods for the American disc.
+**New in 0.13.0**: the mods for the American disc, and a picture without grain.
 
+- **No more grain.** The console's dithering is now off: at 4x resolution its dots covered the textures. A setting you chose yourself is kept, and it can be turned back on.
 - **`Micro_Machines_V3_USA` now has** 16:9, HD textures with their HD shadows, up to 8 cars in Challenge, the cup, the hidden stages and the race zoom. High Frame Rate and online play stay European only.
 - **Both discs in one folder.** Building the second game no longer warns that building again would very likely loop. The two programs share the remembered disc: going from one to the other, choose its disc again with **Browse Disc**.
 - **Only a `.bin`, without its `.cue`?** **Generate & rebuild** is on screen; you had to scroll to reach it.

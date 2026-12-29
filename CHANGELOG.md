@@ -4,6 +4,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.13.0 (not released yet)
 
+- **No more grain on the picture.** The console's dithering is now off: at 4x resolution its dots covered the textures. A setting you chose yourself is kept, and it can be turned back on.
 - **The mods on the American disc.** `Micro_Machines_V3_USA` now has 16:9, HD textures (with their HD shadows), up to 8 cars in Challenge, the cup, the hidden stages and the race zoom. High Frame Rate and online play stay European only.
 - **Setting up the second disc.** Building the American program after the European one, or the other way round, within six hours no longer warns that building again would very likely loop.
 - **Setting up with a `.bin` and no `.cue`.** **Generate & rebuild** is on screen; it took a scroll to reach it.

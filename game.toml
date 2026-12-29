@@ -68,6 +68,9 @@ renderer = "opengl"
 aspect_ratio = "4:3"
 # This game copies its menu pictures around in VRAM: the renderer keeps the HD map and titles in place for it only.
 hd_menu_profile = "micro-machines-v3"
+# The console's 4x4 dithering is drawn on its own grid: at 4x it covers every texture with dots 4 pixels wide.
+# Off shows no bands of colour here; the player can turn it back on in the settings.
+dithering = "off"
 
 # Only read while the mmv3.widescreen mod selects a wider aspect; 4:3 is stock.
 # gte_game_mode stays off: the pre-race screen projects a 3D stopwatch, and the
