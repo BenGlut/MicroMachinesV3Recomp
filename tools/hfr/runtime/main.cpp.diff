@@ -10,6 +10,72 @@
  /* main.cpp — Phase 3 runtime entry point.
   *
   * Loads BIOS ROM, initializes CPU state + SDL display, calls into
+@@ -3035,8 +3038,16 @@
+ /* DRC bridge. Producer (sdl_audio_pump) runs on the main loop thread under
+  * SDL_LockAudioDevice; consumer (sdl_drc_callback) runs on the SDL audio
+  * thread. */
+ static rab_bridge s_drc;
++
++// The callback owns the bridge during a pull. Export just an expiry time,
++// never a sample pointer, a fill counter or the bridge itself.
++static std::atomic<uint64_t> hfr_audio_until{0};
++
++extern "C" uint64_t mmv3_hfr_audio_until(void) {
++    return hfr_audio_until.load(std::memory_order_relaxed);
++}
+ #if PSX_HAS_DIAGNOSTIC_RINGS
+ /* Per-bridge consumer diagnostics. Overflow state is producer-owned; request,
+  * underrun and resume state is consumer-owned. Each event kind logs at most
+  * four times per second, without changing the shared bridge's audio behavior. */
+@@ -3137,9 +3148,25 @@
+
+ static void sdl_drc_callback(void* /*user*/, Uint8* stream, int len) {
+     if (!s_drc_ready) { std::memset(stream, 0, (size_t)len); return; }
+     int frames = len / (int)(2 * sizeof(int16_t)); /* stereo S16 */
++    const auto underruns = s_drc.stats.underrun_events;
++    const bool primed = s_drc.primed;
+     rab_pull(&s_drc, reinterpret_cast<int16_t*>(stream), frames);
++    if constexpr (std::atomic<uint64_t>::is_always_lock_free) {
++        if (mmv3_hfr_interpolating() && s_drc.cfg.host_rate > 0) {
++            constexpr uint64_t field =
++                (UINT64_C(1000000000) * PSX_VBLANK_CYCLES_PAL + PSX_BOARD_CPU_HZ / 2) /
++                PSX_BOARD_CPU_HZ;
++            // Two device pulls plus two fields, capped for small target buffers.
++            const double floor_ms = 2000.0 * frames / s_drc.cfg.host_rate + 2e-6 * field;
++            const double low_ms = std::min(s_drc.cfg.target_ms * .6, floor_ms);
++            if (s_drc.stats.underrun_events != underruns ||
++                ((primed || s_drc.primed) && rab_fill_ms(&s_drc) < low_ms)) {
++                hfr_audio_until.store(rt_now_ns() + 3 * field, std::memory_order_relaxed);
++            }
++        }
++    }
+     /* T3 tap in bridge mode: the exact device-rate bytes the host consumes.
+      * This callback is the tap's single writer while the bridge is active. */
+     audio_trace_pcm(AUDIO_TAP_HOST, reinterpret_cast<const int16_t*>(stream),
+                     frames);
+@@ -4458,9 +4485,11 @@
+         const char *e = std::getenv("PSX_VBLANK_LOCK");
+         g_vblank_lock = !(e && e[0] == '0');
+     }
+     uint64_t phase = 0, period = 0, seq = 0;
+-    const int usable = g_vblank_lock > 0 && g_gl_active && g_present_thread &&
++    // The HFR presenter already schedules swaps against the PAL clock.
++    const int usable = !mmv3_hfr_interpolating() &&
++        g_vblank_lock > 0 && g_gl_active && g_present_thread &&
+         g_guest_frame_period_ms > 0.0 &&
+         gl_renderer_native_present_phase(&phase, &period, &seq) && period > 0;
+     int k = 0;
+     double per_ms = 0.0;
+@@ -4959,8 +4988,9 @@
+      * the samples it produced; nothing here changes SPU state, so host
+      * backpressure, a missing device or a dropped burst cannot fork peers. */
+     spu_catch_up();
+     if (g_audio_cycle_resync) {
++        hfr_audio_until.store(0, std::memory_order_relaxed);
+         /* Savestate/rewind load: queued output belongs to the old timeline. */
+         spu_output_flush();
+         g_audio_cycle_resync = 0;
+         if (legacy && sdl_audio_device)
 @@ -10705,8 +10708,22 @@
                          toggle_live_pad_mode(s);
          } else if (ev.type == SDL_MOUSEBUTTONDOWN) {

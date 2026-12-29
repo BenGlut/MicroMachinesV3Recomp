@@ -88,7 +88,7 @@ id = "mmv3.high-frame-rate"
 name = "High Frame Rate"
 text = "Keeps every race at 50 steps per second and can draw pictures in between (needs OpenGL). Made by Gregware-p"
 since = "0.9.0"
-tested = "macOS"
+tested = "macOS, Windows (x64)"
 experimental = true
 offline_only = true
 
@@ -181,7 +181,7 @@ text = "With HD textures, a small graphics chip can be too slow in the town menu
 text = "Loading a save state during a race brings back the original shadows until the next race loads."
 
 [[known_issues]]
-text = "High Frame Rate can leave marks around fast edges and add a little delay to the controls."
+text = "High Frame Rate can leave marks around fast edges and add a little delay to the controls. It skips extra pictures under load to protect the sound and the original frames."
 
 [[known_issues]]
 text = "For more than two players, turn on Multitap in Settings > General > Input."
