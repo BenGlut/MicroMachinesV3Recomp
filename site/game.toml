@@ -33,7 +33,7 @@ measured_on = "Apple M1"
 
 [systems]
 macos = "played"
-windows = "built"
+windows = "played"
 linux = "built"
 
 [hd]
