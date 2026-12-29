@@ -67,7 +67,8 @@ static void check_partial_upload(void) {
     assert(!dst[2047]);
     assert(!hd_upload_complete(&u, 0));
     hd_merge_upload(&u, 0, dst, src, 1);
-    assert(dst[2047] == src[2047] && dst[1026] == src[1026] && !dst[1027]);
+    assert(dst[2047] == src[2047] && dst[1024] == src[1024]);
+    assert(dst[1025] == src[1025] && dst[1026] == src[1026] && !dst[1027]);
     assert(hd_upload_complete(&u, 1));
     hd_merge_upload(&u, 1, dst, src, 1);
     assert(dst[1027] == src[1027] && !dst[1028]);
@@ -95,6 +96,8 @@ static void check_native_priority(void) {
         assert(p.first + (n - 1) * p.step == p.native_at + t.lead);
         assert(p.native_at <= p.end);
         assert(hd_slot_fits(now, p.first, &t, &p, 0, 0));
+        assert(hd_slot_fits(now, p.first, &t, &p, p.step / 4, p.step / 4));
+        assert(!hd_slot_fits(now, p.first, &t, &p, 2 * field, p.step / 4));
         assert(!hd_slot_fits(now, p.first, &t, &p, 0, 2 * field));
         assert(!hd_slot_fits(p.first + p.step, p.first, &t, &p, 0, 0));
 
@@ -105,6 +108,21 @@ static void check_native_priority(void) {
         now += 2 * field;
         p = hd_interval(&t, &clock, now, now, 2, n, 2, 0);
         assert(p.phases == 2 * n && p.native_at <= p.end);
+        // A phase count alone does not prove that the first poses are
+        // still usable. Walk an on-time pair with nonzero rendering costs.
+        assert(p.first == now && p.end == t.anchor + 2 * field + field / 4);
+        for (int i = 0; i < p.phases - 1; ++i) {
+            uint64_t due = p.first + i * p.step;
+            assert(hd_slot_fits(due, due, &t, &p, p.step / 4, p.step / 4));
+            t.last_swap = due;
+        }
+        // A two-field pair following a one-field pair can arrive after
+        // a gap. Its deadline must also respect the previous native swap.
+        HdTimeline mixed = {.anchor = now - 2 * field, .field = 0, .last_swap = now - field};
+        HdClock next = {0};
+        p = hd_interval(&mixed, &next, now, now, 2, n, 2, 0);
+        assert(p.phases == 2 * n && p.native_at > now);
+        assert(p.end == mixed.last_swap + 2 * field + field / 16 && p.native_at <= p.end);
         now += 3 * field;
         p = hd_interval(&t, &clock, now, now, 3, n, 1, 0);
         assert(!p.phases && !p.native_at && !clock.next_ns);

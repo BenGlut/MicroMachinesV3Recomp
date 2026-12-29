@@ -82,9 +82,13 @@ static HdInterval hd_interval(HdTimeline *t, HdClock *clock, uint64_t now, uint6
     const uint64_t goal = swap < cap ? swap : cap;
     t->lead = (7 * t->lead + goal) / 8;
     if (t->lead > cap) t->lead = cap;
-    uint64_t end = t->anchor + period + period / 4;
-    if (t->last_swap && elapsed == 1 && duration == 1) {
-        uint64_t limit = t->last_swap + period + period / 16;
+    // A two-field menu pair needs both fields. Keep the same fixed grace
+    // and the original PAL anchor so late work cannot extend the deadline.
+    uint64_t end = t->anchor + duration * period + period / 4;
+    // When the cadence changes, do not add an extra field of latency
+    // between native swaps just to fit more intermediate poses.
+    if (t->last_swap && elapsed == (uint32_t)duration) {
+        uint64_t limit = t->last_swap + duration * period + period / 16;
         if (end > limit) end = limit;
     }
     uint64_t last = start + (phases - 1) * step;
