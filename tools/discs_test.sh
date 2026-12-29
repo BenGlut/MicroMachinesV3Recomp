@@ -85,8 +85,6 @@ play() { # play <tag>
 }
 # code the set-up did not compile ahead, met so far: "unknown/segment" (0/0 is right)
 misses() { dbg dispatch_stats | python3 -I -c 'import sys,json;d=json.load(sys.stdin);print("%s/%s" % (d["miss_total"], d["segment_miss_total"]))' 2>/dev/null; }
-# the dithering the running game draws with
-dithering() { dbg dithering | sed -n 's/.*"mode":\([0-9]*\).*/\1/p'; }
 # title, then Cross and Start in turn until a race is on; a screenshot every fourth press
 race() { # race <tag>
   upto 2600 || return 1; dbg present_shot path="$D/$1-title.png" >/dev/null
@@ -115,7 +113,6 @@ for spec in "$@"; do
   result setup ok "$SECS s, version $(cat "$A/$B/psx_game_version.txt" 2>/dev/null)"
   if play play; then result play ok "frame $(frame)"; else result play FAIL "frame $(frame); see play-launcher.png"; errors "$D/play.log"; stop; continue; fi
   if race play; then result race seen "frame $(frame), unknown code $(misses); look at play-race.png"; else result race FAIL "the game stopped answering at frame $(frame)"; fi
-  result dithering "$(dithering)" "0 off, 1 as the console, 2 fine"
   stop
   if play again && upto 2600; then result again ok "frame $(frame)"; dbg present_shot path="$D/again.png" >/dev/null; sleep 1; else result again FAIL "frame $(frame)"; fi
   stop
@@ -162,7 +159,6 @@ for spec in "$@"; do
         [ "${2:-0}" -gt 0 ] && result hd-after ok "$1 pictures, $2 draws" || result hd-after FAIL "pictures/draws: ${1:-none} ${2:-none}"
         load=$(dbg savestate op=load slot=1 | cut -c1-160); case $load in *'"ok":true'*) result state-load ok "$load" ;; *) result state-load FAIL "${load:-no answer}" ;; esac; sleep 5; dbg present_shot path="$D/state.png" >/dev/null; echo "frame after the load: $(frame)"
         if race after; then result race-after seen "frame $(frame), unknown code $(misses); look at after-race.png"; else result race-after FAIL "frame $(frame)"; fi
-        result dithering-after "$(dithering)" "with no choice of the player's"
       else result hd-after FAIL "the game did not start; see after-launcher.png"; fi
       grep -ih "mmv3_hdpack" "$D/after.log" | tail -3 | cut -c1-200; stop
     else UPD=; grep -h "codegen: generate disc" "$D/setup.log" | cut -c1-200; result update FAIL "after $SECS s; version $(cat "$A/$B/psx_game_version.txt" 2>/dev/null); see setup-3.png"; errors "$D/setup.log"; fi ;; esac
