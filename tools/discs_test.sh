@@ -54,7 +54,8 @@ ours() { local i; OWN=; for i in $(seq 1 120); do
 # the Generate & rebuild button. 0: built. 1: refused or failed (see setup-*.png)
 setup() {
   cd "$A"; printf '%s\n' "$DISC" > disc.cfg; local t0=$(date +%s) i y=796 pre= bounds=1920x1080
-  # once a program has run, settings.toml also keeps its disc, which the other program refuses: Browse Disc rewrites it, so do the same
+  # once a program has run, rom.cfg and settings.toml also keep its disc, which the other program refuses: Browse Disc rewrites them, so do the same
+  find . -maxdepth 2 \( -name rom.cfg -o -name disc.cfg \) | while read -r f; do printf '%s\n' "$DISC" > "$f"; done
   find . -name settings.toml -exec sed -i '' "/^\[disc\]/,/^\[/ s|^path *=.*|path = \"$DISC\"|" {} +
   # the warning about a .bin pushes the button down. After a set-up the launcher shows the .cue beside it instead, so no warning on an update then
   # A lone .bin (no .cue beside it) has two warnings: the button is below the fold, a player scrolls; the script has no scroll, so the window is made tall
@@ -135,7 +136,9 @@ for spec in "$@"; do
       if play second && race second; then result second-program-play ok "frame $(frame), unknown code $(misses); look at second/second-race.png"; else result second-program-play FAIL "frame $(frame)"; fi; stop
     else result second-program FAIL "after $SECS s; see second/setup-3.png"; errors "$D/setup.log"; fi
     result stamps "$(cd "$A" && ls .psxrecomp_last_generate* 2>/dev/null | tr '\n' ' ')" ""
-    X=$X0 B=$B0 DISC=$DISC0 D=$D0 ;; esac
+    X=$X0 B=$B0 DISC=$DISC0 D=$D0
+    # back to the first program with nothing chosen again: does it still know its disc?
+    if play back && upto 900; then result first-after-second ok "frame $(frame)"; else result first-after-second needs-disc "see back-launcher.png"; fi; stop ;; esac
   case $TESTS in *u*)
     cards() { (cd "$A" && find . -name '*.mc[dr]' | sort | xargs shasum 2>/dev/null); }
     kept() { (cd "$A" && find . -name settings.toml | sort | xargs grep -H '^internal_resolution\|^renderer' 2>/dev/null); }
