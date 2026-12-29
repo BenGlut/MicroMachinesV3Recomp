@@ -392,7 +392,11 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 - The macOS kit is tested.
 - The Linux kit was installed on a fresh Ubuntu 24.04 with the packages of step 3; the game starts. Speed, sound and a
   graphics card were not tested there.
-- The Windows kit is built and starts on a clean Windows, but was not played.
+- The Windows kit was tested on a Windows 11 PC (Core i5-6500, Intel HD Graphics 530), driven by a script: set up and
+  built in 16 minutes, the menus, the start of a race at normal speed, a player saved on the memory card and found again
+  after a restart. The HD textures were made there from the disc, both passes, in about 15 minutes with other work
+  running: the first 20 seconds of a race stay at full speed, but the town menu falls to 70 % of it (98 % without HD
+  textures) on this small graphics chip. A full race, the other mods and the sound were not tested there.
   [Reports are welcome](https://github.com/BenGlut/MicroMachinesV3Recomp/issues) for both.
 - On an Apple M1 with HD textures at 4x, the 29 races of the Challenge keep their full speed (50 steps a second), with no
   gap in the sound: ten seconds measured in each.

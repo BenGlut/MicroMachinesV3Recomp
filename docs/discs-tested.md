@@ -42,5 +42,6 @@ Rate): a race runs (Mac mini M4).
 
 - An American `.bin` without its `.cue`.
 - A save state made before an update with a `.chd`.
-- Windows and Linux with a disc image: their kits are built by GitHub, and the Windows set-up program is started
-  on a clean Windows without a disc.
+- Windows with anything else than the European `.cue` and `.bin`: that one was set up, built and started on a Windows 11
+  PC with 0.12.1.
+- Linux with a disc image.
