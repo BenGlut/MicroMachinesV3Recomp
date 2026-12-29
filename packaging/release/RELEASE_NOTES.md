@@ -19,9 +19,14 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **Tested**
 
-On a Mac mini (Apple M4), with the kit's own buttons:
+On a Mac mini (Apple M4), with the kit's own buttons. With this kit:
 
-- **Update from 0.12.1**, with a `.cue` and with a `.chd` of the European disc, and with a `.chd` of the American disc: this kit unzipped over the folder, then **Generate & rebuild** and **Play**. Memory card files unchanged, settings kept, a save state made with 0.12.1 loaded. The European HD pack was still there, and a race ran on it.
+- **Update from 0.12.1** with a `.cue` of the European disc: this kit unzipped over the folder, then **Generate & rebuild** and **Play**. Memory card files unchanged, settings kept, a save state made with 0.12.1 loaded, a race ran with HD textures. With no choice of the player's, the grain is off after the update.
+- **Three Challenge races** (281 s of sound) after that update, HD textures at 4x and High Frame Rate: full speed, no sound gap, no code the set-up had not compiled.
+
+With the trial kit made before the grain was turned off (same engine, same program):
+
+- **Update from 0.12.1** with a `.chd` of the European disc and of the American disc: memory card files unchanged, settings kept, save states loaded. The European HD pack was still there, and a race ran on it.
 - **Generate & rebuild a second time** in the same folder (European `.chd`): built and started.
 - **Both discs in one folder:** the European game set up, then the American one; a race ran on each.
 - **American `.bin` without its `.cue`:** set up, a race ran.
