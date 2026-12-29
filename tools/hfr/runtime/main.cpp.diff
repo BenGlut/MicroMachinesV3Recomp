@@ -1,6 +1,6 @@
 --- a/main.cpp
 +++ b/main.cpp
-@@ -1,6 +1,9 @@
+@@ -1,5 +1,8 @@
 +#include "mmv3_hfr.h"
  #include <recomp_input.h>
  #include "audio_sync.h"
@@ -9,9 +9,7 @@
  #include "audio_catchup.h"
  /* main.cpp — Phase 3 runtime entry point.
   *
-  * Loads BIOS ROM, initializes CPU state + SDL display, calls into
-@@ -3035,8 +3038,16 @@
- /* DRC bridge. Producer (sdl_audio_pump) runs on the main loop thread under
+@@ -3043,6 +3046,14 @@
   * SDL_LockAudioDevice; consumer (sdl_drc_callback) runs on the SDL audio
   * thread. */
  static rab_bridge s_drc;
@@ -26,9 +24,7 @@
  #if PSX_HAS_DIAGNOSTIC_RINGS
  /* Per-bridge consumer diagnostics. Overflow state is producer-owned; request,
   * underrun and resume state is consumer-owned. Each event kind logs at most
-  * four times per second, without changing the shared bridge's audio behavior. */
-@@ -3137,9 +3148,25 @@
-
+@@ -3145,7 +3156,23 @@
  static void sdl_drc_callback(void* /*user*/, Uint8* stream, int len) {
      if (!s_drc_ready) { std::memset(stream, 0, (size_t)len); return; }
      int frames = len / (int)(2 * sizeof(int16_t)); /* stereo S16 */
@@ -52,9 +48,7 @@
      /* T3 tap in bridge mode: the exact device-rate bytes the host consumes.
       * This callback is the tap's single writer while the bridge is active. */
      audio_trace_pcm(AUDIO_TAP_HOST, reinterpret_cast<const int16_t*>(stream),
-                     frames);
-@@ -4458,9 +4485,11 @@
-         const char *e = std::getenv("PSX_VBLANK_LOCK");
+@@ -4466,7 +4493,9 @@
          g_vblank_lock = !(e && e[0] == '0');
      }
      uint64_t phase = 0, period = 0, seq = 0;
@@ -65,9 +59,7 @@
          g_guest_frame_period_ms > 0.0 &&
          gl_renderer_native_present_phase(&phase, &period, &seq) && period > 0;
      int k = 0;
-     double per_ms = 0.0;
-@@ -4959,8 +4988,9 @@
-      * the samples it produced; nothing here changes SPU state, so host
+@@ -4967,6 +4996,7 @@
       * backpressure, a missing device or a dropped burst cannot fork peers. */
      spu_catch_up();
      if (g_audio_cycle_resync) {
@@ -75,9 +67,7 @@
          /* Savestate/rewind load: queued output belongs to the old timeline. */
          spu_output_flush();
          g_audio_cycle_resync = 0;
-         if (legacy && sdl_audio_device)
-@@ -10705,8 +10708,22 @@
-                         toggle_live_pad_mode(s);
+@@ -10775,6 +10805,20 @@
          } else if (ev.type == SDL_MOUSEBUTTONDOWN) {
              latch_mouse_button_down(ev.button);
          } else if (ev.type == SDL_KEYDOWN) {
@@ -98,9 +88,7 @@
  #if defined(PSX_SDL3)
              const SDL_Keymod mod = ev.key.mod;
              const SDL_Keycode key = ev.key.key;
-             const SDL_Scancode scancode = ev.key.scancode;
-@@ -11528,8 +11545,9 @@
-                 display_fps = g_frame_interpolation_fps > 0
+@@ -11634,6 +11678,7 @@
                      ? (double)g_frame_interpolation_fps
                      : g_host_refresh_hz;
              }
@@ -108,9 +96,7 @@
              if (!g_headless && sdl_window) {
                  char title[256];
                  if (display_fps > 0.0) {
-                     snprintf(title, sizeof(title),
-@@ -11539,9 +11557,8 @@
-                     snprintf(title, sizeof(title), "%s  [Game %.0f fps %.2fx]",
+@@ -11645,7 +11690,6 @@
                               s_fps_base_title.c_str(), fps, speed);
                  }
                  {
@@ -118,9 +104,7 @@
                      psx_video_telemetry_cadence(1000, 0, &cadence);
                      const double sfps = cadence.fps;
                      const unsigned hitch = cadence.hitches, worst = cadence.max_us / 1000;
-                     size_t l = strlen(title);
-@@ -11551,9 +11568,17 @@
-                 SDL_SetWindowTitle(sdl_window, title);
+@@ -11657,7 +11701,15 @@
              }
              if (!g_headless) {
                  char osd[96];
@@ -137,9 +121,7 @@
                      snprintf(osd, sizeof(osd),
                               "Game %.0f FPS  %.2fx | Display %.0f FPS",
                               fps, speed, display_fps);
-                 } else {
-@@ -16194,8 +16219,9 @@
-             for (int i = 0; i < feature_count; ++i) {
+@@ -16305,6 +16357,7 @@
                  RecompLauncherCModFeature feature{};
                  if (!mods->feature_get(mods->ctx, i, &feature) || !feature.enabled)
                      continue;
@@ -147,9 +129,7 @@
                  /* Host-only features stay each player's own: never part
                   * of the published plan. */
                  if (PSXRecompV4::mod_runtime_feature_host_only(feature.package_id,
-                                                                feature.id))
-@@ -19335,13 +19361,12 @@
-         gi->base_aspect_presets = ratios;
+@@ -19446,11 +19499,10 @@
          gi->valid_base_aspect = valid_base_aspect;
          gi->base_aspect_hint = "Enter W:H from 1:2 to 4:1, with up to four digits per number.";
  #endif
@@ -165,9 +145,7 @@
          gi->renderer_labels = kPsxRendererLabels;
          gi->num_renderers = vulkan_offered_b ? 3 : 2;
          gi->settings_bindings = 1;
-         gi->assist_binding_labels = kPsxHostShortcutLabels;
-@@ -21047,8 +21072,9 @@
-     bool       bios_hle_keep_intro = false;
+@@ -21158,6 +21210,7 @@
      /* The three above as the game's game.toml states them, before
       * settings.toml and the launcher change them: a netplay session boots
       * with these (netplay_boot_mode_settle). */
@@ -175,9 +153,7 @@
      bool       game_fast_boot = false;
      bool       game_bios_hle  = false;
      bool       game_bios_hle_keep_intro = false;
-     /* Text-image guard source, captured at config load; armed after the disc
-@@ -21312,8 +21338,10 @@
-             g_frame_generation_method = gc.runtime.video_frame_generation_method;
+@@ -21425,6 +21478,8 @@
              /* [timing] guest_cycle_scale is a title constant from game.toml
               * (no player setting). PSX_GUEST_CYCLE_SCALE overrides it for
               * testing only. */
@@ -186,9 +162,7 @@
              psx_guest_cycle_scale_set_gated(gc.runtime.guest_cycle_scale_gated ? 1 : 0);
              {
                  extern int g_psx_gcs_batch;
-                 const char *gb = getenv("PSX_GCS_BATCH");
-@@ -23653,9 +23681,20 @@
-         // must not change guest-visible culling independently on one peer.
+@@ -23766,7 +23821,18 @@
          g_picture = netplay ? kOriginalAspect : g_preferred_base;
          g_vertical_trim = 0;
          g_trim_in_widescreen = false;
@@ -207,9 +181,7 @@
  #ifdef PSX_SPEEDRUN
          if (!psx_mod_feature_active(PSX_RUN_ID, "recording") || netplay) {
              return mod_session_failed("A speedrun needs its local recording turned on.");
-         }
-@@ -24127,8 +24166,14 @@
-                                   "(redraw|reprojection)\n", e);
+@@ -24247,6 +24313,12 @@
      }
      if (const char* e = std::getenv("PSX_RENDER_THREAD_FRAMES"))
          g_render_thread_frames = std::atoi(e) > 0 ? std::atoi(e) : 2;
@@ -222,4 +194,3 @@
      /* Scanlines: env override wins over config, same as the corrections above,
       * so a headless/free-run boot can be captured with the effect armed from the
       * first present. PSX_SCANLINES=0/1; PSX_SCANLINE_STRENGTH=0..1. Pushed to the
-      * GL renderer, which holds the state and applies it per-draw. */
