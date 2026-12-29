@@ -5,7 +5,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 **New in 0.13.0**: the mods for the American disc.
 
 - **`Micro_Machines_V3_USA` now has** 16:9, HD textures with their HD shadows, up to 8 cars in Challenge, the cup, the hidden stages and the race zoom. High Frame Rate and online play stay European only.
-- **Both discs in one folder.** Building the second game no longer warns that building again would very likely loop.
+- **Both discs in one folder.** Building the second game no longer warns that building again would very likely loop. The two programs share the remembered disc: going from one to the other, choose its disc again with **Browse Disc**.
 - **Only a `.bin`, without its `.cue`?** **Generate & rebuild** is on screen; you had to scroll to reach it.
 
 **In the versions before**: 0.12.1 repaired updating and HD textures with a `.chd`, 0.12.0 added the American disc, 0.11.10 accepted the other European disc, 0.11.9 repaired missing shadows on Macs, 0.11.8 gave the 29 Challenge races their full speed with HD textures at 4x and used less memory.
@@ -18,6 +18,16 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **Tested**
 
-@TESTED@
+On a Mac mini (Apple M4), with the kit's own buttons:
+
+- **Update from 0.12.1**, with a `.cue` and with a `.chd` of the European disc, and with a `.chd` of the American disc: this kit unzipped over the folder, then **Generate & rebuild** and **Play**. Memory card files unchanged, settings kept, a save state made with 0.12.1 loaded. The European HD pack was still there, and a race ran on it.
+- **Generate & rebuild a second time** in the same folder (European `.chd`): built and started.
+- **Both discs in one folder:** the European game set up, then the American one; a race ran on each.
+- **American `.bin` without its `.cue`:** set up, a race ran.
+- **Mods:** on both discs, HD Textures were made and drawn, and with every mod of the program together a race ran.
+- **20 minutes** of 12 Challenge races on the European game, HD textures at 4x and High Frame Rate: full speed, no sound gap, no code the set-up had not compiled. Its HD pack has the same files as 0.12.1's (first pass compared).
+- **Set-up window:** **Generate & rebuild** is on screen without scrolling with a `.cue`, a `.bin` beside its `.cue` and a `.bin` alone.
+
+Windows: the set-up program starts on a clean Windows, without a disc. Nothing of 0.13.0 was tried with a disc on Windows or Linux.
 
 [Full history](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/CHANGELOG.md)
