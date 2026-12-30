@@ -285,10 +285,24 @@ static int hd_draw_phase(const HdScene *p, const HdFramePair *pair, float phase,
             hd_draw_layers(hd.masks, 1 + p->glyph_count);
         } else {
             p_glUniform1f(p_glGetUniformLocation(hd.menu, "phase"), phase);
+            int map = scene == HD_WORLD_MAP;
+            if (map) {
+                // Unbind the previous resolve before reusing its attachment.
+                p_glActiveTexture(PSXGL_TEXTURE0 + 5);
+                glBindTexture(GL_TEXTURE_2D, hd.image[1]);
+                p_glBindFramebuffer_raw(PSXGL_DRAW_FRAMEBUFFER, hd.fbo);
+                glClearColor(0, 0, 0, 0);
+                glClear(GL_COLOR_BUFFER_BIT);
+                glClearColor(0, 0, 0, 1);
+            }
             hd_draw_layers(0, menu_layers);
-            // Preserve postprocessing on stationary pixels. Reconstruct
-            // everything inside the sweep, including newly revealed areas.
-            p_glUniform1i(p_glGetUniformLocation(hd.menu, "pass_index"), 4);
+            if (map) {
+                p_glBindFramebuffer_raw(PSXGL_DRAW_FRAMEBUFFER, 0);
+                glBindTexture(GL_TEXTURE_2D, hd.layer_textures[3]);
+            }
+            // Keep native postprocessing outside the sweep. The map also
+            // needs an opaque foundation before replacing a native pixel.
+            p_glUniform1i(p_glGetUniformLocation(hd.menu, "pass_index"), map ? 5 : 4);
             glDrawArrays(GL_TRIANGLES, 0, 6);
             p_glUniform1i(p_glGetUniformLocation(hd.menu, "pass_index"), 0);
         }

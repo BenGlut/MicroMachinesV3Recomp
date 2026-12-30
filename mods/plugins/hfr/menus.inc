@@ -22,6 +22,7 @@ static void hd_upload_draws(int slot, int n, GLuint a, GLuint b) {
     int w = p->scene == HD_WORLD_MAP ? 640 : 320, h = w * 4 / 5;
     GLuint g = hd.menu;
     p_glUseProgram(g);
+    p_glUniform1i(p_glGetUniformLocation(g, "map_replay"), p->scene == HD_WORLD_MAP);
     hd_bind_texture(g, 0, "previous_frame", a);
     hd_bind_texture(g, 1, "next_frame", b);
     hd_bind_texture(g, 3, "draws", hd.layer_textures[1]);
@@ -111,6 +112,18 @@ static int hd_prepare_menu(int slot, int n, GLuint a, GLuint b, int sprites) {
             glDrawArrays(GL_TRIANGLES, 0, n * 6);
             glLogicOp(GL_COPY);
             glDisable(GL_COLOR_LOGIC_OP);
+        }
+    }
+    if (ok && p->scene == HD_WORLD_MAP) {
+        // The clean interface page is not live on the map. Reuse its
+        // RGBA8 storage, never the platform-dependent window alpha.
+        if (hd.map_ready || p->background) {
+            ok = 0;
+        } else {
+            p_glFramebufferTexture2D(PSXGL_DRAW_FRAMEBUFFER, PSXGL_COLOR_ATTACHMENT0,
+                                     GL_TEXTURE_2D, hd.layer_textures[3], 0);
+            ok = p_glCheckFramebufferStatus(PSXGL_DRAW_FRAMEBUFFER) ==
+                 PSXGL_FRAMEBUFFER_COMPLETE;
         }
     }
     p_glBindFramebuffer_raw(PSXGL_DRAW_FRAMEBUFFER, 0);
