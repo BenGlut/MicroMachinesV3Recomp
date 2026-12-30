@@ -2,6 +2,10 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.13.2 (2026-12-30)
+
+- **A slow game after a set-up on Linux.** When one download failed during **Generate & rebuild**, the tools that compile the game's code were left out without a word, and the game ran slowly. They no longer depend on that download. If they still cannot be prepared, `build-release/overlay_toolchain_error.txt` says why.
+
 ## 0.13.1 (2026-12-30)
 
 - **The sound on the character selection.** High Frame Rate now pauses on the character selection, so the sound no longer cuts there; races keep it. The other screens are unchanged.
