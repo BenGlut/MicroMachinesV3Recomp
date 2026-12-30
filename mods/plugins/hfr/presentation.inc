@@ -493,7 +493,7 @@ static void hd_draw_slots(int slot, const HdScene *p, const HdFramePair *pair,
         uint64_t now = rt_now_ns();
         if (hd_pressure(now) || !interval->native_at) break;
         if (now < due + interval->step * 3 / 4 && now + pace.swap < interval->end)
-            hd_swap();
+            hd_swap(HD_SWAP_EXTRA);
     }
 }
 
@@ -670,8 +670,9 @@ static void hd_finish_credits(int slot) {
 
 static void hd_original(void) {
     if (hd.duplicate) {
+        pace.timeline.paced_target = 0;
         return;
     }
     if (!hd.error && !hd_pressure(rt_now_ns())) hd_wait_until(pace.interval.native_at);
-    hd_swap();
+    hd_swap(HD_SWAP_NATIVE);
 }
