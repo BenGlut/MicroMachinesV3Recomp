@@ -121,6 +121,7 @@ Version 0.14.0. psxrecomp 5895327811; recomp-ui a7be0ae23b
 - `prepare.py` [runtime build]: Prepare title-local sources for MMV3.
 - `test_hfr.py`: Disc-free checks.
 - `test_osd.c`: Disc-free checks for the presentation slot ownership and GL call order.
+- `test_pacing.c`: Disc-free check of the real admission policy with a controlled GL timeline.
 - `test_plugin.c`: Synthetic host.
 - `test_sampling.c`: Synthetic mapped spans and interleaved atlas allocations.
 
