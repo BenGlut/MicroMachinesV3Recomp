@@ -229,7 +229,7 @@ Each one has its own switch in the launcher's **Mods** page.
 - **High Frame Rate** (experimental, by [Gregware-p](https://github.com/Gregware-p)). The original game runs most
   races at 50 steps per second, but halves that on the restaurant tracks and in multiplayer races with five or more
   vehicles. The mod keeps all of them at 50, and can draw interpolated frames in between (100 to 1000 per second,
-  OpenGL) in races and menus. Three modes, described in [tools/hfr](tools/hfr/README.md). Offline only.
+  OpenGL) in races and menus (it pauses on the character selection). Three modes, described in [tools/hfr](tools/hfr/README.md). Offline only.
 - **More cars in Challenge.** Pick 6, 7 or 8 cars: the four original opponents plus the characters not already
   racing, all different. Results, lives and game over work as usual.
 - **Race zoom.** Pick the distance a race starts with: Close, Normal (the original) or Far. During a race, **Select**

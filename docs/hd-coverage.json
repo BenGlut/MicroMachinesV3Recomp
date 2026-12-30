@@ -1,6 +1,6 @@
 {
- "version": "0.13.0",
- "where": "Same pictures as 0.12.0: 0.12.1 changed only how the tool reads a .chd disc image, and 0.13.0 gives the American game HD textures without changing the European pack; the American pack was not counted. macOS (Apple M1), OpenGL 4x. Menus counted with the 0.11.6 pack, in the 0.11.4 game program; start with the 0.11.5 kit and its pack; races with the 0.11.7 game and the 0.11.6 pack. Each race: 30 s, engine counters, difference between start and end. Not counted again for 0.11.8: its HD pack, made by its own kit, is the same file for file as the one of 0.11.7, and the change of engine is only in the mod catalog. Not counted again for 0.11.9 or 0.11.10: the pack tool did not change. Nor for 0.12.0: the European pack tool and the drawing of HD textures did not change.",
+ "version": "0.13.1",
+ "where": "Same pictures as 0.13.0: 0.13.1 only pauses High Frame Rate on the character selection. Same pictures as 0.12.0: 0.12.1 changed only how the tool reads a .chd disc image, and 0.13.0 gives the American game HD textures without changing the European pack; the American pack was not counted. macOS (Apple M1), OpenGL 4x. Menus counted with the 0.11.6 pack, in the 0.11.4 game program; start with the 0.11.5 kit and its pack; races with the 0.11.7 game and the 0.11.6 pack. Each race: 30 s, engine counters, difference between start and end. Not counted again for 0.11.8: its HD pack, made by its own kit, is the same file for file as the one of 0.11.7, and the change of engine is only in the mod catalog. Not counted again for 0.11.9 or 0.11.10: the pack tool did not change. Nor for 0.12.0: the European pack tool and the drawing of HD textures did not change.",
  "scenes": {
   "start and intro": [
    13048,

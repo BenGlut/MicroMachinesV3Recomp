@@ -2,6 +2,10 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.13.1 (2026-12-30)
+
+- **The sound on the character selection.** High Frame Rate now pauses on the character selection, so the sound no longer cuts there; races keep it. The other screens are unchanged.
+
 ## 0.13.0 (2026-12-29)
 
 - **No more grain on the picture.** The console's dithering is now off: at 4x resolution its dots covered the textures. A setting you chose yourself is kept, and it can be turned back on.
