@@ -582,7 +582,10 @@ static void hd_interpolate_frames(int slot, int w, int h) {
         if ((p->model_type == HD_MAGNIFIER) != (hd_previous_scene.model_type == HD_MAGNIFIER)) {
             continuous = 0;
         }
-        if (continuous) {
+        // hd_add_draw encodes only two atlas choices. Do not silently
+        // reinterpret a stale history name as the incoming texture.
+        if (continuous && (!hd.atlas || hd.atlas == hd_canvas_history.tex) &&
+            (!p->atlas || (p->atlas == hd_canvas_slots[slot].tex && p->atlas != hd.atlas))) {
             hd_build_pair(&pair, p, slot);
         }
         if (p->faces) {
