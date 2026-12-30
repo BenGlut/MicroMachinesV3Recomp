@@ -2,14 +2,14 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
-**New in 0.13.0**: the mods for the American disc, and a picture without grain.
+**New in 0.14.0**: smoother menus and sharper menus, both by levraigreg.
 
-- **No more grain.** The console's dithering is now off: at 4x resolution its dots covered the textures. A setting you chose yourself is kept, and it can be turned back on.
-- **`Micro_Machines_V3_USA` now has** 16:9, HD textures with their HD shadows, up to 8 cars in Challenge, the cup, the hidden stages and the race zoom. High Frame Rate and online play stay European only.
-- **Both discs in one folder.** Building the second game no longer warns that building again would very likely loop. The two programs share the remembered disc: going from one to the other, choose its disc again with **Browse Disc**.
-- **Only a `.bin`, without its `.cue`?** **Generate & rebuild** is on screen; you had to scroll to reach it.
+- **High Frame Rate** now covers the language selector and the Player Share, Keepsies and Prize Car screens. On a computer that cannot keep up, the extra pictures are skipped instead of slowing the game, and more sound is kept in reserve.
+- **HD Textures:** pictures the menus put together, such as the letters on the Time Trial stopwatch, are now in HD.
+- **Windows:** the setup builds in a folder whose path has up to 128 characters, and says so at once when it is longer.
+- A newer engine.
 
-**In the versions before**: 0.12.1 repaired updating and HD textures with a `.chd`, 0.12.0 added the American disc, 0.11.10 accepted the other European disc, 0.11.9 repaired missing shadows on Macs, 0.11.8 gave the 29 Challenge races their full speed with HD textures at 4x and used less memory.
+**In the versions before**: 0.13.0 removed the grain of the picture and gave the American game its mods, 0.12.1 repaired updating and HD textures with a `.chd`, 0.12.0 added the American disc, 0.11.10 accepted the other European disc, 0.11.9 repaired missing shadows on Macs.
 
 **Updating**
 
@@ -19,21 +19,11 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **Tested**
 
-On a Mac mini (Apple M4), with the kit's own buttons. With this kit:
+Before the kit, on the same sources built over 0.13.0:
 
-- **Update from 0.12.1** with a `.cue` of the European disc: this kit unzipped over the folder, then **Generate & rebuild** and **Play**. Memory card files unchanged, settings kept, a save state made with 0.12.1 loaded, a race ran with HD textures. With no choice of the player's, the grain is off after the update.
-- **Three Challenge races** (281 s of sound) after that update, HD textures at 4x and High Frame Rate: full speed, no sound gap, no code the set-up had not compiled.
+- **Mac mini (Apple M4):** language selector, World Map, character selection and a race with HD textures, High Frame Rate off and on: full speed, no sound gap. With the mods off, the 18 pictures of a replay are the same as with 0.13.0. The American game was set up and reached the character selection.
+- **Windows 11, Intel HD Graphics 530**, a PC too slow for full speed in either version: the World Map and the Time Trial stopwatch ran; with High Frame Rate and the original textures the game went from 26 to 29 steps a second.
 
-With the trial kit made before the grain was turned off (same engine, same program):
-
-- **Update from 0.12.1** with a `.chd` of the European disc and of the American disc: memory card files unchanged, settings kept, save states loaded. The European HD pack was still there, and a race ran on it.
-- **Generate & rebuild a second time** in the same folder (European `.chd`): built and started.
-- **Both discs in one folder:** the European game set up, then the American one; a race ran on each.
-- **American `.bin` without its `.cue`:** set up, a race ran.
-- **Mods:** on both discs, HD Textures were made and drawn, and with every mod of the program together a race ran.
-- **20 minutes** of 12 Challenge races on the European game, HD textures at 4x and High Frame Rate: full speed, no sound gap, no code the set-up had not compiled. Its HD pack has the same files as 0.12.1's (first pass compared).
-- **Set-up window:** **Generate & rebuild** is on screen without scrolling with a `.cue`, a `.bin` beside its `.cue` and a `.bin` alone.
-
-Windows: the set-up program starts on a clean Windows, without a disc. Nothing of 0.13.0 was tried with a disc on Windows or Linux.
+Not tried: the Player Share, Keepsies and Prize Car screens, and nothing on Linux.
 
 [Full history](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/CHANGELOG.md)

@@ -2,7 +2,7 @@
 
 Written by a script before each commit (format 2); do not edit. A better line here = a better first sentence in the file.
 
-Version 0.13.0. psxrecomp 5895327811; recomp-ui a7be0ae23b
+Version 0.14.0. psxrecomp 5895327811; recomp-ui a7be0ae23b
 
 ## Editions of the disc: one program each
 | serial | disc | DISC | configuration | load | entry | code size | known functions | generated in | md5 of track 1 |

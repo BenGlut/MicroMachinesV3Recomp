@@ -2,6 +2,13 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.14.0 (2026-12-30)
+
+- **High Frame Rate, by levraigreg.** The language selector, Player Share, Keepsies and Prize Car screens are smooth too. On a computer that cannot keep up, the extra pictures are now skipped instead of slowing the game, and more sound is kept in reserve.
+- **Sharper menus with HD Textures, by levraigreg.** Pictures the menus put together, such as the letters on the Time Trial stopwatch, are now in HD.
+- **Windows: long folder names.** The setup now builds in a folder whose path has up to 128 characters, and says so at once when it is longer.
+- **A newer engine.**
+
 ## 0.13.0 (2026-12-29)
 
 - **No more grain on the picture.** The console's dithering is now off: at 4x resolution its dots covered the textures. A setting you chose yourself is kept, and it can be turned back on.
