@@ -38,6 +38,9 @@ Version 0.13.2. psxrecomp 0e20ed3e81; recomp-ui a7be0ae23b
 ## docs
 - `discs-tested.md`: Disc images tested
 
+## docs/functions
+- `README.md`: Functions of the game
+
 ## mods/plugins
 - `mmv3_challenge.c`: Micro Machines V3 (PAL, SLES-00016): more cars in single-player Challenge (package mods/preloaded/packages/mmv3.challenge, feature "cars", off by ...
 - `mmv3_cup.c`: Micro Machines V3: Golden Grommet cup (package mmv3.cup).
