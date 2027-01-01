@@ -38,6 +38,9 @@ Version 0.14.0. psxrecomp 5895327811; recomp-ui a7be0ae23b
 ## docs
 - `discs-tested.md`: Disc images tested
 
+## docs/validation
+- `2027-01-01-m1-pr4.md`: PAL M1 review of PR 4, 1 January 2027
+
 ## mods/plugins
 - `mmv3_challenge.c`: Micro Machines V3 (PAL, SLES-00016): more cars in single-player Challenge (package mods/preloaded/packages/mmv3.challenge, feature "cars", off by ...
 - `mmv3_cup.c`: Micro Machines V3: Golden Grommet cup (package mmv3.cup).
