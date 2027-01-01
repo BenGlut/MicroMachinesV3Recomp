@@ -142,6 +142,20 @@ class HighFrameRate(unittest.TestCase):
             prepare(runtime, build)
         self.assertFalse(build.exists())
 
+    def test_audio_headroom_tracks_the_host_pacer(self):
+        runtime = GAME / "psxrecomp/runtime/src"
+        pacer = (runtime / "frame_pacing.c").read_text(encoding="utf-8")
+        source = (runtime / "main.cpp").read_text(encoding="utf-8")
+        patch = (HERE / "runtime/main.cpp.diff").read_text(encoding="utf-8")
+        adapted = apply_edits(source, patch, "main.cpp")
+        # This limit is private to the C file. Review the ring budget when
+        # the pinned framework changes its catch-up policy.
+        limit = re.search(r"(?m)^#define\s+FRAME_PACER_CATCHUP_MAX_PERIODS\s+(\d+)u?\b", pacer)
+        budget = re.search(r"constexpr int catchup_fields = (\d+);", adapted)
+        self.assertIsNotNone(limit)
+        self.assertIsNotNone(budget)
+        self.assertEqual(int(budget[1]), int(limit[1]))
+
     def test_shared_menu_renderer(self):
         runtime = GAME / "psxrecomp/runtime/src"
         prepare(runtime, self.folder)
@@ -175,17 +189,24 @@ class HighFrameRate(unittest.TestCase):
         for declaration in embed_shaders():
             name, code = declaration.split(" = ", 1)
             shaders[name.split()[-1]] = json.loads(code.rstrip().removesuffix(";"))
-        for name in ("layers.vert", "menus.frag", "interpolate.frag"):
+        for name in ("layers.vert", "menus.frag", "interpolate.frag", "vertices.vert", "volumes.frag"):
             (self.folder / name).write_text(shaders[Path(name).stem], encoding="utf-8")
         subprocess.run([validator, "-l", "layers.vert", "menus.frag"],
                        cwd=self.folder, check=True)
         subprocess.run([validator, "interpolate.frag"], cwd=self.folder, check=True)
+        subprocess.run([validator, "-l", "vertices.vert", "volumes.frag"],
+                       cwd=self.folder, check=True)
 
     def test_configure_twice(self):
         runtime = GAME / "psxrecomp/runtime/src"
         files = [runtime / path.stem for path in (HERE / "runtime").glob("*.diff")]
         original = [p.read_bytes() for p in files]
         catalog = prepare(runtime, self.folder)
+        self.assertFalse((self.folder / "src/gpu.c").exists())
+        facade = (self.folder / "src/gpu_render.c").read_text(encoding="utf-8")
+        self.assertEqual(facade.count("mmv3_hfr_defer_upload("), 1)
+        self.assertIn("mmv3_hfr_defer_upload(", facade.split("void gr_vram_upload_begin(")[1]
+                      .split("void gr_vram_upload_commit(")[0])
         self.assertTrue((catalog / "packages" / PACKAGE / "manifest.toml").is_file())
 
         def outputs():
@@ -212,10 +233,14 @@ cmake_minimum_required(VERSION 3.20)
 project(CheckScheduler LANGUAGES NONE)
 set(PSXRECOMP_ROOT "${GAME}/psxrecomp")
 set(CMAKE_CURRENT_SOURCE_DIR "${GAME}")
-foreach(unit main.cpp mod_runtime.cpp gte.cpp gpu_gl_renderer.c)
+foreach(unit main.cpp mod_runtime.cpp gte.cpp gpu_gl_renderer.c gpu.c gpu_render.c render_thread.c)
     list(APPEND PSXRECOMP_RUNTIME_SOURCES "${PSXRECOMP_ROOT}/runtime/src/${unit}")
 endforeach()
 include("${GAME}/tools/hfr/HighFrameRate.cmake")
+if(NOT "${PSXRECOMP_ROOT}/runtime/src/gpu.c" IN_LIST PSXRECOMP_RUNTIME_SOURCES OR
+   NOT "${CMAKE_CURRENT_BINARY_DIR}/mmv3-hfr/src/gpu_render.c" IN_LIST PSXRECOMP_RUNTIME_SOURCES)
+    message(FATAL_ERROR "Keep the framework GPU decoder and adapt only the rendering facade")
+endif()
 foreach(unit interrupts.c interrupts_block_audio.c)
     add_custom_target(${unit} SOURCES "${PSXRECOMP_ROOT}/runtime/src/${unit}")
     mmv3_hfr_attach_scheduler(${unit})
@@ -284,6 +309,23 @@ endforeach()
                     cwd=self.folder,
                 )
                 subprocess.run([exe], cwd=self.folder, check=True)
+
+    def test_presentation_timer_progress(self):
+        cc = shutil.which("clang") or shutil.which("cc")
+        if not cc:
+            self.skipTest("A C11 compiler is required")
+        (self.folder / "psx_video_timing.h").write_text(
+            "#define PSX_BOARD_CPU_HZ 33868800u\n#define PSX_VBLANK_CYCLES_PAL 680823u\n",
+            encoding="utf-8",
+        )
+        exe = self.folder / "pacing.exe"
+        subprocess.run(
+            [cc, "-std=c11", "-Wall", "-Wextra", "-Werror", "-I", self.folder, "-I", HFR,
+             HERE / "test_pacing.c", "-o", exe],
+            check=True,
+            cwd=self.folder,
+        )
+        subprocess.run([exe], cwd=self.folder, check=True)
 
     def test_activation_and_clock(self):
         tmp_path = self.folder

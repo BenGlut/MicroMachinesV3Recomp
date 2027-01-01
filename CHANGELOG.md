@@ -2,6 +2,13 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.14.0 (2027-01-01)
+
+- **High Frame Rate, repaired by levraigreg.** PAL races with HD textures at 4x keep about 99.5 pictures a second on both Apple M1 and M4. Two 45-second runs on each Mac had no picture interval above 50 ms or measured audio underrun.
+- **The World Map keeps its picture.** Two sets of 40 consecutive pictures on each Mac show no new black blocks, and all four blue panels stay visible.
+- Retains the character-selection audio protection and Linux setup repair from 0.13.1 and 0.13.2. Updating over 0.13.2 kept the memory card and settings byte for byte; a genuine saved profile loaded again.
+- Fresh kits passed Mac play checks and Linux/Windows installation, build and menu checks. See the validation report for exact limits.
+
 ## 0.13.2 (2026-12-30)
 
 - **A slow game after a set-up on Linux.** When one download failed during **Generate & rebuild**, the tools that compile the game's code were left out without a word, and the game ran slowly. They no longer depend on that download. If they still cannot be prepared, `build-release/overlay_toolchain_error.txt` says why.

@@ -4,8 +4,8 @@ A directory of the functions of the original program: where each one is, a propo
 
 | File | Functions |
 |---|---|
-| [`MICROENG.tsv`](MICROENG.tsv) | 83 |
-| [`Menus.tsv`](Menus.tsv) | 533 |
+| [`MICROENG.tsv`](MICROENG.tsv) | 1130 |
+| [`Menus.tsv`](Menus.tsv) | 525 |
 
 - **`main`** is the program the console starts; another name is a part the game loads later. Addresses are those of the European disc this project uses (see `game.toml`).
 - **These rows come from an automatic reading and most are not checked.** `confidence` (0 to 100) is the reader's own opinion, not a measure. Take a row as a lead and look at the code before you rely on it.

@@ -1,4 +1,4 @@
-psxrecomp=0e20ed3 (0e20ed3e81d99b68bb7e4e47cfeb6b08f7af53fb) BenGlut/psxrecomp kit-mmv3-0132 = kit-common-next-2 e403fb7d + 1 commit (Linux set-up)
+psxrecomp=981df24 (981df24d930e2fe274b977a536e10ad33747e89b) BenGlut/psxrecomp kit-common-next-8 = kit-common-next-2 + 30 commits
 recomp-ui=a7be0ae (a7be0ae23b91772f9eedbd8d1f724ac76b187a03) BenGlut/recomp-ui micro-machines-v3-kit = upstream 298a4c5 + 2 commits
 recomp-net=c28e239 (c28e2391e2f2cb639c08b2ff24bb030248b8cd4f)
 retcomm-rbengine=28a2a47 (28a2a472986a7d692d0378a22e756b0936413507)

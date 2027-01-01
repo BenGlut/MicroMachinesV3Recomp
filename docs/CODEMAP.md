@@ -2,7 +2,7 @@
 
 Written by a script before each commit (format 2); do not edit. A better line here = a better first sentence in the file.
 
-Version 0.13.2. psxrecomp 0e20ed3e81; recomp-ui a7be0ae23b
+Version 0.14.0. psxrecomp 981df24d93; recomp-ui a7be0ae23b
 
 ## Editions of the disc: one program each
 | serial | disc | DISC | configuration | load | entry | code size | known functions | generated in | md5 of track 1 |
@@ -40,6 +40,9 @@ Version 0.13.2. psxrecomp 0e20ed3e81; recomp-ui a7be0ae23b
 
 ## docs/functions
 - `README.md`: Functions of the game
+
+## docs/validation
+- `2027-01-01-m1-pr4.md`: PAL High Frame Rate validation on M1 and M4, 1 January 2027
 
 ## mods/plugins
 - `mmv3_challenge.c`: Micro Machines V3 (PAL, SLES-00016): more cars in single-player Challenge (package mods/preloaded/packages/mmv3.challenge, feature "cars", off by ...
@@ -124,6 +127,7 @@ Version 0.13.2. psxrecomp 0e20ed3e81; recomp-ui a7be0ae23b
 - `prepare.py` [runtime build]: Prepare title-local sources for MMV3.
 - `test_hfr.py`: Disc-free checks.
 - `test_osd.c`: Disc-free checks for the presentation slot ownership and GL call order.
+- `test_pacing.c`: Disc-free check of the real admission policy with a controlled GL timeline.
 - `test_plugin.c`: Synthetic host.
 - `test_sampling.c`: Synthetic mapped spans and interleaved atlas allocations.
 
