@@ -45,6 +45,7 @@ typedef struct {
     int scene, n, lx, ly, lw, lh;
     HdRect rect[HD_MAX_RECTS], photos[8];
     int portraits, results_stage, isolated;
+    int strip; // 95x127 clips of the character film strip on an interface page
     int results, results_background, block_count, credits;
     HdRect blocks[HD_MAX_BLOCKS];
     HdRect glyphs[HD_MAX_GLYPHS];
@@ -64,6 +65,10 @@ static HdScene hd_pages[2], *hd_pending_scene;
 static HdRect *hd_target_rect, *hd_second_triangle;
 static int hd_trophy_landed;
 static uint32_t hd_generation;
+// The character selection is on screen (the last page shown had the film strip, two clips or more).
+// No intermediate picture there and no HD capture: the game alone already fills the field on slow GPUs.
+// The results screen shows a single clip, so it is not concerned.
+static int hd_charsel;
 static HdCar hd_aux_car;
 
 static struct {
@@ -77,7 +82,10 @@ static void hd_begin_scene(HdScene *p, int scene) {
     }
     p->incomplete = p->background = 0;
     p->scene = scene;
-    p->n = p->portraits = p->results_stage = p->isolated = 0;
+    p->n = p->portraits = p->results_stage = p->isolated = p->strip = 0;
+    if (hd_charsel && (p == hd_pages || p == hd_pages + 1)) {
+        p->incomplete = 1;
+    }
     p->results = p->results_background = p->block_count = p->credits = 0;
     p->glyph_count = p->atlas = 0;
     p->model_type = p->faces = p->star = p->foreground_count = 0;
@@ -93,6 +101,7 @@ static void hd_begin_scene(HdScene *p, int scene) {
 // own copies.
 static void hd_reset_scenes(void) {
     ++hd_generation;
+    hd_charsel = 0;
     hd_pending_scene = NULL;
     hd_target_rect = NULL;
     hd_trophy_landed = 0;
@@ -109,7 +118,7 @@ static void hd_reset_scenes(void) {
 
 static void hd_begin_page(int y) {
     hd_begin_scene(&hd_pages[y / 256], HD_INTERFACE);
-    hd_pages[y / 256].background = hd_capture_background(640, y, s_hr_scale);
+    hd_pages[y / 256].background = hd_charsel ? 0 : hd_capture_background(640, y, s_hr_scale);
     if (!hd_pages[y / 256].background) hd_pages[y / 256].incomplete = 1;
     // The next draw reads the magnifier's auxiliary page.
     hd_pages[y / 256].large_car = hd_aux_car;
@@ -461,6 +470,9 @@ static void hd_rect(int x, int y, int w, int h, int u, int v, int u1, int v1, in
         return;
     }
     if (p->scene == HD_INTERFACE && s_area_x1 >= 640) {
+        if (!cx && !cy && w == 95 && h == 127) {
+            ++p->strip;
+        }
         if (!cx && !cy && w == 196 && h == 184) {
             p->lens = r.y;
         }
@@ -660,6 +672,14 @@ static void hd_submit_scene(int slot, int race) {
     }
     hd_begin_scene(&hd_scene_slots[slot].scene_data, HD_NONE);
     hd_trophy_landed = !race && p && p->scene == HD_TROPHY && p->volume.bottom >= 185;
+    if (race || p) {
+        const int charsel = !race && p->scene == HD_INTERFACE && p->strip >= 2;
+        if (charsel != hd_charsel && getenv("MMV3_HFR_CS_LOG")) {
+            fprintf(stderr, "[HFR] character selection %s\n", charsel ? "on" : "off");
+            fflush(stderr);
+        }
+        hd_charsel = charsel;
+    }
     if (race) {
         hd_pages[0].scene = hd_pages[1].scene = HD_NONE;
     } else if (p && (p->incomplete || (p->faces && !s_vram) ||

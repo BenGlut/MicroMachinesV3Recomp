@@ -21,7 +21,8 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 - **Apple M4:** 99.468 / 99.505 pictures/s, from the existing test receipts and reviewed start/end pictures.
 - Audio software counters show no underruns; game volume was zero, so this is not a listening test.
 - The 1 January Linux first-day check reached frame 6348 and compiled five code files. This proves installation, build and launch, not speed or sound.
-- **Still required:** the Windows start test with the owner. Player Share, Keepsies and Prize Car were not newly tested here.
+- **Windows 11:** the existing trial kit generated in 377 seconds and built in 153 seconds. Logo, language, map, character and driver screens were checked; a race loaded on its starting grid, then closed normally. Moving cars, speed, sound, HD pack and old saves were not tested on Windows.
+- Player Share, Keepsies and Prize Car were not newly tested here.
 
 [Detailed measurements and limits](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/wip/nuit-014-test/docs/validation/2027-01-01-m1-pr4.md).
 

@@ -38,6 +38,9 @@ Version 0.14.0. psxrecomp 981df24d93; recomp-ui a7be0ae23b
 ## docs
 - `discs-tested.md`: Disc images tested
 
+## docs/functions
+- `README.md`: Functions of the game
+
 ## docs/validation
 - `2027-01-01-m1-pr4.md`: PAL High Frame Rate validation on M1 and M4, 1 January 2027
 

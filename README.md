@@ -229,7 +229,7 @@ Each one has its own switch in the launcher's **Mods** page.
 - **High Frame Rate** (experimental, by [Gregware-p](https://github.com/Gregware-p)). The original game runs most
   races at 50 steps per second, but halves that on the restaurant tracks and in multiplayer races with five or more
   vehicles. The mod keeps all of them at 50, and can draw interpolated frames in between (100 to 1000 per second,
-  OpenGL) in races and menus. Three modes, described in [tools/hfr](tools/hfr/README.md). Offline only.
+  OpenGL) in races and menus (it pauses on the character selection). Three modes, described in [tools/hfr](tools/hfr/README.md). Offline only.
 - **More cars in Challenge.** Pick 6, 7 or 8 cars: the four original opponents plus the characters not already
   racing, all different. Results, lives and game over work as usual.
 - **Race zoom.** Pick the distance a race starts with: Close, Normal (the original) or Far. During a race, **Select**
@@ -390,7 +390,7 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 
 For the prepared 0.14.0 sources, High Frame Rate was repaired by **levraigreg**. Two 45-second PAL HD100 races on each Mac gave **99.509 / 99.529 pictures/s on M1** and **99.468 / 99.505 on M4**, with no picture interval over 50 ms or measured audio underrun. Game volume was zero; acoustic sound quality was not checked. Two sets of 40 map pictures on each Mac kept all four blue panels without new black blocks. [Measurements and limits](docs/validation/2027-01-01-m1-pr4.md).
 
-The new Windows start check remains pending. The 1 January Linux first-day check passed installation, build and launch (frame 6348, five code files compiled); speed and sound were not tested there. The earlier checks below describe previous versions.
+The Windows 11 start check passed: setup generated in 377 seconds and built in 153 seconds; menus and the race starting grid were inspected. Moving cars, speed, sound, HD pack and old saves were not tested there. The 1 January Linux first-day check passed installation, build and launch (frame 6348, five code files compiled); speed and sound were not tested there. The earlier checks below describe previous versions.
 
 - The game boots and plays, from the intro and front end to races, in all five languages.
 - The macOS kit is tested.

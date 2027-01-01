@@ -8,6 +8,14 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 - **The World Map keeps its picture.** Two sets of 40 consecutive pictures on each Mac show no new black blocks, and all four blue panels stay visible.
 - Trial kits are built. The Windows start check is still required; see the validation report for the Linux test and exact test limits.
 
+## 0.13.2 (2026-12-30)
+
+- **A slow game after a set-up on Linux.** When one download failed during **Generate & rebuild**, the tools that compile the game's code were left out without a word, and the game ran slowly. They no longer depend on that download. If they still cannot be prepared, `build-release/overlay_toolchain_error.txt` says why.
+
+## 0.13.1 (2026-12-30)
+
+- **The sound on the character selection.** High Frame Rate now pauses on the character selection, so the sound no longer cuts there; races keep it. The other screens are unchanged.
+
 ## 0.13.0 (2026-12-29)
 
 - **No more grain on the picture.** The console's dithering is now off: at 4x resolution its dots covered the textures. A setting you chose yourself is kept, and it can be turned back on.

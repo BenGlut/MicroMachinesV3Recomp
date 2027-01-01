@@ -528,7 +528,8 @@ static void hd_interpolate_frames(int slot, int w, int h) {
     HdScene *p = &hd_scene_slots[slot].scene_data;
     hd.atlas = hd_previous_scene.atlas;
     int scene = hd_slots[slot].race ? HD_RACE : hd.menu ? p->scene : HD_NONE;
-    if ((hd_slots[slot].race && !mmv3_hfr.races) || (!hd_slots[slot].race && !mmv3_hfr.menus)) {
+    if ((hd_slots[slot].race && !mmv3_hfr.races) || (!hd_slots[slot].race && !mmv3_hfr.menus) ||
+        (scene == HD_INTERFACE && p->strip >= 2)) {
         hd.previous_scene = HD_NONE;
         hd.clock = (HdClock){0};
         return;
