@@ -2,12 +2,10 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
-**New in 0.14.0**: smoother menus and sharper menus, both by levraigreg.
+**Prepared for 0.14.0 — publication pending the remaining checks.**
 
-- **High Frame Rate** now covers the language selector and the Player Share, Keepsies and Prize Car screens. On a computer that cannot keep up, the extra pictures are skipped instead of slowing the game, and more sound is kept in reserve.
-- **HD Textures:** pictures the menus put together, such as the letters on the Time Trial stopwatch, are now in HD.
-- **Windows:** the setup builds in a folder whose path has up to 128 characters, and says so at once when it is longer.
-- A newer engine.
+- **High Frame Rate, repaired by levraigreg:** PAL races with HD textures at 4x keep about 99.5 pictures a second on Apple M1 and M4. Each Mac completed two 45-second checks with no picture interval over 50 ms and no measured audio underrun.
+- **The World Map:** two sets of 40 consecutive pictures on each Mac keep the four blue panels and show no new black blocks.
 
 **In the versions before**: 0.13.0 removed the grain of the picture and gave the American game its mods, 0.12.1 repaired updating and HD textures with a `.chd`, 0.12.0 added the American disc, 0.11.10 accepted the other European disc, 0.11.9 repaired missing shadows on Macs.
 
@@ -17,13 +15,14 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 - Prefer a new folder? Start the new game once, then copy `card1.mcd` and `card2.mcd` from the old kit's `saves` folder (or `build-release/saves`) over the new ones, and `build-release/mods/texture-packs/SLES-00016-dualpass` to the same place. Keep the old folder until you have seen your saves.
 - Save states of an older version may not load: save on the memory card first.
 
-**Tested**
+**Measured for this preparation**
 
-Before the kit, on the same sources built over 0.13.0:
+- **MacBook Pro M1, 16 GB:** 99.509 / 99.529 pictures/s; the same-machine 0.13.0 comparison gives 99.518 / 99.515.
+- **Apple M4:** 99.468 / 99.505 pictures/s, from the existing test receipts and reviewed start/end pictures.
+- Audio software counters show no underruns; game volume was zero, so this is not a listening test.
+- The existing Linux first-day test is not a speed or sound test. Its final completion marker and compiled-code proof are still being checked.
+- **Still required:** the Windows start test with the owner. Player Share, Keepsies and Prize Car were not newly tested here.
 
-- **Mac mini (Apple M4):** language selector, World Map, character selection and a race with HD textures, High Frame Rate off and on: full speed, no sound gap. With the mods off, the 18 pictures of a replay are the same as with 0.13.0. The American game was set up and reached the character selection.
-- **Windows 11, Intel HD Graphics 530**, a PC too slow for full speed in either version: the World Map and the Time Trial stopwatch ran; with High Frame Rate and the original textures the game went from 26 to 29 steps a second.
-
-Not tried: the Player Share, Keepsies and Prize Car screens, and nothing on Linux.
+[Detailed measurements and limits](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/wip/nuit-014-test/docs/validation/2027-01-01-m1-pr4.md).
 
 [Full history](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/CHANGELOG.md)

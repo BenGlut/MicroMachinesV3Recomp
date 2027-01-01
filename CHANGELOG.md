@@ -2,12 +2,11 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
-## 0.14.0 (2026-12-30)
+## 0.14.0 (in preparation)
 
-- **High Frame Rate, by levraigreg.** The language selector, Player Share, Keepsies and Prize Car screens are smooth too. On a computer that cannot keep up, the extra pictures are now skipped instead of slowing the game, and more sound is kept in reserve.
-- **Sharper menus with HD Textures, by levraigreg.** Pictures the menus put together, such as the letters on the Time Trial stopwatch, are now in HD.
-- **Windows: long folder names.** The setup now builds in a folder whose path has up to 128 characters, and says so at once when it is longer.
-- **A newer engine.**
+- **High Frame Rate, repaired by levraigreg.** PAL races with HD textures at 4x keep about 99.5 pictures a second on both Apple M1 and M4. Two 45-second runs on each Mac had no picture interval above 50 ms or measured audio underrun.
+- **The World Map keeps its picture.** Two sets of 40 consecutive pictures on each Mac show no new black blocks, and all four blue panels stay visible.
+- Trial kits are built. The Windows start check is still required; see the validation report for the Linux test and exact test limits.
 
 ## 0.13.0 (2026-12-29)
 
