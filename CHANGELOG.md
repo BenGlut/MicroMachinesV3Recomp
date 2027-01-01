@@ -2,6 +2,13 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.15.0 (in preparation)
+
+- Recognize complete portrait textures assembled from consecutive menu-row uploads.
+- Keep the original small letters, with transparent corners on their enlarged outlines.
+- Read complete image records nested inside PRESENT.DAT, including the rounded blue frame atlas.
+- Retain all changes released in 0.14.0. Validation of the merged source, a fresh pack, updates and trial kits is still pending.
+
 ## 0.14.0 (2027-01-01)
 
 - **High Frame Rate, repaired by levraigreg.** PAL races with HD textures at 4x keep about 99.5 pictures a second on both Apple M1 and M4. Two 45-second runs on each Mac had no picture interval above 50 ms or measured audio underrun.
