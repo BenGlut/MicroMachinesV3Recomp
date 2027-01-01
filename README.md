@@ -390,7 +390,7 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 
 For the prepared 0.14.0 sources, High Frame Rate was repaired by **levraigreg**. Two 45-second PAL HD100 races on each Mac gave **99.509 / 99.529 pictures/s on M1** and **99.468 / 99.505 on M4**, with no picture interval over 50 ms or measured audio underrun. Game volume was zero; acoustic sound quality was not checked. Two sets of 40 map pictures on each Mac kept all four blue panels without new black blocks. [Measurements and limits](docs/validation/2027-01-01-m1-pr4.md).
 
-The new Windows start check remains pending. The existing Linux first-day test is being checked separately; it proves installation, build and launch, not speed or sound. The earlier checks below describe previous versions.
+The new Windows start check remains pending. The 1 January Linux first-day check passed installation, build and launch (frame 6348, five code files compiled); speed and sound were not tested there. The earlier checks below describe previous versions.
 
 - The game boots and plays, from the intro and front end to races, in all five languages.
 - The macOS kit is tested.

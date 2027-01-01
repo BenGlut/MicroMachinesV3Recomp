@@ -20,7 +20,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 - **MacBook Pro M1, 16 GB:** 99.509 / 99.529 pictures/s; the same-machine 0.13.0 comparison gives 99.518 / 99.515.
 - **Apple M4:** 99.468 / 99.505 pictures/s, from the existing test receipts and reviewed start/end pictures.
 - Audio software counters show no underruns; game volume was zero, so this is not a listening test.
-- The existing Linux first-day test is not a speed or sound test. Its final completion marker and compiled-code proof are still being checked.
+- The 1 January Linux first-day check reached frame 6348 and compiled five code files. This proves installation, build and launch, not speed or sound.
 - **Still required:** the Windows start test with the owner. Player Share, Keepsies and Prize Car were not newly tested here.
 
 [Detailed measurements and limits](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/wip/nuit-014-test/docs/validation/2027-01-01-m1-pr4.md).
