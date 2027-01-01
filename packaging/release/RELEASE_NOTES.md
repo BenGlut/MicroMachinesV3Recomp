@@ -4,7 +4,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **0.14.0 — smoother PAL races and a repaired World Map.**
 
-- **High Frame Rate, repaired by levraigreg:** PAL races with HD textures at 4x keep about 99.5 pictures a second on Apple M1 and M4. Each Mac completed two 45-second checks with no picture interval over 50 ms and no measured audio underrun.
+- **High Frame Rate, repaired by Gregware-p:** PAL races with HD textures at 4x keep about 99.5 pictures a second on Apple M1 and M4. Each Mac completed two 45-second checks with no picture interval over 50 ms and no measured audio underrun.
 - **The World Map:** two sets of 40 consecutive pictures on each Mac keep the four blue panels and show no new black blocks.
 
 **In the versions before**: 0.13.0 removed the grain of the picture and gave the American game its mods, 0.12.1 repaired updating and HD textures with a `.chd`, 0.12.0 added the American disc, 0.11.10 accepted the other European disc, 0.11.9 repaired missing shadows on Macs.
