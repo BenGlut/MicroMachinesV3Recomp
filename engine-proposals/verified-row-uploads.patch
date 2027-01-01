@@ -1,0 +1,147 @@
+--- a/runtime/src/gpu_hd_textures.cpp
++++ b/runtime/src/gpu_hd_textures.cpp
+@@ -1,5 +1,6 @@
+ #include "psx_path_utf8.h"
+ #include "composition_cache.h"
++#include "hd_upload_rows.hpp"
+ #include "gpu_hd_textures.h"
+ #include "gpu_gl_renderer.h"
+ #include "hd_texture_pack.h"
+@@ -142,6 +143,7 @@
+     /* CRC-32 packs only. VRAM copies have a list of their own: a game that
+      * copies sprites to ever new places must not push the uploads out. */
+     LearnedRects learned{2048}, learned_copies{256};
++    psx_hd::UploadRows upload_rows;
+     GpuHdTextureDiag diag{};
+     ~Session() { hd_texture_pack_destroy(beetle); hashed_texture_pack_destroy(hashed); }
+ };
+@@ -608,6 +610,7 @@
+     if (!vram || std::all_of(vram, vram + kVramWords, [](uint16_t w) { return w == 0; })) gpu_hd_textures_reset_tracking();
+ }
+ extern "C" void gpu_hd_textures_reset_tracking(void) {
++    if (session) session->upload_rows.clear();
+     if (!session) return;
+     gl_renderer_clear_hd_texture_cache();
+     session->compositions.clear();
+@@ -732,8 +735,25 @@
+     const LearnedRects::Rect rect{uint16_t(x & 1023), uint16_t(y & 511),
+                                   uint16_t(width), uint16_t(height)};
+     if (hd_texture_pack_has_texture(session->beetle, hash)) {
++        session->upload_rows.clear();
+         session->learned.learn(rect);
+         return;
++    }
++    /* Some libraries transfer one image as consecutive single-row uploads.
++     * Their row hashes cannot name the complete replacement. Only readmit a
++     * bounded run after its full key and every current VRAM word agree. */
++    auto& rows = session->upload_rows;
++    if (rows.push(x & 1023, y & 511, width, height, applied.get())) {
++        const uint32_t whole_hash = rows.hash();
++        if (hd_texture_pack_has_texture(session->beetle, whole_hash)) {
++            if (rows.unchanged(native_vram, kVramWords)) {
++                hd_texture_pack_track_upload(session->beetle, rows.x, rows.y,
++                    rows.width, rows.height, rows.words.data(), rows.words.size(), nullptr);
++                session->learned.learn({uint16_t(rows.x), uint16_t(rows.y),
++                                       uint16_t(rows.width), uint16_t(rows.height)});
++            }
++            rows.clear();
++        }
+     }
+     /* The game may have saved an area of VRAM and be putting it back in other
+      * blocks than the original uploads: look for those again. */
+--- /dev/null
++++ b/runtime/include/hd_upload_rows.hpp
+@@ -0,0 +1,43 @@
++#ifndef PSX_HD_UPLOAD_ROWS_HPP
++#define PSX_HD_UPLOAD_ROWS_HPP
++#include "crc32.h"
++#include <algorithm>
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <vector>
++namespace psx_hd {
++/* Bounded candidates only. A caller must verify both the complete pack key
++ * and the current VRAM words before granting a candidate any provenance. */
++struct UploadRows {
++    unsigned x = 0, y = 0, width = 0, height = 0;
++    std::vector<uint16_t> words;
++    uint32_t running_crc = 0xffffffffu;
++    void clear() { width = height = 0; words.clear(); running_crc = 0xffffffffu; }
++    bool push(unsigned left, unsigned top, unsigned w, unsigned h, const uint16_t* data) {
++        if (!data || h != 1 || !w || w > 256 || left >= 1024 || w > 1024 - left || top >= 512) {
++            clear(); return false;
++        }
++        if (width != w || x != left || y + height != top || height >= 256) {
++            clear(); x = left; y = top; width = w;
++        }
++        std::array<uint8_t, 512> bytes{};
++        for (unsigned i = 0; i < w; ++i) {
++            bytes[2 * i] = uint8_t(data[i]); bytes[2 * i + 1] = uint8_t(data[i] >> 8);
++        }
++        running_crc = crc32_update(running_crc, bytes.data(), w * 2);
++        words.insert(words.end(), data, data + w); ++height;
++        return height > 1;
++    }
++    uint32_t hash() const { return running_crc ^ 0xffffffffu; }
++    bool unchanged(const uint16_t* vram, size_t count) const {
++        if (!height || !vram || count < 1024u * 512u) return false;
++        for (unsigned r = 0; r < height; ++r)
++            if (!std::equal(words.begin() + size_t(r) * width,
++                            words.begin() + size_t(r + 1) * width,
++                            vram + (y + r) * 1024u + x)) return false;
++        return true;
++    }
++};
++}
++#endif
+--- /dev/null
++++ b/runtime/tests/test_hd_upload_rows.cpp
+@@ -0,0 +1,35 @@
++#ifdef NDEBUG
++#undef NDEBUG
++#endif
++#include "hd_upload_rows.hpp"
++#include <cassert>
++int main() {
++    psx_hd::UploadRows rows;
++    uint16_t a[256] = {1, 2, 3};
++    assert(!rows.push(8, 20, 3, 1, a));
++    assert(rows.push(8, 21, 3, 1, a));
++    assert(rows.height == 2 && rows.words.size() == 6);
++    uint8_t bytes[12] = {1,0,2,0,3,0,1,0,2,0,3,0};
++    assert(rows.hash() == crc32_compute(bytes, sizeof bytes));
++    std::vector<uint16_t> vram(1024 * 512);
++    for (unsigned y : {20u, 21u}) std::copy(a, a + 3, vram.begin() + y * 1024 + 8);
++    assert(rows.unchanged(vram.data(), vram.size()));
++    vram[20 * 1024 + 8] ^= 1;
++    assert(!rows.unchanged(vram.data(), vram.size()));
++    assert(!rows.unchanged(nullptr, vram.size()));
++    assert(!rows.unchanged(vram.data(), 16));
++    assert(!rows.push(8, 23, 3, 1, a)); // gap starts a new candidate
++    assert(rows.y == 23 && rows.height == 1);
++    assert(!rows.push(9, 24, 3, 1, a)); // changed x
++    assert(!rows.push(9, 25, 2, 1, a)); // changed width
++    assert(!rows.push(9, 26, 2, 2, a)); // complete upload breaks a run
++    assert(rows.words.empty());
++    assert(!rows.push(1023, 0, 3, 1, a));
++    assert(!rows.push(~0u, 0, 3, 1, a));
++    assert(!rows.push(0, 512, 3, 1, a));
++    assert(!rows.push(0, 0, 257, 1, a));
++    assert(!rows.push(0, 0, 3, 1, nullptr));
++    for (unsigned y = 0; y < 257; ++y) rows.push(0, y, 256, 1, a);
++    assert(rows.height == 1 && rows.y == 256 && rows.words.size() == 256);
++    rows.clear(); assert(rows.height == 0 && rows.words.empty());
++}
+--- a/runtime/CMakeLists.txt
++++ b/runtime/CMakeLists.txt
+@@ -1510,6 +1510,9 @@
+     # Generic external replacement-pack core. The renderer integration is a
+     # separate consumer; this target pins pack discovery, deterministic keying,
+     # VRAM residency, portable tracking state, and bounded asynchronous decode.
++    add_executable(hd_upload_rows_test tests/test_hd_upload_rows.cpp src/crc32.c)
++    target_include_directories(hd_upload_rows_test PRIVATE include)
++    add_test(NAME hd_upload_rows_test COMMAND hd_upload_rows_test)
+     add_executable(composition_cache_test tests/test_composition_cache.cpp)
+     target_include_directories(composition_cache_test PRIVATE include)
+     add_test(NAME composition_cache_test COMMAND composition_cache_test)
