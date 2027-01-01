@@ -68,7 +68,7 @@ text = "13 tracks that the single-player Challenge never shows"
 [[mods]]
 id = "mmv3.hd-textures"
 name = "HD Textures (from your disc)"
-text = "Makes HD textures from your own disc, once, then uses them"
+text = "Builds HD textures from your disc, including pre-race portraits and 86 more European visuals. All 3,928 listed European visuals are covered; on-screen coverage is measured separately"
 since = "0.11.0"
 tested = "macOS"
 experimental = false

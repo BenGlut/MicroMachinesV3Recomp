@@ -2,6 +2,18 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
+**0.15.0 — sharper pre-race portraits and more menu pictures.**
+
+- Recognize whole portrait textures assembled from consecutive row uploads.
+- Preserve the original small letters, with transparent corners on their enlarged outlines.
+- Cover 86 more European source visuals from PRESENT.DAT and RESULTS.DAT. The 7,400-PNG pack covers 3,928 of 3,928 entries in the checked inventory; 3,904 have their own two-pass picture. This does not mean every screen is entirely in HD.
+- On the identical menu route, applied HD draws increase from 1,085,660 to 1,102,979 out of 1,138,372. Two clean-source M1 races retain 99.510 / 99.511 pictures/s with no measured audio underrun; game volume was zero, so this is not a listening test.
+- High Frame Rate behavior stays as in 0.14.0, including the precautionary character-selection pause. No 16x pack or complete multi-mode route was tested.
+
+[0.15.0 measurements and limits](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/docs/validation/2027-01-02-menu-hd.md). Final kit and update checks are recorded before publication.
+
+**Previous 0.14.0 description and measurements (unchanged)**
+
 **0.14.0 — smoother PAL races and a repaired World Map.**
 
 **High Frame Rate v2 — by [Gregware-p](https://github.com/Gregware-p)**
