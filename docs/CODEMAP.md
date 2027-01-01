@@ -2,7 +2,7 @@
 
 Written by a script before each commit (format 2); do not edit. A better line here = a better first sentence in the file.
 
-Version 0.14.0. psxrecomp 981df24d93; recomp-ui a7be0ae23b
+Version 0.14.0. psxrecomp 1acccd5cf4; recomp-ui a7be0ae23b
 
 ## Editions of the disc: one program each
 | serial | disc | DISC | configuration | load | entry | code size | known functions | generated in | md5 of track 1 |
@@ -43,6 +43,8 @@ Version 0.14.0. psxrecomp 981df24d93; recomp-ui a7be0ae23b
 
 ## docs/validation
 - `2027-01-01-m1-pr4.md`: PAL High Frame Rate validation on M1 and M4, 1 January 2027
+- `2027-01-01-menu-row-uploads.md`: PAL HD menu investigation, 1 January 2027
+- `2027-01-01-v9-menu-images.md`: Nested menu artwork and blend-class contours
 
 ## mods/plugins
 - `mmv3_challenge.c`: Micro Machines V3 (PAL, SLES-00016): more cars in single-player Challenge (package mods/preloaded/packages/mmv3.challenge, feature "cars", off by ...
@@ -119,6 +121,7 @@ Version 0.14.0. psxrecomp 981df24d93; recomp-ui a7be0ae23b
 - `mmv3_vramcheck.py`: compare the VRAM that mmv3_model.py builds from a track DAT with a captured VRAM.
 - `selftest_hdpack.py`: run mmv3_hdpack.py on a made-up texture (no game data) and check the pack it writes.
 - `selftest_launcher.py`: run mmv3_hdpack.py the way the launcher does (stdin held open) on 600 made-up textures: a whole pack, then a cancel.
+- `selftest_nested_sources.py`: Synthetic nested-font/TIM discovery and legacy-upgrade coverage.
 
 ## tools/hfr
 - `README.md`: High Frame Rate
