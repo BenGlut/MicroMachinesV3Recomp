@@ -185,3 +185,6 @@ text = "High Frame Rate can leave marks around fast edges and add a little delay
 
 [[known_issues]]
 text = "For more than two players, turn on Multitap in Settings > General > Input."
+
+[[known_issues]]
+text = "Small letters keep the cuts in the original artwork."

@@ -123,7 +123,7 @@ def scan_tims(b):
         else: i = b.find(b'\x10\0\0\0', i + 1)
     return out
 
-def iter_sources(mmv3):
+def iter_sources(mmv3, nested=True):
     """yield (family, rel_file, entry, index, label, tim_bytes) for every TIM on the disc"""
     micro = os.path.join(mmv3, 'MICRO')
     for theme in sorted(os.listdir(micro)):
@@ -139,8 +139,14 @@ def iter_sources(mmv3):
         if not os.path.exists(p): continue
         for ei, e in enumerate(mmv3_dat.entries(p)):
             ch, ok = mmv3_dat.chunk_list(e)
-            tims = [e[o:o + n] for o, n, k in ch if k == 'TIM'] if ok else \
-                   ([e] if mmv3_dat.magic(e) == 'TIM' else [x[2] for x in scan_tims(e)])
+            if ok:
+                tims = []
+                for o, n, kind in ch:
+                    block = e[o:o + n]
+                    if kind == 'TIM': tims.append(block)
+                    elif nested: tims.extend(tb for _, t, tb in scan_tims(block) if t['img'] and not t['img']['short'])
+            else:
+                tims = [e] if mmv3_dat.magic(e) == 'TIM' else [x[2] for x in scan_tims(e)]
             for i, tb in enumerate(tims):
                 fam = 'car_skins' if f == 'VEHICLES' else 'screens'
                 t = parse_tim(tb)

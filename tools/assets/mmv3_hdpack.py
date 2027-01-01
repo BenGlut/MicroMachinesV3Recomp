@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmv3_gfx as g, mmv3_iso as iso
 PAD = 8          # border repeated around a picture for the AI stage, cut off afterwards
 MODEL = 'realesr-animevideov3'
-VERSION = 8      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 9      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'mmv3-texture-replacements'
 AI_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
 AI_ZIP = {       # size, SHA-256
@@ -103,6 +103,20 @@ def outline(col, w, h):
             if c or not any(col[r * w + q] & 0x8000 for r in range(max(y - 1, 0), min(y + 2, h)) for q in range(max(x - 1, 0), min(x + 2, w))): continue
             for r in range(y * 4, y * 4 + 4): big[r * w * 4 + x * 4:r * w * 4 + x * 4 + 4] = b'\0\0\0\0'
     return big
+
+def contour_alpha(col, w, h):
+    """Keep old coverage; round new corners with their PSX blend class.
+
+    Alpha 128 marks a new STP corner and 255 an opaque corner. Existing
+    texels retain native blend ownership in the renderer. The old mask
+    cannot describe STP in empty texels and therefore clipped these corners.
+    """
+    old = outline(col, w, h)
+    if old is None: return None
+    tags = [0 if c == 0 else 2 if c & 0x8000 else 1 for c in col]
+    tags = scale2x(scale2x(tags, w, h, lambda a, b: a == b), w * 2, h * 2, lambda a, b: a == b)
+    return bytes(255 if keep else 128 if tag == 2 else 255 if tag else 0 for keep, tag in zip(old, tags))
+
 
 def make_plain(a):
     """stage 1 alone, x4: palette indices, or colours for a 16 bit picture"""
@@ -234,8 +248,9 @@ def ai_after(a):
     for y in range(h * 4):
         s = (y + o) * W + o; q = y * w * 16
         for k in range(3): rgba[q + k:q + w * 16:4] = b[k][s:s + w * 4]
-    for i, v in enumerate(outline([v if pal is None else pal[v] for v in px], w, h) or b''):
+    for i, v in enumerate(contour_alpha([v if pal is None else pal[v] for v in px], w, h) or b''):
         if not v: rgba[i * 4:i * 4 + 4] = b'\0\0\0\0'
+        else: rgba[i * 4 + 3] = v
     g.png(os.path.join(out, name), w * 4, h * 4, bytes(rgba)); return 1
 
 def chd_data_track(path, tmp):
@@ -279,9 +294,9 @@ def read_disc(path, tmp):
 
 def collect(mmv3, version=VERSION):
     """the pictures of the disc, each with its palettes, as in that version of the pack: up to 6 only the .DAT files, 7 also the pictures in the
-    game's programs, 8 also the animations of the menus"""
+    game's programs, 8 also the animations of the menus, 9 nested font/graphics TIMs and blend-class contours"""
     jobs = {}
-    for fam, f, ei, i, lab, tb in itertools.chain(g.iter_sources(mmv3), g.iter_programs(mmv3) if version > 6 else (), g.iter_animations(mmv3) if version > 7 else ()):
+    for fam, f, ei, i, lab, tb in itertools.chain(g.iter_sources(mmv3, nested=version > 8), g.iter_programs(mmv3) if version > 6 else (), g.iter_animations(mmv3) if version > 7 else ()):
         t = g.parse_tim(tb)
         if not t or not t['img'] or t['mode'] > 2: continue
         n = {0: 16, 1: 256, 2: 0}[t['mode']]; crc = zlib.crc32(t['img']['data'])
@@ -405,7 +420,7 @@ def check_old(a):
     try: W, H, c, b = read_png(p)
     except (OSError, ValueError, zlib.error, struct.error): return name, -2
     if (W, H) != (w * 4, h * 4): return name, -2
-    if version > 5: return name, 1                     # checked when it was made, against what the AI was given; its outline is right too
+    if version > 5: return name, 1                     # existing coverage checked when made; new corners are regenerated below
     big = scale2x(col, w, h, nearness(lambda v: v)); tab = {v: g.c16(v)[:3] for v in set(big)}
     if damaged([b[k::c] for k in range(3)], W, (w * 2, h * 2, 3, b''.join([tab[v] for v in big])), 0, big): return name, -1
     if c != 4: return name, 1
@@ -474,13 +489,20 @@ def pass_2(exe, pairs, say, tmp, pool, p0, p1, p2, gpu=None):
 def on_backdrop(a):
     job, pal = a; w, h, px = unpack(job); return backdrop(px if pal is None else [pal[v] for v in px], w, h) is not None
 
+def on_new_contour(a):
+    job, pal = a; w, h, px = unpack(job); col = px if pal is None else [pal[v] for v in px]
+    old = outline(col, w, h)
+    return old is not None and any(new and not kept for new, kept in zip(contour_alpha(col, w, h), old))
+
+
 def upgrade(a, say, tmp, pool):
     """versions 5 and 6 make some pictures of versions 3 to 5 in another way (the outline round see-through colours; drawings smoothed on a
-    plain background) and refuse damaged ones; version 7 adds the pictures of the game's programs, version 8 the animations of the menus: keep the pack
+    plain background) and refuse damaged ones; version 7 adds the pictures of the game's programs, version 8 the animations of the menus, version 9 blend-class corners: keep the pack
     that is there, check it, make those pictures, and move it to its new folder. Returns (passes, note, False), or None when the pack must be made again."""
-    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (3, 4, 5, 6, 7) and untouched(f)), None)
+    old = next((f for f in (a.out, a.moved_from) if f and info(f)[0] in (3, 4, 5, 6, 7, 8) and untouched(f)), None)
     if not old or (old != a.out and os.path.exists(os.path.join(a.out, IMAGES))): return None
     version, passes = info(old)
+    if passes == 2 and version < 9 and not a.ai: return None  # do not label unchanged old contours as version 9
     if a.ai and (passes < 2 or a.gpu is not None): return None                  # another graphics card may do pass 2 now
     say(.05, 'Reading the disc', True); images = os.path.join(old, IMAGES)
     mmv3 = a.source if os.path.isdir(a.source) else read_disc(a.source, os.path.join(tmp, 'check')); jobs = collect(mmv3, version); every = collect(mmv3)
@@ -497,11 +519,18 @@ def upgrade(a, say, tmp, pool):
     if a.ai and passes == 2:                          # without the AI, or when it fails, these pictures stay as they are, or use pass 1
         pairs = [(j, q) for j in jobs for q in (j['pals'] or [None])]; had = {(j['crc'], pal_crc(q)) for j, q in pairs}
         pairs = [p for p, b in zip(pairs, say.pool(pool.imap(on_backdrop, pairs), len(pairs), .4, .5, 'Looking for pictures to improve')) if b] if version < 6 else []
+        if version < 9:
+            existing = [(j, q) for j in jobs for q in (j['pals'] or [None])]
+            pairs += [p for p, changed in zip(existing, say.pool(pool.imap(on_new_contour, existing), len(existing), .4, .5, 'Checking blend-class contours')) if changed]
         pairs += [(j, q) for j in every for q in (j['pals'] or [None]) if (j['crc'], pal_crc(q)) not in had]
+        # A pair can need both the old backdrop correction and new corners.
+        pairs = list({(j['crc'], pal_crc(q)): (j, q) for j, q in pairs}.values())
         try: exe = find_ai(a.ai) if a.ai != 'download' else get_ai(a.ai_cache or os.path.join(a.out, 'tools'), say)
         except NoAI: exe = None
+        if pairs and not exe: return None
         if exe and pairs:
             hd = pass_2(exe, pairs, say, tmp, pool, .5, .6, .9, a.gpu)
+            if hd[3]: return None
             if not hd[3]:
                 for name in os.listdir(hd[2]):
                     if name in bad: bad.remove(name)

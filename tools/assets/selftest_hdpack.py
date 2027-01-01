@@ -39,6 +39,20 @@ def grown(colour, n=12):
 assert grown(0x1234)[0], 'the outline of a solid drawing is not rounded'
 assert grown(0x9234)[0] == 0 and grown(0x9234)[1], 'the outline of a see-through drawing grows'
 assert tool.outline([0x9234] * 16, 4, 4) is None, 'a full picture needs no outline'
+# New corners must preserve STP rather than turning native holes opaque.
+for colour in (0x1234, 0x9234):
+    n = 12; col = [colour if (x - 5.5) ** 2 + (y - 5.5) ** 2 < 20 else 0 for y in range(n) for x in range(n)]
+    old = tool.outline(col, n, n); alpha = tool.contour_alpha(col, n, n)
+    assert len(alpha) == n * n * 16
+    assert all(not keep or new == 255 for keep, new in zip(old, alpha)), 'old coverage was removed'
+    added = [new for keep, new in zip(old, alpha) if new and not keep]
+    if colour & 0x8000:
+        assert added and set(added) == {128}, 'new see-through corners lost their blend class'
+    else:
+        assert bytes(bool(v) for v in alpha) == bytes(old), 'ordinary opaque contours changed'
+assert tool.contour_alpha([0x9234] * 16, 4, 4) is None
+assert not any(tool.contour_alpha([0] * 16, 4, 4))
+
 
 # A drawing that was smoothed on a plain background: the tool must find that colour, and must not invent one for a drawing with a clean edge.
 def disc(edge, n=16, inside=lambda x, y: (28, 26, 20)):
