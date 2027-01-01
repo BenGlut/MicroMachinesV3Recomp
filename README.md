@@ -67,7 +67,7 @@ launcher's **Mods** and **Settings** pages.
 | <img src="docs/readme/i-widescreen.svg" width="24" height="24" alt=""> | **Widescreen 16:9** | See more of the table at the sides, with no stretching |
 | <img src="docs/readme/i-resolution.svg" width="24" height="24" alt=""> | **High resolution** | Up to 4K and beyond, with anti-aliasing and texture filtering |
 | <img src="docs/readme/i-hd.svg" width="24" height="24" alt=""> | **[HD textures](#hd-textures)** | Textures 4 times larger, made on your computer from your own disc |
-| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **High Frame Rate** | Extra frames in between for smoother motion |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **High Frame Rate** | Adaptive interpolation for large HD packs, including 16x textures, prioritizing sound and native frames; four more screens; still pauses on character selection (16x packs not tested) |
 | <img src="docs/readme/i-players.svg" width="24" height="24" alt=""> | **Up to 8 players** | Eight controllers on one computer |
 | <img src="docs/readme/i-mods.svg" width="24" height="24" alt=""> | **More cars** | Challenge races with up to 8 cars instead of 5 |
 | <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Golden Grommet cup** | Challenge groups raced as a points cup |
