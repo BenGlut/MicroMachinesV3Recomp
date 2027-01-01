@@ -67,7 +67,7 @@ launcher's **Mods** and **Settings** pages.
 | <img src="docs/readme/i-widescreen.svg" width="24" height="24" alt=""> | **Widescreen 16:9** | See more of the table at the sides, with no stretching |
 | <img src="docs/readme/i-resolution.svg" width="24" height="24" alt=""> | **High resolution** | Up to 4K and beyond, with anti-aliasing and texture filtering |
 | <img src="docs/readme/i-hd.svg" width="24" height="24" alt=""> | **[HD textures](#hd-textures)** | Textures 4 times larger, made on your computer from your own disc |
-| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **High Frame Rate** | Extra frames in between for smoother motion |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **High Frame Rate** | Adaptive interpolation for large HD packs, including 16x textures, prioritizing sound and native frames; four more screens; still pauses on character selection (16x packs not tested) |
 | <img src="docs/readme/i-players.svg" width="24" height="24" alt=""> | **Up to 8 players** | Eight controllers on one computer |
 | <img src="docs/readme/i-mods.svg" width="24" height="24" alt=""> | **More cars** | Challenge races with up to 8 cars instead of 5 |
 | <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Golden Grommet cup** | Challenge groups raced as a points cup |
@@ -229,7 +229,10 @@ Each one has its own switch in the launcher's **Mods** page.
 - **High Frame Rate** (experimental, by [Gregware-p](https://github.com/Gregware-p)). The original game runs most
   races at 50 steps per second, but halves that on the restaurant tracks and in multiplayer races with five or more
   vehicles. The mod keeps all of them at 50, and can draw interpolated frames in between (100 to 1000 per second,
-  OpenGL) in races and menus (it pauses on the character selection). Three modes, described in [tools/hfr](tools/hfr/README.md). Offline only.
+  OpenGL) in races and menus. HFR v2 adapts interpolation to available CPU and GPU resources for large HD
+  texture packs, including 16x textures, prioritizing sound and native frames. It adds interpolation on Language
+  Selection, Player Share, Keepsies and Prize Car. It still pauses on the character selection to protect the sound.
+  Existing settings and the three modes stay unchanged; see [tools/hfr](tools/hfr/README.md). Offline only.
 - **More cars in Challenge.** Pick 6, 7 or 8 cars: the four original opponents plus the characters not already
   racing, all different. Results, lives and game over work as usual.
 - **Race zoom.** Pick the distance a race starts with: Close, Normal (the original) or Far. During a race, **Select**
@@ -388,7 +391,7 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 | Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It)`, with or without `(EDC)`; USA (NTSC), SLUS-00559, `Micro Machines V3 (USA)` |
 | Languages | English, French, German, Italian, Spanish |
 
-For 0.14.0, High Frame Rate was repaired by **Gregware-p**. Two independent 45-second PAL HD100 races on each Mac gave **99.503 / 99.529 pictures/s on M1** and **99.492 / 99.477 on M4**, with no picture interval over 50 ms or measured audio underrun. Game volume was zero; acoustic sound quality was not checked. Two sets of 40 map pictures on each Mac kept all four blue panels without new black blocks. Updating the public 0.13.2 kit preserved the complete memory card and settings before and after the rebuild; the same genuine saved profile loaded again. [Measurements and limits](docs/validation/2027-01-01-m1-pr4.md).
+For 0.14.0, High Frame Rate v2 is by **Gregware-p**. The following measurements used 4x HD textures; no 16x pack was tested. Two independent 45-second PAL HD100 races on each Mac gave **99.503 / 99.529 pictures/s on M1** and **99.492 / 99.477 on M4**, with no picture interval over 50 ms or measured audio underrun. Game volume was zero; acoustic sound quality was not checked. Two sets of 40 map pictures on each Mac kept all four blue panels without new black blocks. Updating the public 0.13.2 kit preserved the complete memory card and settings before and after the rebuild; the same genuine saved profile loaded again. [Measurements and limits](docs/validation/2027-01-01-m1-pr4.md).
 
 The fresh Windows 11 kit generated in 367 seconds and built in 77 seconds; language, map, character, name and driver portraits were inspected. Moving cars, speed, sound, HD pack and old saves were not tested there. The fresh Linux first-day check passed installation, build and launch (frame 6239, five code files compiled); speed and sound were not tested there. The earlier checks below describe previous versions.
 
