@@ -388,9 +388,9 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 | Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It)`, with or without `(EDC)`; USA (NTSC), SLUS-00559, `Micro Machines V3 (USA)` |
 | Languages | English, French, German, Italian, Spanish |
 
-For the prepared 0.14.0 sources, High Frame Rate was repaired by **levraigreg**. Two 45-second PAL HD100 races on each Mac gave **99.509 / 99.529 pictures/s on M1** and **99.468 / 99.505 on M4**, with no picture interval over 50 ms or measured audio underrun. Game volume was zero; acoustic sound quality was not checked. Two sets of 40 map pictures on each Mac kept all four blue panels without new black blocks. [Measurements and limits](docs/validation/2027-01-01-m1-pr4.md).
+For 0.14.0, High Frame Rate was repaired by **levraigreg**. Two independent 45-second PAL HD100 races on each Mac gave **99.503 / 99.529 pictures/s on M1** and **99.492 / 99.477 on M4**, with no picture interval over 50 ms or measured audio underrun. Game volume was zero; acoustic sound quality was not checked. Two sets of 40 map pictures on each Mac kept all four blue panels without new black blocks. Updating the public 0.13.2 kit preserved the complete memory card and settings before and after the rebuild; the same genuine saved profile loaded again. [Measurements and limits](docs/validation/2027-01-01-m1-pr4.md).
 
-The Windows 11 start check passed: setup generated in 377 seconds and built in 153 seconds; menus and the race starting grid were inspected. Moving cars, speed, sound, HD pack and old saves were not tested there. The 1 January Linux first-day check passed installation, build and launch (frame 6348, five code files compiled); speed and sound were not tested there. The earlier checks below describe previous versions.
+The fresh Windows 11 kit generated in 367 seconds and built in 77 seconds; language, map, character, name and driver portraits were inspected. Moving cars, speed, sound, HD pack and old saves were not tested there. The fresh Linux first-day check passed installation, build and launch (frame 6239, five code files compiled); speed and sound were not tested there. The earlier checks below describe previous versions.
 
 - The game boots and plays, from the intro and front end to races, in all five languages.
 - The macOS kit is tested.
