@@ -4,7 +4,22 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **0.14.0 — smoother PAL races and a repaired World Map.**
 
-- **High Frame Rate, repaired by Gregware-p:** PAL races with HD textures at 4x keep about 99.5 pictures a second on Apple M1 and M4. Each Mac completed two 45-second checks with no picture interval over 50 ms and no measured audio underrun.
+**High Frame Rate v2 — by [Gregware-p](https://github.com/Gregware-p)**
+
+HFR v2 introduces adaptive frame interpolation to improve compatibility with demanding HD texture packs, including **16× textures**.
+
+The rendering engine now dynamically adjusts the number of interpolated frames according to available CPU and GPU resources, prioritizing **uninterrupted audio playback and native frame delivery**. When the system cannot sustain the requested frame rate, interpolation is automatically reduced to preserve the original gameplay speed and audio continuity.
+
+Additional improvements include:
+
+- Optimized HD texture uploads to reduce rendering stalls.
+- Improved frame pacing and resource management.
+- Extended interpolation support for four additional screens: Language Selection, Player Share, Keepsies and Prize Car.
+
+All existing HFR settings remain unchanged.
+
+High Frame Rate still pauses on the character selection to protect the sound.
+
 - **The World Map:** two sets of 40 consecutive pictures on each Mac keep the four blue panels and show no new black blocks.
 
 **In the versions before**: 0.13.0 removed the grain of the picture and gave the American game its mods, 0.12.1 repaired updating and HD textures with a `.chd`, 0.12.0 added the American disc, 0.11.10 accepted the other European disc, 0.11.9 repaired missing shadows on Macs.
@@ -16,7 +31,9 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 - Save states of an older version may not load: save on the memory card first.
 - Checked from public 0.13.2: the entire memory card and settings stayed byte-identical across the update and rebuild; the same genuine saved profile loaded again.
 
-**Measured for this release**
+**Measured separately for this release**
+
+PAL races were checked with HD textures at 4x. No 16x texture pack was tested.
 
 - **MacBook Pro M1, 16 GB:** 99.503 / 99.529 pictures/s; the same-machine 0.13.0 comparison gives 99.518 / 99.515.
 - **Apple M4:** 99.492 / 99.477 pictures/s, from fresh kit runs and reviewed start/end pictures.

@@ -4,7 +4,22 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.14.0 (2027-01-01)
 
-- **High Frame Rate, repaired by Gregware-p.** PAL races with HD textures at 4x keep about 99.5 pictures a second on both Apple M1 and M4. Two 45-second runs on each Mac had no picture interval above 50 ms or measured audio underrun.
+**High Frame Rate v2 — by [Gregware-p](https://github.com/Gregware-p)**
+
+HFR v2 introduces adaptive frame interpolation to improve compatibility with demanding HD texture packs, including **16× textures**.
+
+The rendering engine now dynamically adjusts the number of interpolated frames according to available CPU and GPU resources, prioritizing **uninterrupted audio playback and native frame delivery**. When the system cannot sustain the requested frame rate, interpolation is automatically reduced to preserve the original gameplay speed and audio continuity.
+
+Additional improvements include:
+
+- Optimized HD texture uploads to reduce rendering stalls.
+- Improved frame pacing and resource management.
+- Extended interpolation support for four additional screens: Language Selection, Player Share, Keepsies and Prize Car.
+
+All existing HFR settings remain unchanged.
+
+**Measured separately for 0.14.0:** PAL races with HD textures at 4x keep about 99.5 pictures a second on both Apple M1 and M4. Two 45-second runs on each Mac had no picture interval above 50 ms or measured audio underrun. Game volume was zero; acoustic sound quality was not checked. No 16x texture pack was tested. High Frame Rate still pauses on the character selection to protect the sound. Player Share, Keepsies and Prize Car were not newly tested here.
+
 - **The World Map keeps its picture.** Two sets of 40 consecutive pictures on each Mac show no new black blocks, and all four blue panels stay visible.
 - Retains the character-selection audio protection and Linux setup repair from 0.13.1 and 0.13.2. Updating over 0.13.2 kept the memory card and settings byte for byte; a genuine saved profile loaded again.
 - Fresh kits passed Mac play checks and Linux/Windows installation, build and menu checks. See the validation report for exact limits.
