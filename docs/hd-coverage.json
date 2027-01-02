@@ -1,6 +1,6 @@
 {
-  "version": "0.15.0",
-  "where": "Historical scenes below were measured in 0.11.4/0.11.7 with earlier European packs on M1 at OpenGL4x; they are retained as history, not new0.15 results. Candidate0.15 adds source pictures and row-upload recognition. See candidate_validation and docs/validation/2027-01-02-menu-hd.md for new same-route and M4-window measurements. A source-inventory coverage ratio is not an on-screen draw or pixel ratio.",
+  "version": "0.15.1",
+  "where": "Setup-payload-only 0.15.1: runtime and HD measurements below remain from 0.15.0; no game, generator or engine change. Historical scenes below were measured in 0.11.4/0.11.7 with earlier European packs on M1 at OpenGL4x; they are retained as history, not new0.15 results. Candidate0.15 adds source pictures and row-upload recognition. See candidate_validation and docs/validation/2027-01-02-menu-hd.md for new same-route and M4-window measurements. A source-inventory coverage ratio is not an on-screen draw or pixel ratio.",
   "scenes": {
     "start and intro": [
       13048,

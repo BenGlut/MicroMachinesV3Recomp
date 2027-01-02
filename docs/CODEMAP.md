@@ -2,7 +2,7 @@
 
 Written by a script before each commit (format 2); do not edit. A better line here = a better first sentence in the file.
 
-Version 0.15.0. psxrecomp 1acccd5cf4; recomp-ui a7be0ae23b
+Version 0.15.1. psxrecomp 1acccd5cf4; recomp-ui a7be0ae23b
 
 ## Editions of the disc: one program each
 | serial | disc | DISC | configuration | load | entry | code size | known functions | generated in | md5 of track 1 |
@@ -106,6 +106,7 @@ Version 0.15.0. psxrecomp 1acccd5cf4; recomp-ui a7be0ae23b
 - `checks.py`: [folder]: quick checks of a game repository, without a build and without game data.
 - `discs_test.sh`: does a player get a working game from each disc file?
 - `selftest_races.py`: <kit folder> [compiler]: build made-up race programs the way the setup builds the real ones.
+- `strip_setup_test_data.py`: Exclude upstream runtime test data from reproducible player setup kits.
 - `sync_symbols.py` [--check --symbols --header --game]: Sync game-root symbols.toml → psx_symbols.h (PSX_FN_* macros).
 
 ## tools/assets

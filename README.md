@@ -391,6 +391,8 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 | Disc | Europe (PAL), SLES-00016, `Micro Machines V3 (Europe) (En,Fr,De,Es,It)`, with or without `(EDC)`; USA (NTSC), SLUS-00559, `Micro Machines V3 (USA)` |
 | Languages | English, French, German, Italian, Spanish |
 
+Version **0.15.1** removes upstream runtime test fixtures from the setup downloads; the game and HD tool remain unchanged.
+
 For **0.15.0**, the European pack covers **3,928 of 3,928 visual entries** in the checked extraction inventory, including 86 more entries from PRESENT.DAT and RESULTS.DAT. This is source coverage: the identical menu route applies HD to **1,102,979 of 1,138,372 draws**, compared with 1,085,660 before. Small pre-race portraits are sharper; the letter change adjusts transparent corners while preserving the original shapes. [Measurements and limits](docs/validation/2027-01-02-menu-hd.md).
 
 For 0.14.0, High Frame Rate v2 is by **Gregware-p**. The following measurements used 4x HD textures; no 16x pack was tested. Two independent 45-second PAL HD100 races on each Mac gave **99.503 / 99.529 pictures/s on M1** and **99.492 / 99.477 on M4**, with no picture interval over 50 ms or measured audio underrun. Game volume was zero; acoustic sound quality was not checked. Two sets of 40 map pictures on each Mac kept all four blue panels without new black blocks. Updating the public 0.13.2 kit preserved the complete memory card and settings before and after the rebuild; the same genuine saved profile loaded again. [Measurements and limits](docs/validation/2027-01-01-m1-pr4.md).

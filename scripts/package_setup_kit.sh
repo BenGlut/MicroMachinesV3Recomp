@@ -105,3 +105,6 @@ for f in mods/preloaded/packages/mmv3.*/ ; do id="$(basename "$f")"
   unzip -Z1 "${ZIP}" "mods/bundled/${id}/*" >/dev/null 2>&1 || { echo "error: mods/bundled/${id} is not in the kit" >&2; exit 1; }
 done
 unzip -Z1 "${ZIP}" "mods/bundled/mmv3.high-frame-rate/*" >/dev/null 2>&1 || { echo "error: mods/bundled/mmv3.high-frame-rate is not in the kit" >&2; exit 1; }
+
+# Upstream runtime tests include captured cards; none belong in a player kit.
+python3 tools/strip_setup_test_data.py "${ZIP}"
