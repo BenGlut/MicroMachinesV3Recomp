@@ -46,7 +46,7 @@ Version 0.15.1. psxrecomp 1acccd5cf4; recomp-ui a7be0ae23b
 - `2027-01-01-menu-row-uploads.md`: PAL HD menu investigation, 1 January 2027
 - `2027-01-01-v9-menu-images.md`: Nested menu artwork and blend-class contours
 - `2027-01-02-menu-hd.md`: Menu HD validation — 2 January 2027
-- `2027-01-02-setup-payload-0151.md`: Setup payload, exact-kit races/maps, native-card update and platform smoke checks
+- `2027-01-02-setup-payload-0151.md`: Setup-kit validation — 0.15.1
 
 ## mods/plugins
 - `mmv3_challenge.c`: Micro Machines V3 (PAL, SLES-00016): more cars in single-player Challenge (package mods/preloaded/packages/mmv3.challenge, feature "cars", off by ...
@@ -107,7 +107,7 @@ Version 0.15.1. psxrecomp 1acccd5cf4; recomp-ui a7be0ae23b
 - `checks.py`: [folder]: quick checks of a game repository, without a build and without game data.
 - `discs_test.sh`: does a player get a working game from each disc file?
 - `selftest_races.py`: <kit folder> [compiler]: build made-up race programs the way the setup builds the real ones.
-- `strip_setup_test_data.py`: Remove memory-card and save-state files from player setup kits; verify every other file unchanged.
+- `strip_setup_test_data.py`: Remove memory-card and save-state data from player setup kits.
 - `sync_symbols.py` [--check --symbols --header --game]: Sync game-root symbols.toml → psx_symbols.h (PSX_FN_* macros).
 
 ## tools/assets

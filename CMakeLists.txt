@@ -136,6 +136,7 @@ endif() # MMV3_AMERICA
 
 if(MMV3_EUROPE)
 psxrecomp_add_game_runtime(psx-runtime
+    PGXP  # One full dataflow runtime; the optional correction stays a player choice.
     PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
     ENABLE_NETPLAY_IF_PRESENT
     NETPLAY_LOBBY_URL "ws://netplay.retcomm.net:8765"
