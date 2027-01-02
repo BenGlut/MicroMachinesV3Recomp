@@ -4,7 +4,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **0.15.1 — clean setup payloads.**
 
-The setup kits exclude memory-card and save-state files, including captured memory-card fixtures. Every other file, including test sources and CMake declarations, is verified unchanged. Game code, the HD generator, pack version and High Frame Rate behavior are unchanged from 0.15.0. The runtime figures below were measured with 0.15.0; this patch has separate setup-payload checks.
+The setup kits exclude memory-card and save-state files, including captured memory-card fixtures. Every other file, including test sources and CMake declarations, is verified unchanged. Game code, the HD generator, pack version and High Frame Rate behavior are unchanged from 0.15.0. New exact-kit checks on M4 measure 99.500 / 99.479 pictures/s in two cold 45-second PAL HD4x races, with no picture interval over 50 ms or measured audio underrun. All 80 full-window map captures retain the four blue panels. Updating an authentic 0.15.0 installation preserves the tested native SPIDER card, settings and mod state. Linux builds and reaches the language screen; Windows reaches a moving race. Game volume was zero on the measured Mac runs; acoustic quality was not checked. [0.15.1 payload checks, measurements and limits](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/docs/validation/2027-01-02-setup-payload-0151.md). The 0.15.0 figures below remain historical results.
 
 **0.15.0 — sharper pre-race portraits and more menu pictures.**
 

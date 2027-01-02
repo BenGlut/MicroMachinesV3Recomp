@@ -1,6 +1,6 @@
 {
   "version": "0.15.1",
-  "where": "Setup-payload-only 0.15.1: runtime and HD measurements below remain from 0.15.0; no game, generator or engine change. Historical scenes below were measured in 0.11.4/0.11.7 with earlier European packs on M1 at OpenGL4x; they are retained as history, not new0.15 results. Candidate0.15 adds source pictures and row-upload recognition. See candidate_validation and docs/validation/2027-01-02-menu-hd.md for new same-route and M4-window measurements. A source-inventory coverage ratio is not an on-screen draw or pixel ratio.",
+  "where": "0.15.1 corrects setup payloads with unchanged game, generator, version-9 pack and engine. New exact-kit checks are in setup_kit_validation_0151 and docs/validation/2027-01-02-setup-payload-0151.md. Historical scenes below were measured in 0.11.4/0.11.7 with earlier European packs on M1 at OpenGL4x; candidate_validation is 0.15.0. Source-inventory coverage is not an on-screen draw or pixel ratio.",
   "scenes": {
     "start and intro": [
       13048,
@@ -165,7 +165,8 @@
       "map_images": 80,
       "black_blocks_observed": 0,
       "blue_panels_preserved": true
-    }
+    },
+    "version": "0.15.0"
   },
   "source_inventory": {
     "region": "Europe",
@@ -179,5 +180,95 @@
     "candidate015_index_only_pairs": 53,
     "method": "Supplied offline inventory compared with source-derived pack aliases; empty-pack control covers zero. Private extraction code and native pictures are not distributed.",
     "american_inventory_tested": false
+  },
+  "setup_kit_validation_0151": {
+    "source": "5998198a154cebd9f9e582bd46520bedde6c7857",
+    "setup_run": 53232406480,
+    "windows_disc_free_smoke": 53237155375,
+    "payload": {
+      "removed_suffixes": [
+        ".mcd",
+        ".mcr",
+        ".psxstate"
+      ],
+      "retained_files_sha256_verified": true,
+      "test_sources_and_cmake_retained": true,
+      "old0150_mac_cards_removed": 6,
+      "old0150_mac_other_files_unchanged": 4306,
+      "historical_scope": "The original public 0.15.0 Mac ZIP contained upstream test memory cards, including captured fixtures; its earlier runtime checks were not a clean-payload certification."
+    },
+    "fresh_m4": {
+      "generate_seconds": 145.90622516698204,
+      "rebuild_seconds": 306.1172216249979,
+      "runtime_sdk_files": 2160,
+      "exact_runtime_sdk_headers": 325,
+      "pictures_s": [
+        99.49991025358311,
+        99.47899818088192
+      ],
+      "native_fields_s": [
+        49.71664785935563,
+        49.72839404487489
+      ],
+      "max_picture_interval_ms": [
+        15.332937240600586,
+        17.52305030822754
+      ],
+      "intervals_over_50ms": [
+        0,
+        0
+      ],
+      "audio_underruns": [
+        0,
+        0
+      ],
+      "coreaudio_clock_percent": [
+        99.92240652123972,
+        99.99758618176108
+      ],
+      "hd_draws_matched_ready_applied": [
+        363145,
+        363329
+      ],
+      "map_capture_count": 80,
+      "map_drawable": [
+        960,
+        720
+      ],
+      "four_blue_panels_retained": true,
+      "scope": "Two cold 45-second PAL HD4x billiard races; 80 whole-window images of one map view. Existing version-9 pack unchanged; no HD generation rerun or listening claim."
+    },
+    "native_card_update": {
+      "baseline": "Authentic existing 0.15.0 installation; privately copied, not re-extracted from historical audit ZIP",
+      "generate_seconds": 145.05499491695082,
+      "rebuild_seconds": 319.84872800001176,
+      "whole_card_settings_mod_state_unchanged": true,
+      "same_native_spider_identity_and_payload": true,
+      "original_installation_unchanged": true
+    },
+    "linux": {
+      "scope": "Ubuntu24.04.5 x64 fresh-container GUI build/start; software rendering and dummy audio",
+      "built_relaunched_seconds": 778,
+      "click_to_relaunch_seconds": 715,
+      "frame": 6240,
+      "runtime_code_files_compiled": 5,
+      "language_screen_reviewed": true,
+      "no_race_fps_real_gpu_listening_hd_generation_or_save_claim": true
+    },
+    "windows": {
+      "scope": "Windows11 x64 native fresh-kit build and moving-course smoke",
+      "generate_seconds": 377,
+      "build_seconds": 400,
+      "sdk_headers_exact_pinned_source": 325,
+      "helper_exact_pinned_source": true,
+      "emitter_exact_new_build": true,
+      "race_clock_seconds": [
+        41.5,
+        45.6,
+        51.16
+      ],
+      "no_fps_audio_hd_generation_save_or_settings_claim": true
+    },
+    "validation_document": "docs/validation/2027-01-02-setup-payload-0151.md"
   }
 }

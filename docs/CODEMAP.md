@@ -46,6 +46,7 @@ Version 0.15.1. psxrecomp 1acccd5cf4; recomp-ui a7be0ae23b
 - `2027-01-01-menu-row-uploads.md`: PAL HD menu investigation, 1 January 2027
 - `2027-01-01-v9-menu-images.md`: Nested menu artwork and blend-class contours
 - `2027-01-02-menu-hd.md`: Menu HD validation — 2 January 2027
+- `2027-01-02-setup-payload-0151.md`: Setup payload, exact-kit races/maps, native-card update and platform smoke checks
 
 ## mods/plugins
 - `mmv3_challenge.c`: Micro Machines V3 (PAL, SLES-00016): more cars in single-player Challenge (package mods/preloaded/packages/mmv3.challenge, feature "cars", off by ...

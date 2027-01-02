@@ -5,7 +5,8 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 ## 0.15.1 (2027-01-02)
 
 - Remove memory-card and save-state files from all setup kits. Every other file, including test sources and CMake declarations, is checked byte-for-byte after removal.
-- Keep the 0.15.0 game, HD generator, HFR behavior and engine pin unchanged. This is a setup-payload correction; previous runtime measurements remain identified as 0.15.0.
+- Keep the 0.15.0 game, HD generator, HFR behavior and engine pin unchanged.
+- Fresh M4 kit generation/rebuild, two cold PAL HD4x races, 80 full-window map captures, the authentic 0.15.0 native-card update/load, Linux startup and a Windows moving race pass their bounded checks. [0.15.1 measurements and limits](docs/validation/2027-01-02-setup-payload-0151.md).
 
 ## 0.15.0 (2027-01-02)
 
