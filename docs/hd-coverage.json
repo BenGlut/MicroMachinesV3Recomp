@@ -1,6 +1,6 @@
 {
   "version": "0.16.0",
-  "where": "0.16.0 is a PGXP configuration candidate under validation. The HD generator, version-9 pack and source inventory are unchanged. Historical0.15.1/0.15.0/earlier measurements below remain historical; actual new-kit PGXP draw checks are pending. Source-inventory coverage is not an on-screen draw or pixel ratio.",
+  "where": "The HD generator, version-9 pack and source inventory are unchanged. Exact 0.16.0 kit checks on Apple M4 show 363179/363161 HD queries matched, ready and applied in two cold PAL HD4x races. Historical 0.15.1/0.15.0/earlier measurements below remain historical. Source-inventory coverage is not an on-screen draw or pixel ratio.",
   "scenes": {
     "start and intro": [
       13048,

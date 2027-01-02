@@ -194,4 +194,4 @@ text = "Small letters keep the cuts in the original artwork."
 
 [[adds]]
 id = "screen"
-text = "Optional PGXP geometry and texture correction for the European disc"
+text = "PGXP for the European disc: scenery trembles 3 to 4 times less in motion on two of three measured tracks. Still pictures look almost the same. Off by default; switch it on in Settings > PGXP. Thanks to Gregware-p for the lead from Beetle PSX HW."

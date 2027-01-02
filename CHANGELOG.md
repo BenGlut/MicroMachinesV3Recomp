@@ -2,12 +2,15 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
-## 0.16.0 (not released)
+## 0.16.0 (2027-01-02)
 
-- Candidate: remove the half-pixel PGXP tolerance clamp and disable screen-position fallback for the European disc. PGXP stays optional through the existing controls.
-- Retain the base runtime and its save-state ABI. The experimental full-hook runtime refused older instant saves and is not included.
-- Keep the engine, High Frame Rate source and HD generator unchanged. M4/M1, visual, save compatibility and exact-kit checks are still being completed; this candidate is not a validated release.
+- PGXP option: the decor trembles 3 to 4 times less in motion on two of the three tracks measured; still pictures look almost the same. Off by default: switch it on in Settings > PGXP in the launcher.
+- Thanks to Gregware-p for the lead from Beetle PSX HW.
+- Keep the base runtime, engine, High Frame Rate source and HD generator unchanged.
 - Exclude native `.pst` saves and `.thumb`/`.hdres` sidecars from setup payloads as well as legacy card/state formats. Test sources and CMake declarations are retained.
+- [Measurements and limits](docs/validation/2027-01-02-pgxp-0160.md).
+
+PGXP not measured on M1.
 
 ## 0.15.1 (2027-01-02)
 

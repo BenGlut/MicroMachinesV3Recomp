@@ -385,7 +385,7 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 
 ## Status
 
-**0.16.0 candidate — PGXP validation in progress.** The European configuration removes the half-pixel precision clamp and screen-position fallback, while retaining the original runtime/save-state ABI. PGXP remains optional. This work branch is not a validated release; the latest published version is 0.15.1.
+**0.16.0 — steadier scenery with optional PGXP.** PGXP option: the decor trembles 3 to 4 times less in motion on two of the three tracks measured; still pictures look almost the same. Off by default: switch it on in Settings > PGXP in the launcher. Thanks to Gregware-p for the lead from Beetle PSX HW. [Measurements and limits](docs/validation/2027-01-02-pgxp-0160.md).
 
 | | |
 |---|---|

@@ -2,9 +2,13 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **[How to install and play](https://github.com/BenGlut/MicroMachinesV3Recomp#play-in-four-steps)** · [All the mods](https://github.com/BenGlut/MicroMachinesV3Recomp#the-mods) · [Something does not work?](https://github.com/BenGlut/MicroMachinesV3Recomp#troubleshooting)
 
-**0.16.0 candidate — PGXP precision, validation in progress.**
+**0.16.0 — steadier scenery with optional PGXP.**
 
-The European configuration removes the half-pixel PGXP precision clamp and disables screen-position fallback. The existing PGXP option stays optional. The base runtime, engine, High Frame Rate source and HD generator are unchanged, preserving the existing save-state ABI. The experimental full-hook runtime is not included because it refused older instant saves. M4/M1, visual, update and exact-kit checks remain in progress; this candidate is not a validated release.
+PGXP option: the decor trembles 3 to 4 times less in motion on two of the three tracks measured; still pictures look almost the same. Off by default: switch it on in Settings > PGXP in the launcher.
+
+Thanks to Gregware-p for the lead from Beetle PSX HW. The engine, High Frame Rate source and HD generator are unchanged. [Measurements and limits](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/docs/validation/2027-01-02-pgxp-0160.md).
+
+PGXP not measured on M1.
 
 **Previous 0.15.1 — clean setup payloads.**
 
