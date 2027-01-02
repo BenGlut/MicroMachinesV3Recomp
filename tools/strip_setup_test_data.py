@@ -6,12 +6,13 @@ import subprocess
 import sys
 import zipfile
 
-TEST_ROOT = 'psxrecomp/runtime/tests/'
+TEST_ROOTS = ('psxrecomp/runtime/tests/', 'psxrecomp/recompiler/tests/',
+              'psxrecomp/tools/tests/', 'psxrecomp/tests/')
 CARD_SUFFIXES = ('.mcd', '.mcr', '.psxstate')
 
 
 def forbidden(name):
-    return name.startswith(TEST_ROOT) or name.lower().endswith(CARD_SUFFIXES)
+    return name.startswith(TEST_ROOTS) or name.lower().endswith(CARD_SUFFIXES)
 
 
 def inventory(path):
@@ -30,8 +31,8 @@ def clean(path):
     before = inventory(path)
     remove = [name for name in before if forbidden(name)]
     if remove:
-        patterns = ([TEST_ROOT + '*'] if any(n.startswith(TEST_ROOT) for n in remove) else [])
-        patterns += [n for n in remove if not n.startswith(TEST_ROOT)]
+        patterns = [root + '*' for root in TEST_ROOTS if any(n.startswith(root) for n in remove)]
+        patterns += [n for n in remove if not n.startswith(TEST_ROOTS)]
         subprocess.run(['zip', '-q', '-d', str(path)] + patterns, check=True)
     after = inventory(path)
     with zipfile.ZipFile(path) as archive:
