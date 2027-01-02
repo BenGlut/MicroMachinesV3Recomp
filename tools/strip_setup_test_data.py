@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""Exclude upstream runtime test data from reproducible player setup kits."""
+"""Remove memory-card and save-state data from player setup kits."""
 import hashlib
+import os
 from pathlib import Path
-import subprocess
 import sys
+import tempfile
 import zipfile
 
-TEST_ROOTS = ('psxrecomp/runtime/tests/', 'psxrecomp/recompiler/tests/',
-              'psxrecomp/tools/tests/', 'psxrecomp/tests/')
 CARD_SUFFIXES = ('.mcd', '.mcr', '.psxstate')
 
 
 def forbidden(name):
-    return name.startswith(TEST_ROOTS) or name.lower().endswith(CARD_SUFFIXES)
+    return name.rstrip('/').lower().endswith(CARD_SUFFIXES)
 
 
 def inventory(path):
@@ -28,21 +27,34 @@ def inventory(path):
 
 
 def clean(path):
+    path = Path(path)
     before = inventory(path)
-    remove = [name for name in before if forbidden(name)]
-    if remove:
-        patterns = [root + '*' for root in TEST_ROOTS if any(n.startswith(root) for n in remove)]
-        patterns += [n for n in remove if not n.startswith(TEST_ROOTS)]
-        subprocess.run(['zip', '-q', '-d', str(path)] + patterns, check=True)
-    after = inventory(path)
     with zipfile.ZipFile(path) as archive:
-        remaining = archive.namelist()
-    if any(forbidden(name) for name in remaining):
-        raise RuntimeError('Runtime test data or memory cards remain in setup kit')
+        remove = [name for name in archive.namelist() if forbidden(name)]
+    if not remove:
+        print('Setup payload verified: 0 card/state members removed; {} other files unchanged'.format(len(before)))
+        return
     expected = {name: digest for name, digest in before.items() if not forbidden(name)}
-    if after != expected:
-        raise RuntimeError('Setup production files changed while removing test data')
-    print('Setup payload verified: {} test/data files removed; {} production files unchanged'.format(len(remove), len(after)))
+    descriptor, temporary = tempfile.mkstemp(prefix=path.name + '.', suffix='.zip', dir=path.parent)
+    os.close(descriptor)
+    try:
+        with zipfile.ZipFile(path) as source, zipfile.ZipFile(temporary, 'w') as target:
+            target.comment = source.comment
+            for entry in source.infolist():
+                if not forbidden(entry.filename):
+                    target.writestr(entry, source.read(entry))
+        after = inventory(temporary)
+        with zipfile.ZipFile(temporary) as archive:
+            if any(forbidden(name) for name in archive.namelist()):
+                raise RuntimeError('Memory-card or save-state data remain in setup kit')
+        if after != expected:
+            raise RuntimeError('Setup files changed while removing card/state data')
+        os.chmod(temporary, path.stat().st_mode)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+    print('Setup payload verified: {} card/state members removed; {} other files unchanged'.format(len(remove), len(after)))
 
 
 if __name__ == '__main__':

@@ -4,7 +4,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 
 **0.15.1 — clean setup payloads.**
 
-The setup kits exclude the framework runtime tests, including captured memory-card fixtures. Retained production files are verified unchanged. Game code, the HD generator, pack version and High Frame Rate behavior are unchanged from 0.15.0. The runtime figures below were measured with 0.15.0; this patch has separate setup-payload checks.
+The setup kits exclude memory-card and save-state files, including captured memory-card fixtures. Every other file, including test sources and CMake declarations, is verified unchanged. Game code, the HD generator, pack version and High Frame Rate behavior are unchanged from 0.15.0. The runtime figures below were measured with 0.15.0; this patch has separate setup-payload checks.
 
 **0.15.0 — sharper pre-race portraits and more menu pictures.**
 

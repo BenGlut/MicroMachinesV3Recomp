@@ -106,6 +106,6 @@ for f in mods/preloaded/packages/mmv3.*/ ; do id="$(basename "$f")"
 done
 unzip -Z1 "${ZIP}" "mods/bundled/mmv3.high-frame-rate/*" >/dev/null 2>&1 || { echo "error: mods/bundled/mmv3.high-frame-rate is not in the kit" >&2; exit 1; }
 
-# Development test trees include captured cards and cross-register each other;
-# retain them in repository CI, not in player setup payloads.
+# Remove captured and synthetic card/state payloads wherever they occur.
+# Preserve test sources and CMake declarations, which the runtime SDK requires.
 python3 tools/strip_setup_test_data.py "${ZIP}"

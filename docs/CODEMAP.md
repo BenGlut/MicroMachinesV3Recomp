@@ -106,7 +106,7 @@ Version 0.15.1. psxrecomp 1acccd5cf4; recomp-ui a7be0ae23b
 - `checks.py`: [folder]: quick checks of a game repository, without a build and without game data.
 - `discs_test.sh`: does a player get a working game from each disc file?
 - `selftest_races.py`: <kit folder> [compiler]: build made-up race programs the way the setup builds the real ones.
-- `strip_setup_test_data.py`: Exclude upstream runtime test data from reproducible player setup kits.
+- `strip_setup_test_data.py`: Remove memory-card and save-state files from player setup kits; verify every other file unchanged.
 - `sync_symbols.py` [--check --symbols --header --game]: Sync game-root symbols.toml → psx_symbols.h (PSX_FN_* macros).
 
 ## tools/assets

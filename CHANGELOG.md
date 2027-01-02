@@ -4,7 +4,7 @@ What changed in each version of Micro Machines V3 Recompiled, newest first.
 
 ## 0.15.1 (2027-01-02)
 
-- Exclude the framework runtime test tree and memory-card fixtures from all setup kits. Production files are checked byte-for-byte after removal.
+- Remove memory-card and save-state files from all setup kits. Every other file, including test sources and CMake declarations, is checked byte-for-byte after removal.
 - Keep the 0.15.0 game, HD generator, HFR behavior and engine pin unchanged. This is a setup-payload correction; previous runtime measurements remain identified as 0.15.0.
 
 ## 0.15.0 (2027-01-02)
