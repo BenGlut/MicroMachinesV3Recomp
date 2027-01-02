@@ -7,7 +7,7 @@ import sys
 import tempfile
 import zipfile
 
-CARD_SUFFIXES = ('.mcd', '.mcr', '.psxstate')
+CARD_SUFFIXES = ('.mcd', '.mcr', '.psxstate', '.pst', '.thumb', '.hdres')
 
 
 def forbidden(name):
