@@ -385,6 +385,8 @@ with this game's kits yet: reports are welcome. A built-in option is proposed in
 
 ## Status
 
+**0.16.0 candidate — PGXP validation in progress.** The European configuration removes the half-pixel precision clamp and screen-position fallback, while retaining the original runtime/save-state ABI. PGXP remains optional. This work branch is not a validated release; the latest published version is 0.15.1.
+
 | | |
 |---|---|
 | Game | Micro Machines V3, Codemasters, 1997 |

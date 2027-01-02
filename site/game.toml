@@ -191,3 +191,7 @@ text = "For more than two players, turn on Multitap in Settings > General > Inpu
 
 [[known_issues]]
 text = "Small letters keep the cuts in the original artwork."
+
+[[adds]]
+id = "screen"
+text = "Optional PGXP geometry and texture correction for the European disc"

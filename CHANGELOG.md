@@ -2,6 +2,13 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
+## 0.16.0 (not released)
+
+- Candidate: remove the half-pixel PGXP tolerance clamp and disable screen-position fallback for the European disc. PGXP stays optional through the existing controls.
+- Retain the base runtime and its save-state ABI. The experimental full-hook runtime refused older instant saves and is not included.
+- Keep the engine, High Frame Rate source and HD generator unchanged. M4/M1, visual, save compatibility and exact-kit checks are still being completed; this candidate is not a validated release.
+- Exclude native `.pst` saves and `.thumb`/`.hdres` sidecars from setup payloads as well as legacy card/state formats. Test sources and CMake declarations are retained.
+
 ## 0.15.1 (2027-01-02)
 
 - Remove memory-card and save-state files from all setup kits. Every other file, including test sources and CMake declarations, is checked byte-for-byte after removal.

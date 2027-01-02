@@ -1,6 +1,6 @@
 {
-  "version": "0.15.1",
-  "where": "0.15.1 corrects setup payloads with unchanged game, generator, version-9 pack and engine. New exact-kit checks are in setup_kit_validation_0151 and docs/validation/2027-01-02-setup-payload-0151.md. Historical scenes below were measured in 0.11.4/0.11.7 with earlier European packs on M1 at OpenGL4x; candidate_validation is 0.15.0. Source-inventory coverage is not an on-screen draw or pixel ratio.",
+  "version": "0.16.0",
+  "where": "0.16.0 is a PGXP configuration candidate under validation. The HD generator, version-9 pack and source inventory are unchanged. Historical0.15.1/0.15.0/earlier measurements below remain historical; actual new-kit PGXP draw checks are pending. Source-inventory coverage is not an on-screen draw or pixel ratio.",
   "scenes": {
     "start and intro": [
       13048,
@@ -270,5 +270,16 @@
       "no_fps_audio_hd_generation_save_or_settings_claim": true
     },
     "validation_document": "docs/validation/2027-01-02-setup-payload-0151.md"
+  },
+  "pgxp_validation_0160": {
+    "status": "pending_not_a_release",
+    "runtime": "existing base flavor0; same engine and HFR source, no full-hook runtime",
+    "european_defaults": {
+      "pgxp_tolerance": -1.0,
+      "pgxp_position_fallback": false
+    },
+    "source_inventory_and_generator_unchanged": true,
+    "previous_setup_validation": "setup_kit_validation_0151",
+    "full_runtime_blocker": "Actual0151 instant state refused by private full-hook prototype due to codegen flavor0 versus2; no compatibility guard bypassed."
   }
 }
