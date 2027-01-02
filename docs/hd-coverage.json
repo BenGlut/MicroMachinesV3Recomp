@@ -102,7 +102,7 @@
   ],
   "made_while_loading": "the shadows of the objects on the tables: not in the files; the game draws them, and the port reads their outline before the game shrinks it",
   "candidate_validation": {
-    "status": "source generation, incremental upgrade and bounded runtime passed; final kit/update checks pending",
+    "status": "source generation, incremental upgrade, M1 races, exact-kit M4 races/maps, copied native-card update/load and Linux/Windows startup passed; scope bounded below",
     "scope": "Portrait row uploads, small-letter corners and complete image records nested in the menu containers.",
     "same_menu_route": {
       "frame": 7987,
@@ -135,7 +135,37 @@
       "fresh_incremental_png_hashes_identical": true,
       "v8_reference_unchanged": true
     },
-    "limits": "Only the stated routes/windows are measured. No global on-screen100% claim, complete multi-mode route or new American inventory claim."
+    "limits": "Only the stated routes/windows are measured. No global on-screen100% claim, complete multi-mode route or new American inventory claim.",
+    "fresh_kit_m4_races": {
+      "seconds_each": [
+        45.033554750029,
+        45.03327441599686
+      ],
+      "pictures_s": [
+        99.50358182632951,
+        99.5042012403221
+      ],
+      "native_fields_s": [
+        49.71848241668194,
+        49.71879191633144
+      ],
+      "gaps_over_50ms": [
+        0,
+        0
+      ],
+      "audio_underruns": [
+        0,
+        0
+      ],
+      "coreaudio_clock_percent": [
+        99.92609368420902,
+        99.9782775011774
+      ],
+      "audible_quality_tested": false,
+      "map_images": 80,
+      "black_blocks_observed": 0,
+      "blue_panels_preserved": true
+    }
   },
   "source_inventory": {
     "region": "Europe",

@@ -2,14 +2,14 @@
 
 What changed in each version of Micro Machines V3 Recompiled, newest first.
 
-## 0.15.0 (in preparation)
+## 0.15.0 (2027-01-02)
 
 - Recognize complete portrait textures assembled from consecutive menu-row uploads.
 - Keep the original small letters, with transparent corners on their enlarged outlines.
 - Read complete image records nested inside PRESENT.DAT, including the rounded blue frame atlas.
 - Cover 86 more European source visuals in PRESENT.DAT and RESULTS.DAT: 3,928 of 3,928 entries in the checked inventory, compared with 3,842 before. This is source coverage, not complete on-screen HD coverage.
 - On the identical measured menu route, applied HD draws increase from 1,085,660 to 1,102,979 out of 1,138,372. Clean-source M1 races retain about 99.51 pictures/s. [Measurements and limits](docs/validation/2027-01-02-menu-hd.md).
-- Retain all changes released in 0.14.0, including unchanged High Frame Rate behavior. Fresh generation passed on M4; copy-update and final trial-kit checks remain release gates.
+- Retain all changes released in 0.14.0, including unchanged High Frame Rate behavior. Fresh generation and exact-kit races passed on M4; the update preserves the tested native card, settings and mod state. Linux starts and Windows reaches a moving race.
 
 ## 0.14.0 (2027-01-01)
 

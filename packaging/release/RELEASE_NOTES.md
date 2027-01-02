@@ -10,7 +10,7 @@ Micro Machines V3 as a native program for Windows, Linux and macOS (Apple Silico
 - On the identical menu route, applied HD draws increase from 1,085,660 to 1,102,979 out of 1,138,372. Two clean-source M1 races retain 99.510 / 99.511 pictures/s with no measured audio underrun; game volume was zero, so this is not a listening test.
 - High Frame Rate behavior stays as in 0.14.0, including the precautionary character-selection pause. No 16x pack or complete multi-mode route was tested.
 
-[0.15.0 measurements and limits](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/docs/validation/2027-01-02-menu-hd.md). Final kit and update checks are recorded before publication.
+[0.15.0 measurements and limits](https://github.com/BenGlut/MicroMachinesV3Recomp/blob/main/docs/validation/2027-01-02-menu-hd.md). Fresh-kit M4 races measure 99.504 / 99.504 pictures/s, with zero measured audio underruns. Two 40-image map sequences retain the blue panels without black blocks. Updating a copied public 0.14.0 installation preserves the tested memory card, settings and mod state, and reloads the same native SPIDER profile. Windows reaches a moving race; Linux builds and starts. Volume was zero on the measured Mac runs; audible quality was not checked.
 
 **Previous 0.14.0 description and measurements (unchanged)**
 
